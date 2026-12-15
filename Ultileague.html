@@ -992,7 +992,7 @@
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_v16';
+    const STORAGE_KEY = 'ultileague_state_v18';
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
       'Todos contra Todos (Round Robin)',
@@ -1596,7 +1596,7 @@
       const grid = document.getElementById('groupStandingsGrid');
       if (!grid) return;
       const cfg = getActiveConfig();
-      const qualifiers = Math.max(0, Number((cfg.custom_rules && cfg.custom_rules.qualifiers_per_group) ?? 2));
+      const qualifiers = Math.max(0, Number((cfg.custom_rules && cfg.custom_rules.qualifiers_per_group) ?? 4));
       const allStandings = computeStandings();
 
       const groupsMap = new Map();
@@ -1751,7 +1751,7 @@
         listContainer.classList.add('hidden');
         bracketsContainer.classList.remove('hidden');
         bracketsContainer.classList.add('grid');
-        bracketsContainer.innerHTML = renderBracketsColumnsHtml(matches);
+        bracketsContainer.innerHTML = renderBracketsColumnsHtml();
       } else {
         btnList.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-navy text-cream';
         btnBrackets.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-cream text-navy border border-steel/40';
@@ -1762,7 +1762,7 @@
       }
     }
 
-    function renderBracketsColumnsHtml(matches) {
+    function renderBracketsColumnsHtml() {
       const cfg = getActiveConfig();
       const cr = cfg.custom_rules || {};
       const colsData = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 4);
@@ -1976,11 +1976,7 @@
             sheet: 'Equipos',
             idColumn: 'id_equipo',
             idValue: eq.id_equipo,
-            data: {
-              capitan: eq.capitan,
-              color_camiseta: eq.color_camiseta,
-              logo_equipo_url: eq.logo_equipo_url
-            }
+            data: { capitan: eq.capitan, color_camiseta: eq.color_camiseta, logo_equipo_url: eq.logo_equipo_url }
           });
         } catch (e) {}
       }
@@ -2913,7 +2909,6 @@
       const groupsCount = Math.max(0, Number(document.getElementById('cfgCustomGroupsCount').value) || 0);
       const qual = Math.max(0, Number(document.getElementById('cfgCustomQualifiers').value) || 0);
 
-      // Si ya existen columnas guardadas en este torneo y no cambió la estructura de cuartos/semis, mantener su orden arrastrado
       if (Array.isArray(existingCr.bracket_columns) && existingCr.bracket_columns.length) {
         const hasQuarters = existingCr.bracket_columns.some(col => col.key === 'cuartos');
         const shouldHaveQuarters = groupsCount >= 2 && qual >= 4;

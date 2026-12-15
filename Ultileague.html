@@ -621,12 +621,7 @@
                 <span id="scScoreA" class="text-3xl font-extrabold text-navy bg-white px-3 py-0.5 rounded-xl border border-steel/30">0</span>
               </div>
 
-              <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="openSideRoster('A', 'GOL')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-crimson text-cream hover:bg-crimson/90 transition">Gol</button>
-                <button type="button" onclick="openSideRoster('A', 'ASISTENCIA')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-navy text-cream hover:bg-navy/90 transition">Asistencia</button>
-                <button type="button" onclick="openSideRoster('A', 'DEFENSA')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-steel text-navy hover:bg-steel/80 transition">Defensa</button>
-                <button type="button" onclick="openSideRoster('A', 'CALLAHAN')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-amber-500 text-navy hover:bg-amber-400 transition">Callahan</button>
-              </div>
+              <div id="actionButtons-A" class="grid grid-cols-2 gap-1.5"></div>
 
               <div class="flex items-center justify-between text-[11px] text-navy/70">
                 <span>Ajuste marcador:</span>
@@ -645,12 +640,7 @@
                 <span id="scScoreB" class="text-3xl font-extrabold text-navy bg-white px-3 py-0.5 rounded-xl border border-steel/30">0</span>
               </div>
 
-              <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="openSideRoster('B', 'GOL')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-crimson text-cream hover:bg-crimson/90 transition">Gol</button>
-                <button type="button" onclick="openSideRoster('B', 'ASISTENCIA')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-navy text-cream hover:bg-navy/90 transition">Asistencia</button>
-                <button type="button" onclick="openSideRoster('B', 'DEFENSA')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-steel text-navy hover:bg-steel/80 transition">Defensa</button>
-                <button type="button" onclick="openSideRoster('B', 'CALLAHAN')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-amber-500 text-navy hover:bg-amber-400 transition">Callahan</button>
-              </div>
+              <div id="actionButtons-B" class="grid grid-cols-2 gap-1.5"></div>
 
               <div class="flex items-center justify-between text-[11px] text-navy/70">
                 <span>Ajuste marcador:</span>
@@ -770,7 +760,7 @@
           <div>
             <h2 class="text-xl font-extrabold text-navy">Configuración del Torneo</h2>
             <p class="text-xs sm:text-sm text-navy/75">
-              Personaliza canchas, formato, grupos, clasificados, cuartos/semis/tercer lugar/final y arrastra partidos en las llaves.
+              Personaliza canchas, horarios, descansos, estadísticas, formato, grupos y llaves.
             </p>
           </div>
           <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy text-cream">Administrador</span>
@@ -790,6 +780,27 @@
           <div>
             <label class="block text-xs font-bold text-navy mb-1">Cantidad de Canchas</label>
             <input type="number" id="cfgNumCourts" min="1" max="20" value="2" onchange="renderAdminMatchDates()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm font-bold" />
+          </div>
+
+          <!-- Horario de Juegos y Bloques de Descanso (Opcional) -->
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Hora Inicio y Término</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="time" id="cfgStartTime" value="09:00" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
+              <input type="time" id="cfgEndTime" value="19:00" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Bloques Juego / Descanso (opcional)</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="cfgBreakBlocksActive" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold">
+                <option value="NO">Sin descanso extra</option>
+                <option value="SI">Con descanso</option>
+              </select>
+              <input type="number" id="cfgBreakMinutes" min="0" max="120" value="15" title="Minutos de descanso entre partidos"
+                class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold text-center" />
+            </div>
           </div>
 
           <div>
@@ -818,6 +829,21 @@
               <option value="Solo Tiempo">Solo Tiempo</option>
               <option value="Punto de Oro en Cierre">Punto de Oro en Cierre</option>
             </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Estadísticas Individuales</label>
+            <select id="cfgTrackPlayerStats" onchange="toggleNoStatsActionsOption()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm">
+              <option value="SI">Sí (registrar estadísticas por jugador)</option>
+              <option value="NO">No (solo marcador de equipo)</option>
+            </select>
+            <div id="noStatsActionsBox" class="hidden mt-2 flex items-center justify-between gap-2 p-2 rounded-xl bg-cream/70 border border-steel/40 text-xs">
+              <span class="font-bold text-navy">Botones Defensa / Asist / Callahan:</span>
+              <select id="cfgShowActionsWithoutStats" class="rounded-lg border border-steel/50 bg-white px-2 py-1 font-bold text-navy">
+                <option value="NO">Ocultar (solo Gol)</option>
+                <option value="SI">Mostrar</option>
+              </select>
+            </div>
           </div>
 
           <!-- Panel de Configuración Específica / Fases / Llaves Arrastrables -->
@@ -911,14 +937,6 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-navy mb-1">Estadísticas Individuales</label>
-            <select id="cfgTrackPlayerStats" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm">
-              <option value="SI">Sí (registrar estadísticas por jugador)</option>
-              <option value="NO">No (solo marcador de equipo)</option>
-            </select>
-          </div>
-
-          <div>
             <label class="block text-xs font-bold text-navy mb-1">Ocultar SOTG tras N partidos (secreto)</label>
             <div class="grid grid-cols-2 gap-1.5">
               <select id="cfgSotgHideActive" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold">
@@ -992,14 +1010,13 @@
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_v18';
+    const STORAGE_KEY = 'ultileague_state_v19';
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
       'Todos contra Todos (Round Robin)',
       'Eliminación Directa',
       'Suizo'
     ];
-    const TIME_SLOTS = ['09:00', '10:30', '12:00', '14:00', '15:30', '17:00', '18:30'];
 
     function normalizeDateTimeLocal(val) {
       if (val && typeof val === 'string') {
@@ -1010,6 +1027,40 @@
       return new Date(nextWeek.getTime() - nextWeek.getTimezoneOffset() * 60000)
         .toISOString()
         .slice(0, 16);
+    }
+
+    function timeToMinutes(hhmm) {
+      const parts = String(hhmm || '09:00').split(':');
+      const h = Math.max(0, Math.min(23, Number(parts[0]) || 9));
+      const m = Math.max(0, Math.min(59, Number(parts[1]) || 0));
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMin) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, Number(totalMin) || 0));
+      const h = String(Math.floor(clamped / 60)).padStart(2, '0');
+      const m = String(clamped % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function buildTimeSlotsForTournament(cfg, countNeeded) {
+      const startMin = timeToMinutes(cfg.hora_inicio || '09:00');
+      const endMin = timeToMinutes(cfg.hora_termino || '20:00');
+      const matchDur = Math.max(5, Number(cfg.duracion_min) || 15);
+      const breakDur = cfg.bloques_descanso_activo === 'SI' ? Math.max(0, Number(cfg.minutos_descanso) || 15) : 0;
+      const step = matchDur + breakDur;
+
+      const slots = [];
+      let cur = startMin;
+      const maxLoops = Math.max(countNeeded || 1, 30);
+      for (let i = 0; i < maxLoops; i++) {
+        slots.push(minutesToTime(cur));
+        cur += step;
+        if (endMin > startMin && cur + matchDur > endMin && slots.length >= (countNeeded || 1)) {
+          break;
+        }
+      }
+      return slots.length ? slots : [minutesToTime(startMin)];
     }
 
     function buildDefaultBracketColumns(groupsCount, qualifiers) {
@@ -1062,6 +1113,10 @@
         nombre,
         lugar,
         num_canchas: 2,
+        hora_inicio: '09:00',
+        hora_termino: '19:00',
+        bloques_descanso_activo: 'NO',
+        minutos_descanso: 15,
         logo_torneo_url: '',
         formato: 'Grupos + Eliminación',
         definicion: 'Tiempo + Punto Objetivo (Cap)',
@@ -1076,6 +1131,7 @@
         pts_loss: 0,
         allow_draws: 'SI',
         track_player_stats: 'SI',
+        mostrar_acciones_sin_stats: 'NO',
         ranking_criteria: 'Puntos, Diferencia de goles, Goles a favor, Espíritu SOTG',
         sotg_ocultar_activo: 'NO',
         sotg_umbral_partidos: 3,
@@ -1146,7 +1202,7 @@
             id_torneo: 'TOR-2026-01',
             ronda: 'Grupo B • Ronda 1',
             fecha_jornada: 'Fecha 1',
-            bloque_horario: '10:30',
+            bloque_horario: '09:15',
             cancha: 'Cancha 2',
             equipo_a: 'Brisa Sur',
             equipo_b: 'Frisbulls',
@@ -1529,11 +1585,12 @@
       applyLogoImg(document.getElementById('headerTorneoLogo'), cfg.logo_torneo_url);
       applyLogoImg(document.getElementById('pubTorneoLogo'), cfg.logo_torneo_url);
 
+      const scheduleWindow = `${cfg.hora_inicio || '09:00'}–${cfg.hora_termino || '19:00'}`;
       document.getElementById('headerTorneoInfo').textContent =
-        `${cfg.nombre} • ${cfg.lugar} • ${cfg.formato}`;
+        `${cfg.nombre} • ${cfg.lugar} • ${scheduleWindow}`;
       document.getElementById('pubNombreTorneo').textContent = cfg.nombre;
       document.getElementById('pubSubtituloTorneo').textContent =
-        `${cfg.lugar} • Canchas: ${cfg.num_canchas || 2} • Formato: ${cfg.formato} • Definición: ${cfg.definicion} • Empates: ${cfg.allow_draws}`;
+        `${cfg.lugar} • Horario: ${scheduleWindow} • Canchas: ${cfg.num_canchas || 2} • Formato: ${cfg.formato} • Definición: ${cfg.definicion}`;
 
       const customBoxEl = document.getElementById('pubCustomStructureSummary');
       if (cfg.custom_rules) {
@@ -2287,7 +2344,45 @@
       renderScorerView();
     }
 
+    function renderSideActionButtons(side) {
+      const box = document.getElementById(`actionButtons-${side}`);
+      if (!box) return;
+      const cfg = getActiveConfig();
+      const tracksIndividual = cfg.track_player_stats !== 'NO';
+      const showExtraWithoutStats = cfg.mostrar_acciones_sin_stats === 'SI';
+
+      if (!tracksIndividual && !showExtraWithoutStats) {
+        box.className = 'grid grid-cols-1 gap-1.5';
+        box.innerHTML = `
+          <button type="button" onclick="adjustGoalManual('${side}', 1)"
+            class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-crimson text-cream hover:bg-crimson/90 transition">
+            +1 Gol
+          </button>
+        `;
+        return;
+      }
+
+      box.className = 'grid grid-cols-2 gap-1.5';
+      box.innerHTML = `
+        <button type="button" onclick="openSideRoster('${side}', 'GOL')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-crimson text-cream hover:bg-crimson/90 transition">Gol</button>
+        <button type="button" onclick="openSideRoster('${side}', 'ASISTENCIA')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-navy text-cream hover:bg-navy/90 transition">Asistencia</button>
+        <button type="button" onclick="openSideRoster('${side}', 'DEFENSA')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-steel text-navy hover:bg-steel/80 transition">Defensa</button>
+        <button type="button" onclick="openSideRoster('${side}', 'CALLAHAN')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-amber-500 text-navy hover:bg-amber-400 transition">Callahan</button>
+      `;
+    }
+
     function openSideRoster(side, statType) {
+      const m = getSelectedMatch();
+      if (!m) return;
+      const cfg = getActiveConfig();
+      const players = getPlayersForTeamName(side === 'A' ? m.equipo_a : m.equipo_b);
+
+      // Si no hay estadísticas individuales y no hay jugadores cargados, suma el gol directo sin bloquear
+      if (cfg.track_player_stats === 'NO' && statType === 'GOL' && !players.length) {
+        adjustGoalManual(side, 1);
+        return;
+      }
+
       if (activeSidePicker.side === side && activeSidePicker.type === statType) {
         activeSidePicker = { side: null, type: null };
       } else {
@@ -2441,6 +2536,7 @@
     function adjustGoalManual(side, delta) {
       const m = getSelectedMatch();
       if (!m) return;
+      const tid = getActiveConfig().id_torneo;
       const teamName = side === 'A' ? m.equipo_a : m.equipo_b;
       const currentGoals = side === 'A' ? (Number(m.goles_a) || 0) : (Number(m.goles_b) || 0);
 
@@ -2471,6 +2567,15 @@
       } else {
         if (side === 'A') m.goles_a = currentGoals + 1;
         else m.goles_b = currentGoals + 1;
+        if (m.estado === 'PENDIENTE') m.estado = 'EN_JUEGO';
+        state.eventos.unshift({
+          id_partido: m.id_partido,
+          id_torneo: tid,
+          equipo: teamName,
+          kind: 'GOL',
+          player: teamName,
+          texto: `Gol de ${teamName}`
+        });
       }
 
       saveState();
@@ -2642,6 +2747,8 @@
       document.getElementById('scTimeoutsB').textContent = m.timeouts_b || 0;
       document.getElementById('scMatchStatus').value = m.estado;
 
+      renderSideActionButtons('A');
+      renderSideActionButtons('B');
       renderSidePickers();
       renderEventsPanel();
       renderSignoffBox();
@@ -2785,7 +2892,16 @@
       showToast('Partido actualizado.');
     }
 
-    // ==================== ADMIN: EQUIPOS, ELIMINAR, PRECARGA, FECHAS, CANCHAS Y LLAVES ====================
+    // ==================== ADMIN ====================
+    function toggleNoStatsActionsOption() {
+      isEditingAdminForm = true;
+      const trackStats = document.getElementById('cfgTrackPlayerStats').value;
+      const box = document.getElementById('noStatsActionsBox');
+      if (box) {
+        box.classList.toggle('hidden', trackStats !== 'NO');
+      }
+    }
+
     async function addTeamToCurrentTournament(baseData) {
       const cfg = getActiveConfig();
       const pinCapitan = baseData.pin_capitan || ('CAP-' + Math.floor(1000 + Math.random() * 9000));
@@ -3041,6 +3157,10 @@
       document.getElementById('cfgNombre').value = c.nombre || '';
       document.getElementById('cfgLugar').value = c.lugar || '';
       document.getElementById('cfgNumCourts').value = c.num_canchas || 2;
+      document.getElementById('cfgStartTime').value = c.hora_inicio || '09:00';
+      document.getElementById('cfgEndTime').value = c.hora_termino || '19:00';
+      document.getElementById('cfgBreakBlocksActive').value = c.bloques_descanso_activo || 'NO';
+      document.getElementById('cfgBreakMinutes').value = c.minutos_descanso ?? 15;
       document.getElementById('cfgLogoTorneo').value = c.logo_torneo_url || '';
 
       const sel = document.getElementById('cfgFormatoSelect');
@@ -3080,6 +3200,8 @@
       document.getElementById('cfgPtsLoss').value = c.pts_loss ?? 0;
       document.getElementById('cfgAllowDraws').value = c.allow_draws || 'SI';
       document.getElementById('cfgTrackPlayerStats').value = c.track_player_stats || 'SI';
+      document.getElementById('cfgShowActionsWithoutStats').value = c.mostrar_acciones_sin_stats || 'NO';
+      document.getElementById('noStatsActionsBox').classList.toggle('hidden', (c.track_player_stats || 'SI') !== 'NO');
       document.getElementById('cfgSotgHideActive').value = c.sotg_ocultar_activo || 'NO';
       document.getElementById('cfgSotgHideThreshold').value = c.sotg_umbral_partidos ?? 3;
       document.getElementById('cfgRankingCriteria').value = c.ranking_criteria || 'Puntos, Diferencia de goles, Goles a favor, Espíritu SOTG';
@@ -3098,6 +3220,10 @@
         nombre: document.getElementById('cfgNombre').value.trim(),
         lugar: document.getElementById('cfgLugar').value.trim(),
         num_canchas: Math.max(1, Number(document.getElementById('cfgNumCourts').value) || 2),
+        hora_inicio: document.getElementById('cfgStartTime').value || '09:00',
+        hora_termino: document.getElementById('cfgEndTime').value || '19:00',
+        bloques_descanso_activo: document.getElementById('cfgBreakBlocksActive').value || 'NO',
+        minutos_descanso: Math.max(0, Number(document.getElementById('cfgBreakMinutes').value) || 0),
         logo_torneo_url: document.getElementById('cfgLogoTorneo').value.trim(),
         formato: finalFormat,
         definicion: document.getElementById('cfgDefinicion').value,
@@ -3111,6 +3237,7 @@
         pts_loss: Number(document.getElementById('cfgPtsLoss').value),
         allow_draws: document.getElementById('cfgAllowDraws').value,
         track_player_stats: document.getElementById('cfgTrackPlayerStats').value,
+        mostrar_acciones_sin_stats: document.getElementById('cfgShowActionsWithoutStats').value || 'NO',
         sotg_ocultar_activo: document.getElementById('cfgSotgHideActive').value,
         sotg_umbral_partidos: Math.max(1, Number(document.getElementById('cfgSotgHideThreshold').value) || 3),
         sotg_revelado: 'NO',
@@ -3178,28 +3305,32 @@
       const dateLabels = Array.from({ length: numDates }, (_, i) => `Fecha ${i + 1}`);
       const courtLabels = Array.from({ length: numCourts }, (_, i) => `Cancha ${i + 1}`);
       const matches = getTournamentMatches();
+      const timeSlots = buildTimeSlotsForTournament(cfg, matches.length);
 
       if (!matches.length) {
         box.innerHTML = '<p class="text-xs text-navy/65">No hay partidos generados para este torneo.</p>';
         return;
       }
 
-      box.innerHTML = matches.map(m => `
-        <div class="p-3 rounded-xl bg-cream/45 border border-steel/30 space-y-2">
-          <div class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b} <span class="text-[10px] text-navy/60">(${m.ronda})</span></div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <select onchange="setMatchScheduleManual('${m.id_partido}', 'fecha_jornada', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
-              ${dateLabels.map(d => `<option value="${d}" ${(m.fecha_jornada || 'Fecha 1') === d ? 'selected' : ''}>${d}</option>`).join('')}
-            </select>
-            <select onchange="setMatchScheduleManual('${m.id_partido}', 'bloque_horario', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
-              ${TIME_SLOTS.map(t => `<option value="${t}" ${(m.bloque_horario || '09:00') === t ? 'selected' : ''}>${t}</option>`).join('')}
-            </select>
-            <select onchange="setMatchScheduleManual('${m.id_partido}', 'cancha', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
-              ${courtLabels.map(c => `<option value="${c}" ${(m.cancha || 'Cancha 1') === c ? 'selected' : ''}>${c}</option>`).join('')}
-            </select>
+      box.innerHTML = matches.map(m => {
+        const slotOptions = Array.from(new Set([...timeSlots, m.bloque_horario || timeSlots[0]]));
+        return `
+          <div class="p-3 rounded-xl bg-cream/45 border border-steel/30 space-y-2">
+            <div class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b} <span class="text-[10px] text-navy/60">(${m.ronda})</span></div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <select onchange="setMatchScheduleManual('${m.id_partido}', 'fecha_jornada', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
+                ${dateLabels.map(d => `<option value="${d}" ${(m.fecha_jornada || 'Fecha 1') === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+              <select onchange="setMatchScheduleManual('${m.id_partido}', 'bloque_horario', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
+                ${slotOptions.map(t => `<option value="${t}" ${(m.bloque_horario || timeSlots[0]) === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+              <select onchange="setMatchScheduleManual('${m.id_partido}', 'cancha', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
+                ${courtLabels.map(c => `<option value="${c}" ${(m.cancha || 'Cancha 1') === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function setMatchScheduleManual(matchId, field, val) {
@@ -3218,16 +3349,17 @@
       const dateLabels = Array.from({ length: numDates }, (_, i) => `Fecha ${i + 1}`);
       const courtLabels = Array.from({ length: numCourts }, (_, i) => `Cancha ${i + 1}`);
       const tMatches = getTournamentMatches();
+      const timeSlots = buildTimeSlotsForTournament(cfg, tMatches.length);
 
       tMatches.forEach((m) => {
         m.fecha_jornada = dateLabels[Math.floor(Math.random() * dateLabels.length)];
-        m.bloque_horario = TIME_SLOTS[Math.floor(Math.random() * TIME_SLOTS.length)];
+        m.bloque_horario = timeSlots[Math.floor(Math.random() * timeSlots.length)];
         m.cancha = courtLabels[Math.floor(Math.random() * courtLabels.length)];
       });
 
       saveState();
       renderAll();
-      showToast('Fechas, horarios y canchas asignados aleatoriamente.');
+      showToast('Fechas, bloques de juego/descanso y canchas asignados.');
     }
 
     async function persistGroupsToSheet() {
@@ -3303,7 +3435,7 @@
               id_torneo: cfg.id_torneo,
               ronda: `Grupo ${grpName} • Ronda ${roundInGroup}`,
               fecha_jornada: 'Fecha 1',
-              bloque_horario: TIME_SLOTS[(matchNum - 1) % TIME_SLOTS.length],
+              bloque_horario: '09:00',
               cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
               equipo_a: teamList[i].nombre_equipo,
               equipo_b: teamList[j].nombre_equipo,
@@ -3336,7 +3468,7 @@
             id_torneo: cfg.id_torneo,
             ronda: `${col.title} • Llave ${idx + 1}`,
             fecha_jornada: 'Fecha Final',
-            bloque_horario: TIME_SLOTS[(matchNum - 1) % TIME_SLOTS.length],
+            bloque_horario: '09:00',
             cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
             equipo_a: sideA,
             equipo_b: sideB,
@@ -3360,13 +3492,26 @@
         return;
       }
 
+      const slots = buildTimeSlotsForTournament(cfg, Math.ceil(generated.length / numCourts));
+      generated.forEach((g, idx) => {
+        const slotIdx = Math.floor(idx / numCourts) % slots.length;
+        g.bloque_horario = slots[slotIdx];
+      });
+
       let createdMatches = generated.map((g, k) => ({ ...g, id_partido: 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase() + k }));
 
       if (state.apiUrl) {
         try {
           const res = await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
           if (res.ok && Array.isArray(res.rows)) {
-            createdMatches = res.rows.map(r => ({ ...r, sotg_evaluaciones: [], agree_a: false, agree_b: false, final_submitted: false }));
+            createdMatches = res.rows.map((r, k) => ({
+              ...r,
+              bloque_horario: r.bloque_horario || generated[k].bloque_horario,
+              sotg_evaluaciones: [],
+              agree_a: false,
+              agree_b: false,
+              final_submitted: false
+            }));
           }
         } catch (e) {}
       }
@@ -3421,7 +3566,9 @@
           if (json.data.jugadores && json.data.jugadores.length) state.jugadores = json.data.jugadores;
           if (json.data.partidos && json.data.partidos.length) {
             const activeCfg = getActiveConfig();
+            const existingById = new Map((state.partidos || []).map(p => [String(p.id_partido), p]));
             state.partidos = json.data.partidos.map(p => {
+              const localP = existingById.get(String(p.id_partido));
               let sotgArr = Array.isArray(p.sotg_evaluaciones) ? p.sotg_evaluaciones : [];
               if (!sotgArr.length && p.sotg_json) {
                 try {
@@ -3429,11 +3576,21 @@
                   if (Array.isArray(parsed)) sotgArr = parsed;
                 } catch (e) {}
               }
+              if (!sotgArr.length && localP && Array.isArray(localP.sotg_evaluaciones)) {
+                sotgArr = localP.sotg_evaluaciones;
+              }
+
+              const remoteGa = Number(p.goles_a) || 0;
+              const remoteGb = Number(p.goles_b) || 0;
+              const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
+              const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
+
               return {
                 ...p,
                 id_torneo: p.id_torneo || activeCfg.id_torneo,
-                goles_a: Number(p.goles_a) || 0,
-                goles_b: Number(p.goles_b) || 0,
+                bloque_horario: p.bloque_horario || (localP && localP.bloque_horario) || '09:00',
+                goles_a: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGa > remoteGa ? localGa : remoteGa,
+                goles_b: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGb > remoteGb ? localGb : remoteGb,
                 timeouts_a: Number(p.timeouts_a) || 0,
                 timeouts_b: Number(p.timeouts_b) || 0,
                 segundos_restantes: Number(p.segundos_restantes) || ((Number(activeCfg.duracion_min) || 15) * 60),

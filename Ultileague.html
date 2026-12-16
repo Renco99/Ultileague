@@ -967,10 +967,13 @@
           </div>
 
           <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cream">
+            <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-4 py-2.5 rounded-xl shadow">
+              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos por Grupo
+            </button>
             <button type="button" onclick="generateSampleFixture()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-4 py-2.5 rounded-xl">
               <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generar Fixture y Llaves
             </button>
-            <button type="submit" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow w-full sm:w-auto">
+            <button type="submit" class="bg-navy hover:bg-navy/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow w-full sm:w-auto">
               <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Ajustes
             </button>
           </div>
@@ -997,18 +1000,21 @@
         <div id="adminGroupsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Bloques Horarios, Descansos y Arrastrar Partidos -->
+      <!-- Bloques Horarios, Pausas / Almuerzo y Arrastrar Partidos -->
       <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-cream pb-3">
           <div>
             <h3 class="text-base font-extrabold text-navy flex items-center gap-2">
-              <i class="fa-solid fa-calendar-alt text-crimson"></i> Bloques de Juego, Descanso y Canchas (Arrastra Partidos)
+              <i class="fa-solid fa-calendar-alt text-crimson"></i> Bloques de Juego, Pausas / Almuerzo y Canchas
             </h3>
-            <p class="text-xs text-navy/75">Edita los minutos de descanso si lo necesitas y arrastra cada partido al bloque de inicio/término y cancha que corresponda.</p>
+            <p class="text-xs text-navy/75">Edita la pausa de cualquier bloque (ej. almuerzo de 60 min) y arrastra los partidos al bloque que corresponda.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <label class="font-bold text-navy">Descanso (min):</label>
-            <input type="number" id="quickBreakMinutesInput" min="0" max="120" value="15" oninput="applyQuickBreakMinutes(this.value)"
+            <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold px-3 py-1.5 rounded-xl">
+              <i class="fa-solid fa-plus mr-1"></i> Crear Partidos por Grupo
+            </button>
+            <label class="font-bold text-navy">Descanso base (min):</label>
+            <input type="number" id="quickBreakMinutesInput" min="0" max="180" value="15" oninput="applyQuickBreakMinutes(this.value)"
               class="w-16 rounded-xl border border-steel/50 bg-cream/40 px-2 py-1.5 font-bold text-center" />
             <label class="font-bold text-navy">Fechas:</label>
             <input type="number" id="numDatesInput" min="1" max="20" value="2" onchange="renderAdminMatchDates()"
@@ -1027,7 +1033,7 @@
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_v23';
+    const STORAGE_KEY = 'ultileague_state_v24';
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
       'Todos contra Todos (Round Robin)',
@@ -1083,29 +1089,63 @@
       const startMin = timeToMinutes(cfg.hora_inicio || '09:00');
       const endMin = timeToMinutes(cfg.hora_termino || '20:00');
       const matchDur = Math.max(5, Number(cfg.duracion_min) || 15);
-      const breakDur = cfg.bloques_descanso_activo === 'SI' ? Math.max(0, Number(cfg.minutos_descanso) || 0) : 0;
-      const step = matchDur + breakDur;
+      const baseBreak = cfg.bloques_descanso_activo === 'SI' ? Math.max(0, Number(cfg.minutos_descanso) || 0) : 0;
       const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
+      const pausesMap = cfg.custom_block_pauses || {};
 
       const minBlocksNeeded = Math.max(1, Math.ceil((totalMatches || 1) / numCourts));
       const blocks = [];
       let cur = startMin;
 
-      for (let i = 0; i < Math.max(minBlocksNeeded, 12); i++) {
+      for (let i = 0; i < Math.max(minBlocksNeeded + 2, 14); i++) {
         const blockStart = minutesToTime(cur);
         const blockEnd = minutesToTime(cur + matchDur);
+        const customPause = pausesMap[blockStart] !== undefined ? Math.max(0, Number(pausesMap[blockStart]) || 0) : baseBreak;
+
         blocks.push({
           index: i,
           start: blockStart,
           end: blockEnd,
+          pauseAfter: customPause,
           label: `${blockStart} – ${blockEnd}`
         });
-        cur += step;
+
+        cur += matchDur + customPause;
         if (endMin > startMin && cur + matchDur > endMin && blocks.length >= minBlocksNeeded) {
           break;
         }
       }
       return blocks;
+    }
+
+    function setBlockCustomPause(blockStart, pauseVal) {
+      const cfg = getActiveConfig();
+      const pauses = { ...(cfg.custom_block_pauses || {}) };
+      pauses[blockStart] = Math.max(0, Number(pauseVal) || 0);
+      cfg.custom_block_pauses = pauses;
+      cfg.pausas_por_bloque_json = JSON.stringify(pauses);
+      cfg.bloques_descanso_activo = 'SI';
+
+      const matches = getTournamentMatches();
+      const blocks = buildScheduleBlocksForTournament(cfg, matches.length);
+      const oldStarts = blocks.map(b => b.start);
+
+      // Reasigna secuencialmente los partidos que estaban en bloques posteriores para acompañar el nuevo horario
+      const idxChanged = oldStarts.indexOf(blockStart);
+      if (idxChanged !== -1 && blocks[idxChanged + 1]) {
+        const nextBlockStart = blocks[idxChanged + 1].start;
+        matches.forEach(m => {
+          const curSlot = sanitizeTimeValue(m.bloque_horario, blockStart);
+          if (timeToMinutes(curSlot) > timeToMinutes(blockStart)) {
+            m.bloque_horario = nextBlockStart;
+            m.localUpdatedAt = Date.now();
+          }
+        });
+      }
+
+      saveState();
+      renderAdminMatchDates();
+      renderPublicMatches();
     }
 
     function buildDefaultBracketColumns(groupsCount, qualifiers) {
@@ -1155,6 +1195,8 @@
         manual_hours_set: false,
         bloques_descanso_activo: 'SI',
         minutos_descanso: 15,
+        custom_block_pauses: {},
+        pausas_por_bloque_json: '{}',
         logo_torneo_url: '',
         formato: 'Grupos + Eliminación',
         definicion: 'Tiempo + Punto Objetivo (Cap)',
@@ -1865,15 +1907,28 @@
       const cfg = getActiveConfig();
       const cr = cfg.custom_rules || {};
       const colsData = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 4);
+      const matches = getTournamentMatches();
 
       return colsData.map(col => `
         <div class="p-3 rounded-xl bg-cream/55 border border-steel/40 space-y-2.5">
           <p class="text-xs font-extrabold uppercase text-navy border-b border-steel/25 pb-1">${col.title}</p>
-          ${(col.items || []).map(itemText => `
-            <div class="p-2.5 rounded-lg bg-white border border-steel/30 text-xs font-bold text-navy">
-              ${itemText}
-            </div>
-          `).join('')}
+          ${(col.items || []).map(itemText => {
+            const parts = itemText.split(' vs ');
+            const sideA = (parts[0] || '').trim();
+            const sideB = (parts[1] || '').trim();
+            const foundMatch = matches.find(m =>
+              String(m.equipo_a || '').trim() === sideA && String(m.equipo_b || '').trim() === sideB
+            );
+            const scheduleLine = foundMatch
+              ? `<div class="text-[10px] font-semibold text-crimson mt-1">${foundMatch.fecha_jornada || 'Fecha'} • ${getMatchTimeRangeLabel(foundMatch, cfg)} • ${foundMatch.cancha || 'Cancha 1'}</div>`
+              : '';
+            return `
+              <div class="p-2.5 rounded-lg bg-white border border-steel/30 text-xs font-bold text-navy">
+                <div>${itemText}</div>
+                ${scheduleLine}
+              </div>
+            `;
+          }).join('')}
         </div>
       `).join('');
     }
@@ -3266,6 +3321,7 @@
         manual_hours_set: true,
         bloques_descanso_activo: document.getElementById('cfgBreakBlocksActive').value || 'NO',
         minutos_descanso: Math.max(0, Number(document.getElementById('cfgBreakMinutes').value) || 0),
+        pausas_por_bloque_json: JSON.stringify(c.custom_block_pauses || {}),
         logo_torneo_url: document.getElementById('cfgLogoTorneo').value.trim(),
         formato: finalFormat,
         definicion: document.getElementById('cfgDefinicion').value,
@@ -3343,6 +3399,8 @@
       const mins = Math.max(0, Number(val) || 0);
       cfg.bloques_descanso_activo = mins > 0 ? 'SI' : 'NO';
       cfg.minutos_descanso = mins;
+      cfg.custom_block_pauses = {};
+      cfg.pausas_por_bloque_json = '{}';
       const cfgBreakInp = document.getElementById('cfgBreakMinutes');
       const cfgBreakSel = document.getElementById('cfgBreakBlocksActive');
       if (cfgBreakInp) cfgBreakInp.value = mins;
@@ -3378,7 +3436,7 @@
       const blocks = buildScheduleBlocksForTournament(liveCfg, matches.length);
 
       if (!matches.length) {
-        box.innerHTML = '<p class="text-xs text-navy/65">No hay partidos generados para este torneo.</p>';
+        box.innerHTML = '<p class="text-xs text-navy/65">No hay partidos creados aún. Pulsa "Crear Partidos por Grupo" o "Generar Fixture y Llaves".</p>';
         return;
       }
 
@@ -3388,13 +3446,19 @@
           <div class="p-3.5 rounded-xl bg-cream/55 border border-steel/40 space-y-2.5"
             ondragover="handleMatchBlockDragOver(event)"
             ondrop="handleMatchBlockDrop(event, '${blk.start}')">
-            <div class="flex items-center justify-between border-b border-steel/25 pb-1.5">
+            <div class="flex items-center justify-between gap-2 border-b border-steel/25 pb-1.5 flex-wrap">
               <span class="font-extrabold text-navy text-xs">
                 <i class="fa-regular fa-clock text-crimson mr-1"></i> ${blk.label}
               </span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
-                ${assignedMatches.length} partido(s)
-              </span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold text-navy/75">Pausa (min):</span>
+                <input type="number" min="0" max="180" value="${blk.pauseAfter}"
+                  onchange="setBlockCustomPause('${blk.start}', this.value)"
+                  class="w-14 rounded border border-steel/50 bg-white px-1.5 py-0.5 text-[11px] font-bold text-center text-navy" title="Minutos de pausa o almuerzo tras este bloque" />
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
+                  ${assignedMatches.length}
+                </span>
+              </div>
             </div>
 
             <div class="space-y-2 min-h-[44px]">
@@ -3534,6 +3598,86 @@
       showToast(`Grupos repartidos aleatoriamente (${letters.join(', ')}).`);
     }
 
+    // Crea únicamente los partidos entre equipos por grupo y los distribuye en bloques y canchas
+    async function createGroupMatchesIntoBlocks() {
+      const cfg = getActiveConfig();
+      const tTeams = getTournamentTeams();
+      if (tTeams.length < 2) {
+        showToast('Se necesitan al menos 2 equipos en este torneo.');
+        return;
+      }
+
+      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
+      const groupsMap = new Map();
+      tTeams.forEach(eq => {
+        const grp = (eq.grupo || 'A').trim().toUpperCase();
+        if (!groupsMap.has(grp)) groupsMap.set(grp, []);
+        groupsMap.get(grp).push(eq);
+      });
+
+      const generated = [];
+      let matchNum = 1;
+      const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+      const nowTs = Date.now();
+
+      groupsMap.forEach((teamList, grpName) => {
+        if (teamList.length < 2) return;
+        let roundInGroup = 1;
+        for (let i = 0; i < teamList.length; i++) {
+          for (let j = i + 1; j < teamList.length; j++) {
+            generated.push({
+              id_torneo: cfg.id_torneo,
+              ronda: `Grupo ${grpName} • Ronda ${roundInGroup}`,
+              fecha_jornada: 'Fecha 1',
+              bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
+              cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
+              equipo_a: teamList[i].nombre_equipo,
+              equipo_b: teamList[j].nombre_equipo,
+              goles_a: 0,
+              goles_b: 0,
+              timeouts_a: 0,
+              timeouts_b: 0,
+              estado: 'PENDIENTE',
+              segundos_restantes: defaultSec,
+              sotg_evaluaciones: [],
+              agree_a: false,
+              agree_b: false,
+              final_submitted: false,
+              localCreatedAt: nowTs
+            });
+            roundInGroup++;
+            matchNum++;
+          }
+        }
+      });
+
+      if (!generated.length) {
+        showToast('Asegúrate de que al menos un grupo tenga 2 o más equipos.');
+        return;
+      }
+
+      const blocks = buildScheduleBlocksForTournament(cfg, generated.length);
+      generated.forEach((g, idx) => {
+        const blk = blocks[Math.floor(idx / numCourts) % blocks.length];
+        g.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
+      });
+
+      const createdMatches = generated.map((g, k) => ({ ...g, id_partido: 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase() + k }));
+      const otherMatches = state.partidos.filter(p => String(p.id_torneo) !== String(cfg.id_torneo));
+      state.partidos = [...otherMatches, ...createdMatches];
+      state.selectedMatchId = createdMatches[0].id_partido;
+      lastGoalScorer = { A: null, B: null };
+      saveState();
+      renderAll();
+      showToast(`${createdMatches.length} partidos por grupo distribuidos en bloques.`);
+
+      if (state.apiUrl) {
+        try {
+          await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
+        } catch (e) {}
+      }
+    }
+
     async function generateSampleFixture() {
       const cfg = getActiveConfig();
       const tTeams = getTournamentTeams();
@@ -3629,8 +3773,7 @@
         g.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
       });
 
-      let createdMatches = generated.map((g, k) => ({ ...g, id_partido: 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase() + k }));
-
+      const createdMatches = generated.map((g, k) => ({ ...g, id_partido: 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase() + k }));
       const otherMatches = state.partidos.filter(p => String(p.id_torneo) !== String(cfg.id_torneo));
       state.partidos = [...otherMatches, ...createdMatches];
       state.selectedMatchId = createdMatches[0].id_partido;
@@ -3641,23 +3784,7 @@
 
       if (state.apiUrl) {
         try {
-          const res = await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
-          if (res.ok && Array.isArray(res.rows) && res.rows.length) {
-            createdMatches = res.rows.map((r, k) => ({
-              ...r,
-              id_torneo: r.id_torneo || cfg.id_torneo,
-              bloque_horario: sanitizeTimeValue(r.bloque_horario, generated[k].bloque_horario),
-              sotg_evaluaciones: [],
-              agree_a: false,
-              agree_b: false,
-              final_submitted: false,
-              localCreatedAt: nowTs
-            }));
-            state.partidos = [...otherMatches, ...createdMatches];
-            state.selectedMatchId = createdMatches[0].id_partido;
-            saveState();
-            renderAll();
-          }
+          await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
         } catch (e) {}
       }
     }
@@ -3714,6 +3841,13 @@
           if (json.data.jugadores && json.data.jugadores.length) state.jugadores = json.data.jugadores;
           if (json.data.partidos && json.data.partidos.length) {
             const activeCfg = getActiveConfig();
+            const localMatchesForActive = (state.partidos || []).filter(p => String(p.id_torneo) === String(activeCfg.id_torneo));
+            const remoteForActive = json.data.partidos.filter(p => !p.id_torneo || String(p.id_torneo) === String(activeCfg.id_torneo));
+
+            if (!remoteForActive.length && localMatchesForActive.length) {
+              return;
+            }
+
             const existingById = new Map((state.partidos || []).map(p => [String(p.id_partido), p]));
             const mergedRemote = json.data.partidos.map(p => {
               const localP = existingById.get(String(p.id_partido));

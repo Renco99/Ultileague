@@ -37,73 +37,86 @@
 
   <!-- Barra Superior -->
   <header class="bg-navy text-cream shadow-md sticky top-0 z-30 border-b-2 border-crimson">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div id="headerBrandLogoWrap" class="w-10 h-10 rounded-full bg-crimson text-cream flex items-center justify-center font-extrabold text-lg shadow overflow-hidden shrink-0">
-          <img id="headerTorneoLogo" src="" alt="" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('headerFallbackIcon').classList.remove('hidden');" />
-          <i id="headerFallbackIcon" class="fa-solid fa-compact-disc"></i>
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="headerBrandLogoWrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cream text-navy flex items-center justify-center shadow overflow-hidden shrink-0 border border-steel/40">
+          <img id="headerTorneoLogo" src="" alt="" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('headerBrandSvg').classList.remove('hidden');" />
+          <svg id="headerBrandSvg" viewBox="0 0 100 100" class="w-8 h-8" aria-label="Ultileague">
+            <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
+            <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
+            <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
+            <ellipse cx="68" cy="24.5" rx="14" ry="4" transform="rotate(-18 68 24.5)" fill="none" stroke="#FEF1D5" stroke-width="2" />
+          </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xl font-extrabold tracking-tight text-cream">Ultileague</span>
-            <span id="roleBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-steel/25 text-cream border border-steel/40">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-cream"><span class="text-crimson">Ulti</span>league</span>
+            <span id="roleBadge" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-steel/25 text-cream border border-steel/40">
               Torneo
             </span>
             <select id="activeTournamentSelect" onchange="switchTournament(this.value)"
-              class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cream text-navy border border-steel/40 cursor-pointer" title="Evento activo">
+              class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cream text-navy border border-steel/40 cursor-pointer max-w-[160px] sm:max-w-none truncate" title="Evento activo">
             </select>
           </div>
-          <p id="headerTorneoInfo" class="text-xs text-steel font-medium">
+          <p id="headerTorneoInfo" class="text-[11px] sm:text-xs text-steel font-medium truncate">
             Cargando torneo...
           </p>
         </div>
       </div>
 
-      <nav id="topNav" class="flex flex-wrap items-center gap-1.5 bg-navy/80 p-1 rounded-xl border border-steel/30">
-        <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">
+      <nav id="topNav" class="flex items-center gap-1 bg-navy/80 p-1 rounded-xl border border-steel/30 overflow-x-auto max-w-full">
+        <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
           <i class="fa-solid fa-trophy mr-1"></i> Torneo
         </button>
-        <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">
+        <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
           <i class="fa-solid fa-shield-halved mr-1"></i> Capitanes
         </button>
-        <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">
+        <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
           <i class="fa-solid fa-stopwatch mr-1"></i> Planillero
         </button>
-        <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">
+        <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
           <i class="fa-solid fa-sliders mr-1"></i> Admin
         </button>
       </nav>
 
-      <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5">
-        <i class="fa-solid fa-rotate" id="syncIcon"></i> Actualizar
+      <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5 shrink-0">
+        <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden sm:inline">Actualizar</span>
       </button>
     </div>
   </header>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-navy text-cream border-l-4 border-crimson px-4 py-3 rounded-xl shadow-xl text-xs font-semibold"></div>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
     <!-- ==================== VISTA 1: PÚBLICO GENERAL / TORNEO ==================== -->
-    <section id="view-publico" class="role-view space-y-6">
-      <div class="bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <img id="pubTorneoLogo" src="" alt="" class="hidden w-16 h-16 rounded-2xl object-cover border border-steel/40 bg-cream shrink-0" onerror="this.classList.add('hidden');" />
-          <div>
+    <section id="view-publico" class="role-view space-y-5 sm:space-y-6">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3 sm:gap-4">
+          <div id="pubBrandMark" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center shrink-0 overflow-hidden">
+            <img id="pubTorneoLogo" src="" alt="" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('pubBrandSvg').classList.remove('hidden');" />
+            <svg id="pubBrandSvg" viewBox="0 0 100 100" class="w-11 h-11" aria-label="Ultileague">
+              <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
+              <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
+              <ellipse cx="68" cy="24.5" rx="14" ry="4" transform="rotate(-18 68 24.5)" fill="none" stroke="#FEF1D5" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap mb-1">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cream text-navy border border-steel/40">
+              <span class="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cream text-navy border border-steel/40">
                 Ultimate Frisbee • En Vivo
               </span>
-              <span class="text-[11px] font-semibold text-navy/65">Actualización en vivo cada 15s</span>
+              <span class="text-[11px] font-semibold text-navy/65">Actualización cada 15s</span>
             </div>
-            <h1 id="pubNombreTorneo" class="text-2xl font-extrabold text-navy">Copa Austral Ultileague</h1>
+            <h1 id="pubNombreTorneo" class="text-xl sm:text-2xl font-extrabold text-navy">Copa Austral Ultileague</h1>
             <p id="pubSubtituloTorneo" class="text-xs sm:text-sm text-navy/75 mt-1"></p>
             <p id="pubCustomStructureSummary" class="text-xs font-semibold text-navy/85 mt-1"></p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <input type="text" id="publicGeneralLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono w-48 sm:w-56" />
+        <div class="flex items-center gap-1.5 w-full sm:w-auto">
+          <input type="text" id="publicGeneralLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono flex-1 sm:w-56" />
           <button type="button" onclick="copyPublicGeneralLink()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3 py-2 rounded-xl whitespace-nowrap">
             <i class="fa-solid fa-share-nodes mr-1"></i> Link Público
           </button>
@@ -111,21 +124,21 @@
       </div>
 
       <!-- Tarjeta Comprimible de Tablas -->
-      <div class="bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/40 space-y-4">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-extrabold text-navy flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
             <i class="fa-solid fa-ranking-star text-crimson"></i> Tablas de Posiciones y Espíritu de Juego
           </h2>
-          <button type="button" onclick="toggleCardCollapse('tables')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
+          <button type="button" onclick="toggleCardCollapse('tables')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
             <i id="icon-tables" class="fa-solid fa-chevron-up"></i>
             <span id="label-tables">Comprimir</span>
           </button>
         </div>
 
-        <div id="body-tables" class="space-y-6">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="p-4 rounded-xl bg-cream/35 border border-steel/30">
-              <div class="flex items-center justify-between mb-3">
+        <div id="body-tables" class="space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <div class="p-3 sm:p-4 rounded-xl bg-cream/35 border border-steel/30">
+              <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
                 <h3 class="text-sm font-extrabold text-navy">Ranking General</h3>
                 <span id="pubCriteriaBadge" class="text-[11px] font-semibold text-navy/65"></span>
               </div>
@@ -133,15 +146,15 @@
                 <table class="w-full text-xs text-left">
                   <thead>
                     <tr class="border-b border-steel/30 text-navy/70 uppercase">
-                      <th class="py-2 px-2">#</th>
-                      <th class="py-2 px-2">Equipo</th>
-                      <th class="py-2 px-2 text-center">Grp</th>
-                      <th class="py-2 px-2 text-center">PJ</th>
-                      <th class="py-2 px-2 text-center">PG</th>
-                      <th class="py-2 px-2 text-center">PE</th>
-                      <th class="py-2 px-2 text-center">PP</th>
-                      <th class="py-2 px-2 text-center">PF-PC</th>
-                      <th class="py-2 px-2 text-center">Pts</th>
+                      <th class="py-2 px-1.5 sm:px-2">#</th>
+                      <th class="py-2 px-1.5 sm:px-2">Equipo</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">Grp</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">PJ</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">PG</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">PE</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">PP</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">PF-PC</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">Pts</th>
                     </tr>
                   </thead>
                   <tbody id="standingsBody" class="divide-y divide-cream"></tbody>
@@ -149,8 +162,8 @@
               </div>
             </div>
 
-            <div class="p-4 rounded-xl bg-cream/35 border border-steel/30">
-              <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="p-3 sm:p-4 rounded-xl bg-cream/35 border border-steel/30">
+              <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
                 <h3 class="text-sm font-extrabold text-navy flex items-center gap-2">
                   <i class="fa-solid fa-heart-pulse text-crimson"></i> Espíritu de Juego (SOTG)
                 </h3>
@@ -172,11 +185,11 @@
                 <table class="w-full text-xs text-left">
                   <thead>
                     <tr class="border-b border-steel/30 text-navy/70 uppercase">
-                      <th class="py-2 px-2">#</th>
-                      <th class="py-2 px-2">Equipo</th>
-                      <th class="py-2 px-2 text-center">Eval.</th>
-                      <th class="py-2 px-2 text-center">Total</th>
-                      <th class="py-2 px-2 text-center">Promedio</th>
+                      <th class="py-2 px-1.5 sm:px-2">#</th>
+                      <th class="py-2 px-1.5 sm:px-2">Equipo</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">Eval.</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">Total</th>
+                      <th class="py-2 px-1.5 sm:px-2 text-center">Promedio</th>
                     </tr>
                   </thead>
                   <tbody id="sotgBody" class="divide-y divide-cream"></tbody>
@@ -193,21 +206,21 @@
       </div>
 
       <!-- Tarjeta Comprimible de Programación / Llaves de Partidos -->
-      <div class="bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/40 space-y-4">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-extrabold text-navy flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
             <i class="fa-solid fa-calendar-check text-crimson"></i> Programación, Resultados y Llaves
           </h2>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" onclick="setScheduleDisplayMode('list')" id="btnModeList"
               class="px-2.5 py-1 rounded-lg text-xs font-bold bg-navy text-cream">
               Lista
             </button>
             <button type="button" onclick="setScheduleDisplayMode('brackets')" id="btnModeBrackets"
               class="px-2.5 py-1 rounded-lg text-xs font-bold bg-cream text-navy border border-steel/40">
-              Llaves de Partidos
+              Llaves
             </button>
-            <button type="button" onclick="toggleCardCollapse('schedule')" class="ml-2 text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
+            <button type="button" onclick="toggleCardCollapse('schedule')" class="ml-1 text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
               <i id="icon-schedule" class="fa-solid fa-chevron-up"></i>
               <span id="label-schedule">Comprimir</span>
             </button>
@@ -216,20 +229,20 @@
 
         <div id="body-schedule">
           <div id="publicMatchesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          <div id="publicBracketsView" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          <div id="publicBracketsView" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
         </div>
       </div>
 
       <!-- Tarjeta Comprimible de Historial de Equipos -->
-      <div class="bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/40 space-y-4">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-navy flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-clock-rotate-left text-steel"></i> Historial de Equipos del Torneo
             </h2>
             <p class="text-xs text-navy/70">Registro acumulado de participación y rendimiento de los equipos de este torneo.</p>
           </div>
-          <button type="button" onclick="toggleCardCollapse('history')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
+          <button type="button" onclick="toggleCardCollapse('history')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
             <i id="icon-history" class="fa-solid fa-chevron-up"></i>
             <span id="label-history">Comprimir</span>
           </button>
@@ -255,7 +268,7 @@
     </section>
 
     <!-- ==================== VISTA 2: CAPITANES ==================== -->
-    <section id="view-capitan" class="role-view hidden space-y-6">
+    <section id="view-capitan" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5">
@@ -263,23 +276,23 @@
           </h3>
           <p class="text-xs text-navy/70">Comparte este enlace para que el capitán vea solo su vista de capitán y el torneo.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <input type="text" id="captainExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-3 py-1.5 text-xs font-mono w-64 sm:w-80" />
-          <button type="button" onclick="copyRoleLink('capitan', 'captainExclusiveLink')" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3.5 py-2 rounded-xl">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input type="text" id="captainExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-3 py-1.5 text-xs font-mono flex-1 sm:w-72" />
+          <button type="button" onclick="copyRoleLink('capitan', 'captainExclusiveLink')" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3.5 py-2 rounded-xl whitespace-nowrap">
             <i class="fa-solid fa-copy mr-1"></i> Copiar Link
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/40">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40">
           <h3 class="text-base font-extrabold text-navy mb-3 flex items-center gap-2">
             <i class="fa-solid fa-calendar-days text-crimson"></i> Programación y Resultados Generales
           </h3>
           <div id="capScheduleList" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
         </div>
 
-        <div class="bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/40">
+        <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40">
           <h3 class="text-base font-extrabold text-navy mb-3 flex items-center gap-2">
             <i class="fa-solid fa-list-ol text-navy"></i> Resultados Generales (Posiciones)
           </h3>
@@ -300,10 +313,10 @@
         </div>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-6 shadow-sm border border-steel/40">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-cream">
           <div>
-            <h2 class="text-xl font-extrabold text-navy">Inscripción de Equipo</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy">Inscripción de Equipo</h2>
             <p class="text-xs sm:text-sm text-navy/75 mt-1">
               Registra Capitán de Juego y Capitán de Espíritu (contacto opcional) y recibe tu código privado de capitán.
             </p>
@@ -352,25 +365,25 @@
 
           <div class="md:col-span-3 flex justify-end">
             <button type="submit" id="btnSubmitTeam"
-              class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow transition">
+              class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow transition w-full sm:w-auto">
               <i class="fa-solid fa-paper-plane mr-1.5"></i> Inscribir Equipo
             </button>
           </div>
         </form>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-6 shadow-sm border border-steel/40 space-y-5">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-cream pb-3">
           <div>
-            <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
+            <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-lock text-crimson"></i> Gestión de Equipo y Jugadores
             </h3>
             <p id="captainAuthHint" class="text-xs text-navy/75">Ingresa tu código de capitán para actualizar color, capitanes, logo o jugadores.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <select id="capManageTeamSelect" onchange="lockCaptainEditor()" class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy"></select>
+            <select id="capManageTeamSelect" onchange="lockCaptainEditor()" class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy flex-1 sm:flex-initial"></select>
             <input type="password" id="capPinInput" placeholder="Código capitán (ej: CAP-1111)"
-              class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono" />
+              class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono flex-1 sm:flex-initial" />
             <button type="button" onclick="unlockCaptainEditor()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-4 py-2 rounded-xl">
               Validar Acceso
             </button>
@@ -378,7 +391,7 @@
         </div>
 
         <div id="captainRosterPanel" class="hidden space-y-5 pt-1">
-          <div class="grid grid-cols-1 md:grid-cols-5 gap-2 p-3.5 rounded-xl bg-cream/45 border border-steel/30 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 p-3.5 rounded-xl bg-cream/45 border border-steel/30 text-xs">
             <div>
               <label class="block font-bold text-navy mb-1">Capitán de Juego</label>
               <input type="text" id="editCapGame" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
@@ -403,8 +416,8 @@
           </div>
 
           <div id="previousPlayersSection" class="p-3.5 rounded-xl bg-cream/45 border border-steel/30 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-navy">Jugadores de Participaciones Previas (selecciona quiénes vuelven)</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-navy">Jugadores de Participaciones Previas</span>
               <button type="button" onclick="importSelectedPreviousPlayers()" class="bg-steel text-navy font-bold text-[11px] px-3 py-1 rounded-lg">
                 Agregar Seleccionados
               </button>
@@ -428,13 +441,13 @@
 
           <div class="p-3.5 rounded-xl bg-cream/35 border border-steel/30 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-navy">Carga Masiva de Jugadores (CSV o texto separado por coma)</span>
+              <span class="text-xs font-extrabold text-navy">Carga Masiva de Jugadores (CSV)</span>
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="downloadRosterTemplateCsv()" class="bg-navy text-cream font-bold text-[11px] px-3 py-1.5 rounded-lg">
-                  <i class="fa-solid fa-download mr-1"></i> Descargar Planilla CSV
+                  <i class="fa-solid fa-download mr-1"></i> Descargar CSV
                 </button>
                 <label class="bg-steel text-navy font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer">
-                  <i class="fa-solid fa-file-csv mr-1"></i> Subir Archivo CSV
+                  <i class="fa-solid fa-file-csv mr-1"></i> Subir CSV
                   <input type="file" id="csvRosterFileInput" accept=".csv,.txt" onchange="handleCsvFileUpload(event)" class="hidden" />
                 </label>
               </div>
@@ -452,9 +465,9 @@
         </div>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-6 shadow-sm border border-steel/40 space-y-4">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
         <div>
-          <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
+          <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
             <i class="fa-solid fa-award text-crimson"></i> Evaluar Espíritu de Juego (Partido Finalizado)
           </h3>
           <p class="text-xs text-navy/75">
@@ -503,7 +516,7 @@
         </div>
 
         <div class="flex justify-end">
-          <button type="button" onclick="submitSotgEvaluation()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-5 py-2.5 rounded-xl shadow">
+          <button type="button" onclick="submitSotgEvaluation()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-5 py-2.5 rounded-xl shadow w-full sm:w-auto">
             <i class="fa-solid fa-check mr-1"></i> Enviar Evaluación SOTG
           </button>
         </div>
@@ -511,23 +524,23 @@
     </section>
 
     <!-- ==================== VISTA 3: PLANILLERO ==================== -->
-    <section id="view-planillero" class="role-view hidden space-y-6">
-      <div class="bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <section id="view-planillero" class="role-view hidden space-y-5 sm:space-y-6">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 class="text-xl font-extrabold text-navy">Planilla de Partido</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-navy">Planilla de Partido</h2>
           <p class="text-xs text-navy/75">Tiempos fuera y tiempos extra corren con cuenta regresiva propia sin detener el reloj principal.</p>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center gap-3">
           <div>
             <label class="block text-[10px] font-bold text-navy/70 uppercase mb-1">Partido</label>
             <select id="scorerMatchSelect" onchange="selectMatchForScorer(this.value)"
-              class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy">
+              class="w-full rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy">
             </select>
           </div>
           <div>
             <label class="block text-[10px] font-bold text-navy/70 uppercase mb-1">Link Exclusivo Planillero</label>
             <div class="flex items-center gap-1.5">
-              <input type="text" id="scorerExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono w-48" />
+              <input type="text" id="scorerExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono flex-1 sm:w-48" />
               <button type="button" onclick="copyRoleLink('planillero', 'scorerExclusiveLink')" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3 py-2 rounded-xl">
                 <i class="fa-solid fa-copy"></i>
               </button>
@@ -545,22 +558,22 @@
           </div>
         </div>
         <div class="flex items-center gap-3">
-          <span id="auxCountdownDisplay" class="text-3xl font-extrabold font-mono">01:00</span>
+          <span id="auxCountdownDisplay" class="text-2xl sm:text-3xl font-extrabold font-mono">01:00</span>
           <button type="button" onclick="stopAuxCountdown()" class="bg-navy text-cream text-xs font-bold px-3 py-1.5 rounded-lg">
             Ocultar
           </button>
         </div>
       </div>
 
-      <div id="scorerConsole" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-navy text-cream rounded-2xl p-6 shadow-md flex flex-col justify-between space-y-5">
+      <div id="scorerConsole" class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div class="bg-navy text-cream rounded-2xl p-5 sm:p-6 shadow-md flex flex-col justify-between space-y-5">
           <div>
-            <div class="flex items-center justify-between text-xs text-steel font-bold uppercase">
-              <span id="scMeta">Cancha 1 • Ronda 1</span>
-              <span id="scStatusBadge" class="px-2 py-0.5 rounded bg-crimson text-cream">EN JUEGO</span>
+            <div class="flex items-center justify-between text-xs text-steel font-bold uppercase gap-2">
+              <span id="scMeta" class="truncate">Cancha 1 • Ronda 1</span>
+              <span id="scStatusBadge" class="px-2 py-0.5 rounded bg-crimson text-cream shrink-0">EN JUEGO</span>
             </div>
             <div class="text-center my-5">
-              <div id="scClockDisplay" class="text-5xl font-extrabold tracking-wider font-mono text-cream">
+              <div id="scClockDisplay" class="text-4xl sm:text-5xl font-extrabold tracking-wider font-mono text-cream">
                 15:00
               </div>
               <p class="text-xs text-steel mt-1">Tiempo total de juego</p>
@@ -610,7 +623,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-2 bg-white/95 rounded-2xl p-6 shadow-sm border border-steel/40 space-y-5">
+        <div class="lg:col-span-2 bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="p-4 rounded-2xl bg-cream/60 border border-steel/40 space-y-3">
               <div class="flex items-center justify-between gap-2">
@@ -660,7 +673,7 @@
                 <option value="FINALIZADO">Finalizado</option>
               </select>
             </div>
-            <button type="button" onclick="saveMatchProgress()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-5 py-2.5 rounded-xl shadow flex items-center gap-2">
+            <button type="button" onclick="saveMatchProgress()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-5 py-2.5 rounded-xl shadow flex items-center gap-2 w-full sm:w-auto justify-center">
               <i class="fa-solid fa-check-double"></i> Aplicar Cambios
             </button>
           </div>
@@ -687,15 +700,15 @@
             </div>
             <div class="flex justify-end">
               <button type="button" id="btnFinalSubmitMatch" onclick="submitFinalMatchAgreement()" disabled
-                class="bg-crimson text-cream font-bold text-xs px-4 py-2 rounded-xl opacity-45 cursor-not-allowed transition">
+                class="bg-crimson text-cream font-bold text-xs px-4 py-2 rounded-xl opacity-45 cursor-not-allowed transition w-full sm:w-auto">
                 Enviar Cierre Definitivo del Partido
               </button>
             </div>
           </div>
 
           <div class="rounded-xl bg-cream/35 border border-steel/30 overflow-hidden">
-            <div class="px-3.5 py-2.5 bg-cream/70 flex items-center justify-between">
-              <div class="text-xs font-extrabold text-navy flex items-center gap-2">
+            <div class="px-3.5 py-2.5 bg-cream/70 flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-xs font-extrabold text-navy flex items-center gap-2 flex-wrap">
                 <span>Registro de Estadísticas y Eventos</span>
                 <span id="scSummaryCounts" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-navy border border-steel/30"></span>
               </div>
@@ -712,8 +725,8 @@
     </section>
 
     <!-- ==================== VISTA 4: ADMINISTRADOR ==================== -->
-    <section id="view-admin" class="role-view hidden space-y-6">
-      <div class="bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section id="view-admin" class="role-view hidden space-y-5 sm:space-y-6">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5">
             <i class="fa-solid fa-layer-plus text-crimson"></i> Eventos en Simultáneo y Enlaces
@@ -730,15 +743,15 @@
         </div>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-6 shadow-sm border border-steel/40 space-y-4">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
         <div class="border-b border-cream pb-3">
-          <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
+          <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
             <i class="fa-solid fa-users-gear text-crimson"></i> Equipos del Torneo y Participaciones Previas
           </h3>
           <p class="text-xs text-navy/75">Agrega equipos directamente, precarga equipos previos o elimina equipos del torneo actual.</p>
         </div>
 
-        <form id="adminAddTeamForm" onsubmit="handleAdminAddTeam(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 text-xs">
+        <form id="adminAddTeamForm" onsubmit="handleAdminAddTeam(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 text-xs">
           <input type="text" id="admTeamName" required placeholder="Nombre del equipo *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 font-semibold" />
           <input type="text" id="admCapGame" required placeholder="Capitán de Juego *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
           <input type="text" id="admCapSpirit" required placeholder="Capitán de Espíritu *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
@@ -755,15 +768,15 @@
         </div>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-6 shadow-sm border border-steel/40">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-cream">
           <div>
-            <h2 class="text-xl font-extrabold text-navy">Configuración del Torneo</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy">Configuración del Torneo</h2>
             <p class="text-xs sm:text-sm text-navy/75">
               Personaliza canchas, horarios, descansos, estadísticas, formato, grupos y llaves.
             </p>
           </div>
-          <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy text-cream">Administrador</span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy text-cream self-start md:self-auto">Administrador</span>
         </div>
 
         <form id="adminConfigForm" onsubmit="handleSaveConfig(event)" class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -782,23 +795,22 @@
             <input type="number" id="cfgNumCourts" min="1" max="20" value="2" onchange="renderAdminMatchDates()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm font-bold" />
           </div>
 
-          <!-- Horario de Juegos y Bloques de Descanso (Opcional) -->
           <div>
             <label class="block text-xs font-bold text-navy mb-1">Hora Inicio y Término</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <input type="time" id="cfgStartTime" value="09:00" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
-              <input type="time" id="cfgEndTime" value="19:00" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
+              <input type="time" id="cfgStartTime" value="09:00" onchange="renderAdminMatchDates()" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
+              <input type="time" id="cfgEndTime" value="19:00" onchange="renderAdminMatchDates()" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
             </div>
           </div>
 
           <div>
             <label class="block text-xs font-bold text-navy mb-1">Bloques Juego / Descanso (opcional)</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <select id="cfgBreakBlocksActive" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold">
+              <select id="cfgBreakBlocksActive" onchange="renderAdminMatchDates()" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold">
                 <option value="NO">Sin descanso extra</option>
                 <option value="SI">Con descanso</option>
               </select>
-              <input type="number" id="cfgBreakMinutes" min="0" max="120" value="15" title="Minutos de descanso entre partidos"
+              <input type="number" id="cfgBreakMinutes" min="0" max="120" value="15" oninput="renderAdminMatchDates()" title="Minutos de descanso entre partidos"
                 class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold text-center" />
             </div>
           </div>
@@ -896,7 +908,7 @@
 
           <div>
             <label class="block text-xs font-bold text-navy mb-1">Duración del Partido (min)</label>
-            <input type="number" id="cfgDuracionMin" min="5" max="180" required class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm" />
+            <input type="number" id="cfgDuracionMin" min="5" max="180" oninput="renderAdminMatchDates()" required class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm" />
           </div>
 
           <div>
@@ -958,7 +970,7 @@
             <button type="button" onclick="generateSampleFixture()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-4 py-2.5 rounded-xl">
               <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generar Fixture y Llaves
             </button>
-            <button type="submit" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow">
+            <button type="submit" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow w-full sm:w-auto">
               <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Ajustes
             </button>
           </div>
@@ -966,10 +978,10 @@
       </div>
 
       <!-- Grupos y Equipos del Torneo -->
-      <div class="bg-white/95 rounded-2xl p-6 shadow-sm border border-steel/40 space-y-4">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cream pb-3">
           <div>
-            <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
+            <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-layer-group text-crimson"></i> Grupos y Equipos del Torneo (Manual, Aleatorio o Eliminar)
             </h3>
             <p class="text-xs text-navy/75">Asigna grupos manual o aleatoriamente, o elimina equipos de este torneo.</p>
@@ -985,23 +997,28 @@
         <div id="adminGroupsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Sección Opcional: Asignación de Fechas, Bloque Horario y Cancha (Manual o Aleatoria) -->
-      <div class="bg-white/95 rounded-2xl p-6 shadow-sm border border-steel/40 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cream pb-3">
+      <!-- Bloques Horarios, Descansos y Arrastrar Partidos -->
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-cream pb-3">
           <div>
             <h3 class="text-base font-extrabold text-navy flex items-center gap-2">
-              <i class="fa-solid fa-calendar-alt text-crimson"></i> Fechas, Bloques Horarios y Canchas del Torneo (Opcional)
+              <i class="fa-solid fa-calendar-alt text-crimson"></i> Bloques de Juego, Descanso y Canchas (Arrastra Partidos)
             </h3>
-            <p class="text-xs text-navy/75">Solo se muestran partidos de los equipos inscritos en este torneo. Distribúyelos manual o aleatoriamente.</p>
+            <p class="text-xs text-navy/75">Edita los minutos de descanso si lo necesitas y arrastra cada partido al bloque de inicio/término y cancha que corresponda.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-bold text-navy">Cant. Fechas:</label>
-            <input type="number" id="numDatesInput" min="1" max="20" value="2" class="w-16 rounded-xl border border-steel/50 bg-cream/40 px-2 py-1.5 text-xs font-bold text-center" />
-            <button type="button" onclick="assignDatesAndCourtsRandomly()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3.5 py-2 rounded-xl">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="font-bold text-navy">Descanso (min):</label>
+            <input type="number" id="quickBreakMinutesInput" min="0" max="120" value="15" oninput="applyQuickBreakMinutes(this.value)"
+              class="w-16 rounded-xl border border-steel/50 bg-cream/40 px-2 py-1.5 font-bold text-center" />
+            <label class="font-bold text-navy">Fechas:</label>
+            <input type="number" id="numDatesInput" min="1" max="20" value="2" onchange="renderAdminMatchDates()"
+              class="w-14 rounded-xl border border-steel/50 bg-cream/40 px-2 py-1.5 font-bold text-center" />
+            <button type="button" onclick="assignDatesAndCourtsRandomly()" class="bg-steel hover:bg-steel/80 text-navy font-bold px-3 py-1.5 rounded-xl">
               <i class="fa-solid fa-shuffle mr-1"></i> Aleatorio
             </button>
           </div>
         </div>
+
         <div id="adminMatchDatesList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
@@ -1010,7 +1027,7 @@
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_v19';
+    const STORAGE_KEY = 'ultileague_state_v21';
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
       'Todos contra Todos (Round Robin)',
@@ -1029,11 +1046,23 @@
         .slice(0, 16);
     }
 
+    function sanitizeTimeValue(rawVal, fallback = '09:00') {
+      if (!rawVal) return fallback;
+      const str = String(rawVal).trim();
+      const isoMatch = str.match(/T(\d{2}:\d{2})/);
+      if (isoMatch) return isoMatch[1];
+      const hmMatch = str.match(/^(\d{1,2}:\d{2})/);
+      if (hmMatch) {
+        const parts = hmMatch[1].split(':');
+        return `${String(Number(parts[0]) % 24).padStart(2, '0')}:${String(Number(parts[1]) % 60).padStart(2, '0')}`;
+      }
+      return fallback;
+    }
+
     function timeToMinutes(hhmm) {
-      const parts = String(hhmm || '09:00').split(':');
-      const h = Math.max(0, Math.min(23, Number(parts[0]) || 9));
-      const m = Math.max(0, Math.min(59, Number(parts[1]) || 0));
-      return h * 60 + m;
+      const clean = sanitizeTimeValue(hhmm, '09:00');
+      const parts = clean.split(':');
+      return (Number(parts[0]) || 9) * 60 + (Number(parts[1]) || 0);
     }
 
     function minutesToTime(totalMin) {
@@ -1043,24 +1072,40 @@
       return `${h}:${m}`;
     }
 
-    function buildTimeSlotsForTournament(cfg, countNeeded) {
+    function getMatchTimeRangeLabel(match, cfg) {
+      const dur = Math.max(5, Number(cfg.duracion_min) || 15);
+      const startStr = sanitizeTimeValue(match.bloque_horario, sanitizeTimeValue(cfg.hora_inicio, '09:00'));
+      const endStr = minutesToTime(timeToMinutes(startStr) + dur);
+      return `${startStr} – ${endStr}`;
+    }
+
+    function buildScheduleBlocksForTournament(cfg, totalMatches) {
       const startMin = timeToMinutes(cfg.hora_inicio || '09:00');
       const endMin = timeToMinutes(cfg.hora_termino || '20:00');
       const matchDur = Math.max(5, Number(cfg.duracion_min) || 15);
-      const breakDur = cfg.bloques_descanso_activo === 'SI' ? Math.max(0, Number(cfg.minutos_descanso) || 15) : 0;
+      const breakDur = cfg.bloques_descanso_activo === 'SI' ? Math.max(0, Number(cfg.minutos_descanso) || 0) : 0;
       const step = matchDur + breakDur;
+      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
 
-      const slots = [];
+      const minBlocksNeeded = Math.max(1, Math.ceil((totalMatches || 1) / numCourts));
+      const blocks = [];
       let cur = startMin;
-      const maxLoops = Math.max(countNeeded || 1, 30);
-      for (let i = 0; i < maxLoops; i++) {
-        slots.push(minutesToTime(cur));
+
+      for (let i = 0; i < Math.max(minBlocksNeeded, 12); i++) {
+        const blockStart = minutesToTime(cur);
+        const blockEnd = minutesToTime(cur + matchDur);
+        blocks.push({
+          index: i,
+          start: blockStart,
+          end: blockEnd,
+          label: `${blockStart} – ${blockEnd}`
+        });
         cur += step;
-        if (endMin > startMin && cur + matchDur > endMin && slots.length >= (countNeeded || 1)) {
+        if (endMin > startMin && cur + matchDur > endMin && blocks.length >= minBlocksNeeded) {
           break;
         }
       }
-      return slots.length ? slots : [minutesToTime(startMin)];
+      return blocks;
     }
 
     function buildDefaultBracketColumns(groupsCount, qualifiers) {
@@ -1069,12 +1114,7 @@
         cols.push({
           key: 'cuartos',
           title: 'Cuartos de Final',
-          items: [
-            '1A vs 4B',
-            '1B vs 4A',
-            '2A vs 3B',
-            '2B vs 3A'
-          ]
+          items: ['1A vs 4B', '1B vs 4A', '2A vs 3B', '2B vs 3A']
         });
         cols.push({
           key: 'semis',
@@ -1088,10 +1128,7 @@
         cols.push({
           key: 'semis',
           title: 'Semifinales',
-          items: [
-            '1A vs 2B',
-            '1B vs 2A'
-          ]
+          items: ['1A vs 2B', '1B vs 2A']
         });
       }
       cols.push({
@@ -1115,7 +1152,7 @@
         num_canchas: 2,
         hora_inicio: '09:00',
         hora_termino: '19:00',
-        bloques_descanso_activo: 'NO',
+        bloques_descanso_activo: 'SI',
         minutos_descanso: 15,
         logo_torneo_url: '',
         formato: 'Grupos + Eliminación',
@@ -1202,7 +1239,7 @@
             id_torneo: 'TOR-2026-01',
             ronda: 'Grupo B • Ronda 1',
             fecha_jornada: 'Fecha 1',
-            bloque_horario: '09:15',
+            bloque_horario: '09:00',
             cancha: 'Cancha 2',
             equipo_a: 'Brisa Sur',
             equipo_b: 'Frisbulls',
@@ -1250,6 +1287,7 @@
     let isLockedRole = false;
     let isEditingAdminForm = false;
     let draggedBracketInfo = null;
+    let draggedMatchId = null;
     let activeSidePicker = { side: null, type: null };
     let lastGoalScorer = { A: null, B: null };
     let mainClockInterval = null;
@@ -1417,16 +1455,16 @@
         nav.innerHTML = `<span class="px-3 py-1.5 text-xs font-bold text-cream">Vista: ${labels[role]}</span>`;
       } else {
         nav.innerHTML = `
-          <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">
+          <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
             <i class="fa-solid fa-trophy mr-1"></i> Torneo
           </button>
-          <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">
+          <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
             <i class="fa-solid fa-shield-halved mr-1"></i> Capitanes
           </button>
-          <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">
+          <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
             <i class="fa-solid fa-stopwatch mr-1"></i> Planillero
           </button>
-          <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">
+          <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
             <i class="fa-solid fa-sliders mr-1"></i> Admin
           </button>
         `;
@@ -1585,7 +1623,7 @@
       applyLogoImg(document.getElementById('headerTorneoLogo'), cfg.logo_torneo_url);
       applyLogoImg(document.getElementById('pubTorneoLogo'), cfg.logo_torneo_url);
 
-      const scheduleWindow = `${cfg.hora_inicio || '09:00'}–${cfg.hora_termino || '19:00'}`;
+      const scheduleWindow = `${sanitizeTimeValue(cfg.hora_inicio, '09:00')}–${sanitizeTimeValue(cfg.hora_termino, '19:00')}`;
       document.getElementById('headerTorneoInfo').textContent =
         `${cfg.nombre} • ${cfg.lugar} • ${scheduleWindow}`;
       document.getElementById('pubNombreTorneo').textContent = cfg.nombre;
@@ -1623,18 +1661,18 @@
       const rows = computeStandings();
       document.getElementById('standingsBody').innerHTML = rows.map((r, i) => `
         <tr class="hover:bg-cream/50">
-          <td class="py-2.5 px-2 font-extrabold">${i + 1}</td>
-          <td class="py-2.5 px-2 font-bold flex items-center gap-2">
+          <td class="py-2.5 px-1.5 sm:px-2 font-extrabold">${i + 1}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 font-bold flex items-center gap-1.5 sm:gap-2">
             ${renderTeamBadgeHtml(r.name, r.color)}
-            ${r.name}
+            <span class="truncate max-w-[110px] sm:max-w-none">${r.name}</span>
           </td>
-          <td class="py-2.5 px-2 text-center font-bold text-steel">${r.grupo}</td>
-          <td class="py-2.5 px-2 text-center">${r.pj}</td>
-          <td class="py-2.5 px-2 text-center">${r.pg}</td>
-          <td class="py-2.5 px-2 text-center">${r.pe}</td>
-          <td class="py-2.5 px-2 text-center">${r.pp}</td>
-          <td class="py-2.5 px-2 text-center">${r.gf}-${r.gc}</td>
-          <td class="py-2.5 px-2 text-center font-extrabold text-crimson">${r.pts}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center font-bold text-steel">${r.grupo}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.pj}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.pg}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.pe}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.pp}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center whitespace-nowrap">${r.gf}-${r.gc}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center font-extrabold text-crimson">${r.pts}</td>
         </tr>
       `).join('');
 
@@ -1666,7 +1704,7 @@
       const sortedGroups = Array.from(groupsMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
       grid.innerHTML = sortedGroups.map(([grpName, rows]) => `
-        <div class="p-4 rounded-xl bg-cream/40 border border-steel/35 space-y-2">
+        <div class="p-3 sm:p-4 rounded-xl bg-cream/40 border border-steel/35 space-y-2">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-extrabold uppercase text-navy">Grupo ${grpName}</h4>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
@@ -1750,20 +1788,21 @@
       const rows = computeSotgStats();
       document.getElementById('sotgBody').innerHTML = rows.map((r, i) => `
         <tr class="hover:bg-cream/50">
-          <td class="py-2.5 px-2 font-extrabold">${i + 1}</td>
-          <td class="py-2.5 px-2 font-bold flex items-center gap-2">
+          <td class="py-2.5 px-1.5 sm:px-2 font-extrabold">${i + 1}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 font-bold flex items-center gap-2">
             ${renderTeamBadgeHtml(r.name, r.color)}
             ${r.name}
           </td>
-          <td class="py-2.5 px-2 text-center">${r.count}</td>
-          <td class="py-2.5 px-2 text-center">${r.total}</td>
-          <td class="py-2.5 px-2 text-center font-extrabold text-navy">${r.avg}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.count}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.total}</td>
+          <td class="py-2.5 px-1.5 sm:px-2 text-center font-extrabold text-navy">${r.avg}</td>
         </tr>
       `).join('');
     }
 
     function renderPublicMatches() {
       const hiddenSotg = isSotgHiddenNow();
+      const cfg = getActiveConfig();
       const matches = getTournamentMatches();
 
       const listHtml = matches.map(p => {
@@ -1771,16 +1810,16 @@
         const sotgSummary = hiddenSotg
           ? 'SOTG en reserva'
           : (sotgList.length ? sotgList.map(s => `${s.target_team}: ${s.score}/20`).join(' • ') : 'SOTG pendiente');
-        const lockLabel = p.final_submitted ? ' • Cerrado por capitanes' : '';
+        const lockLabel = p.final_submitted ? ' • Cerrado' : '';
         const liveTag = String(p.estado).toUpperCase() === 'EN_JUEGO' ? ' • EN VIVO' : '';
         const dateTag = p.fecha_jornada ? `${p.fecha_jornada} • ` : '';
-        const slotTag = p.bloque_horario ? `${p.bloque_horario} • ` : '';
+        const rangeTag = getMatchTimeRangeLabel(p, cfg);
 
         return `
           <div class="p-3.5 rounded-xl bg-cream/50 border border-steel/30 text-xs space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase text-navy/60">${dateTag}${slotTag}${p.ronda} • ${p.cancha} • ${p.estado}${liveTag}${lockLabel}</span>
-              <span class="font-mono font-bold text-crimson">${formatClock(p.segundos_restantes)}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase text-navy/65 truncate">${dateTag}${rangeTag} • ${p.cancha} • ${p.estado}${liveTag}${lockLabel}</span>
+              <span class="font-mono font-bold text-crimson shrink-0">${formatClock(p.segundos_restantes)}</span>
             </div>
             <div class="font-bold text-navy text-sm flex items-center flex-wrap gap-1.5">
               <span class="inline-flex items-center gap-1">${renderTeamBadgeHtml(p.equipo_a)} ${p.equipo_a}</span>
@@ -2377,7 +2416,6 @@
       const cfg = getActiveConfig();
       const players = getPlayersForTeamName(side === 'A' ? m.equipo_a : m.equipo_b);
 
-      // Si no hay estadísticas individuales y no hay jugadores cargados, suma el gol directo sin bloquear
       if (cfg.track_player_stats === 'NO' && statType === 'GOL' && !players.length) {
         adjustGoalManual(side, 1);
         return;
@@ -2892,7 +2930,7 @@
       showToast('Partido actualizado.');
     }
 
-    // ==================== ADMIN ====================
+    // ==================== ADMIN: EQUIPOS, ELIMINAR, PRECARGA, FECHAS, CANCHAS Y LLAVES ====================
     function toggleNoStatsActionsOption() {
       isEditingAdminForm = true;
       const trackStats = document.getElementById('cfgTrackPlayerStats').value;
@@ -3157,8 +3195,8 @@
       document.getElementById('cfgNombre').value = c.nombre || '';
       document.getElementById('cfgLugar').value = c.lugar || '';
       document.getElementById('cfgNumCourts').value = c.num_canchas || 2;
-      document.getElementById('cfgStartTime').value = c.hora_inicio || '09:00';
-      document.getElementById('cfgEndTime').value = c.hora_termino || '19:00';
+      document.getElementById('cfgStartTime').value = sanitizeTimeValue(c.hora_inicio, '09:00');
+      document.getElementById('cfgEndTime').value = sanitizeTimeValue(c.hora_termino, '19:00');
       document.getElementById('cfgBreakBlocksActive').value = c.bloques_descanso_activo || 'NO';
       document.getElementById('cfgBreakMinutes').value = c.minutos_descanso ?? 15;
       document.getElementById('cfgLogoTorneo').value = c.logo_torneo_url || '';
@@ -3220,8 +3258,8 @@
         nombre: document.getElementById('cfgNombre').value.trim(),
         lugar: document.getElementById('cfgLugar').value.trim(),
         num_canchas: Math.max(1, Number(document.getElementById('cfgNumCourts').value) || 2),
-        hora_inicio: document.getElementById('cfgStartTime').value || '09:00',
-        hora_termino: document.getElementById('cfgEndTime').value || '19:00',
+        hora_inicio: sanitizeTimeValue(document.getElementById('cfgStartTime').value, '09:00'),
+        hora_termino: sanitizeTimeValue(document.getElementById('cfgEndTime').value, '19:00'),
         bloques_descanso_activo: document.getElementById('cfgBreakBlocksActive').value || 'NO',
         minutos_descanso: Math.max(0, Number(document.getElementById('cfgBreakMinutes').value) || 0),
         logo_torneo_url: document.getElementById('cfgLogoTorneo').value.trim(),
@@ -3296,41 +3334,119 @@
       `).join('');
     }
 
+    function applyQuickBreakMinutes(val) {
+      const cfg = getActiveConfig();
+      const mins = Math.max(0, Number(val) || 0);
+      cfg.bloques_descanso_activo = mins > 0 ? 'SI' : 'NO';
+      cfg.minutos_descanso = mins;
+      const cfgBreakInp = document.getElementById('cfgBreakMinutes');
+      const cfgBreakSel = document.getElementById('cfgBreakBlocksActive');
+      if (cfgBreakInp) cfgBreakInp.value = mins;
+      if (cfgBreakSel) cfgBreakSel.value = mins > 0 ? 'SI' : 'NO';
+      saveState();
+      renderAdminMatchDates();
+    }
+
     function renderAdminMatchDates() {
       const box = document.getElementById('adminMatchDatesList');
       if (!box) return;
       const cfg = getActiveConfig();
+
+      const liveCfg = {
+        ...cfg,
+        hora_inicio: sanitizeTimeValue(document.getElementById('cfgStartTime') ? document.getElementById('cfgStartTime').value : cfg.hora_inicio, '09:00'),
+        hora_termino: sanitizeTimeValue(document.getElementById('cfgEndTime') ? document.getElementById('cfgEndTime').value : cfg.hora_termino, '19:00'),
+        duracion_min: Math.max(5, Number(document.getElementById('cfgDuracionMin') ? document.getElementById('cfgDuracionMin').value : cfg.duracion_min) || 15),
+        bloques_descanso_activo: document.getElementById('cfgBreakBlocksActive') ? document.getElementById('cfgBreakBlocksActive').value : cfg.bloques_descanso_activo,
+        minutos_descanso: Math.max(0, Number(document.getElementById('cfgBreakMinutes') ? document.getElementById('cfgBreakMinutes').value : cfg.minutos_descanso) || 0),
+        num_canchas: Math.max(1, Math.min(20, Number(document.getElementById('cfgNumCourts') ? document.getElementById('cfgNumCourts').value : cfg.num_canchas) || 2))
+      };
+
+      const quickBreak = document.getElementById('quickBreakMinutesInput');
+      if (quickBreak && document.activeElement !== quickBreak) {
+        quickBreak.value = liveCfg.minutos_descanso;
+      }
+
       const numDates = Math.max(1, Math.min(20, Number(document.getElementById('numDatesInput').value) || 2));
-      const numCourts = Math.max(1, Math.min(20, Number(document.getElementById('cfgNumCourts').value) || Number(cfg.num_canchas) || 2));
       const dateLabels = Array.from({ length: numDates }, (_, i) => `Fecha ${i + 1}`);
-      const courtLabels = Array.from({ length: numCourts }, (_, i) => `Cancha ${i + 1}`);
+      const courtLabels = Array.from({ length: liveCfg.num_canchas }, (_, i) => `Cancha ${i + 1}`);
       const matches = getTournamentMatches();
-      const timeSlots = buildTimeSlotsForTournament(cfg, matches.length);
+      const blocks = buildScheduleBlocksForTournament(liveCfg, matches.length);
 
       if (!matches.length) {
         box.innerHTML = '<p class="text-xs text-navy/65">No hay partidos generados para este torneo.</p>';
         return;
       }
 
-      box.innerHTML = matches.map(m => {
-        const slotOptions = Array.from(new Set([...timeSlots, m.bloque_horario || timeSlots[0]]));
+      box.innerHTML = blocks.map(blk => {
+        const assignedMatches = matches.filter(m => sanitizeTimeValue(m.bloque_horario, blocks[0].start) === blk.start);
         return `
-          <div class="p-3 rounded-xl bg-cream/45 border border-steel/30 space-y-2">
-            <div class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b} <span class="text-[10px] text-navy/60">(${m.ronda})</span></div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <select onchange="setMatchScheduleManual('${m.id_partido}', 'fecha_jornada', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
-                ${dateLabels.map(d => `<option value="${d}" ${(m.fecha_jornada || 'Fecha 1') === d ? 'selected' : ''}>${d}</option>`).join('')}
-              </select>
-              <select onchange="setMatchScheduleManual('${m.id_partido}', 'bloque_horario', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
-                ${slotOptions.map(t => `<option value="${t}" ${(m.bloque_horario || timeSlots[0]) === t ? 'selected' : ''}>${t}</option>`).join('')}
-              </select>
-              <select onchange="setMatchScheduleManual('${m.id_partido}', 'cancha', this.value)" class="rounded-lg border border-steel/50 bg-white px-1.5 py-1 font-bold text-navy">
-                ${courtLabels.map(c => `<option value="${c}" ${(m.cancha || 'Cancha 1') === c ? 'selected' : ''}>${c}</option>`).join('')}
-              </select>
+          <div class="p-3.5 rounded-xl bg-cream/55 border border-steel/40 space-y-2.5"
+            ondragover="handleMatchBlockDragOver(event)"
+            ondrop="handleMatchBlockDrop(event, '${blk.start}')">
+            <div class="flex items-center justify-between border-b border-steel/25 pb-1.5">
+              <span class="font-extrabold text-navy text-xs">
+                <i class="fa-regular fa-clock text-crimson mr-1"></i> ${blk.label}
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
+                ${assignedMatches.length} partido(s)
+              </span>
+            </div>
+
+            <div class="space-y-2 min-h-[44px]">
+              ${assignedMatches.map(m => `
+                <div draggable="true"
+                  ondragstart="handleMatchCardDragStart(event, '${m.id_partido}')"
+                  class="p-2.5 rounded-lg bg-white border border-steel/35 space-y-2 cursor-grab active:cursor-grabbing shadow-2xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b}</span>
+                    <span class="text-[10px] font-mono font-bold text-crimson shrink-0">${getMatchTimeRangeLabel(m, liveCfg)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-navy/60 truncate">${m.ronda}</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <select onchange="setMatchScheduleManual('${m.id_partido}', 'fecha_jornada', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
+                        ${dateLabels.map(d => `<option value="${d}" ${(m.fecha_jornada || 'Fecha 1') === d ? 'selected' : ''}>${d}</option>`).join('')}
+                      </select>
+                      <select onchange="setMatchScheduleManual('${m.id_partido}', 'cancha', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
+                        ${courtLabels.map(c => `<option value="${c}" ${(m.cancha || 'Cancha 1') === c ? 'selected' : ''}>${c}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function handleMatchCardDragStart(e, matchId) {
+      draggedMatchId = matchId;
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleMatchBlockDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const el = e.currentTarget;
+      if (el) el.classList.add('drag-over');
+    }
+
+    function handleMatchBlockDrop(e, targetStartTime) {
+      e.preventDefault();
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      if (!draggedMatchId) return;
+      const m = state.partidos.find(p => String(p.id_partido) === String(draggedMatchId));
+      draggedMatchId = null;
+      if (!m) return;
+
+      m.bloque_horario = sanitizeTimeValue(targetStartTime, '09:00');
+      saveState();
+      renderAdminMatchDates();
+      renderPublicMatches();
+      renderScorerView();
+      showToast(`${m.equipo_a} vs ${m.equipo_b} movido a ${getMatchTimeRangeLabel(m, getActiveConfig())}.`);
     }
 
     function setMatchScheduleManual(matchId, field, val) {
@@ -3349,11 +3465,12 @@
       const dateLabels = Array.from({ length: numDates }, (_, i) => `Fecha ${i + 1}`);
       const courtLabels = Array.from({ length: numCourts }, (_, i) => `Cancha ${i + 1}`);
       const tMatches = getTournamentMatches();
-      const timeSlots = buildTimeSlotsForTournament(cfg, tMatches.length);
+      const blocks = buildScheduleBlocksForTournament(cfg, tMatches.length);
 
       tMatches.forEach((m) => {
         m.fecha_jornada = dateLabels[Math.floor(Math.random() * dateLabels.length)];
-        m.bloque_horario = timeSlots[Math.floor(Math.random() * timeSlots.length)];
+        const blk = blocks[Math.floor(Math.random() * blocks.length)];
+        m.bloque_horario = blk ? blk.start : '09:00';
         m.cancha = courtLabels[Math.floor(Math.random() * courtLabels.length)];
       });
 
@@ -3435,7 +3552,7 @@
               id_torneo: cfg.id_torneo,
               ronda: `Grupo ${grpName} • Ronda ${roundInGroup}`,
               fecha_jornada: 'Fecha 1',
-              bloque_horario: '09:00',
+              bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
               cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
               equipo_a: teamList[i].nombre_equipo,
               equipo_b: teamList[j].nombre_equipo,
@@ -3468,7 +3585,7 @@
             id_torneo: cfg.id_torneo,
             ronda: `${col.title} • Llave ${idx + 1}`,
             fecha_jornada: 'Fecha Final',
-            bloque_horario: '09:00',
+            bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
             cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
             equipo_a: sideA,
             equipo_b: sideB,
@@ -3492,10 +3609,10 @@
         return;
       }
 
-      const slots = buildTimeSlotsForTournament(cfg, Math.ceil(generated.length / numCourts));
+      const blocks = buildScheduleBlocksForTournament(cfg, generated.length);
       generated.forEach((g, idx) => {
-        const slotIdx = Math.floor(idx / numCourts) % slots.length;
-        g.bloque_horario = slots[slotIdx];
+        const blk = blocks[Math.floor(idx / numCourts) % blocks.length];
+        g.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
       });
 
       let createdMatches = generated.map((g, k) => ({ ...g, id_partido: 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase() + k }));
@@ -3506,7 +3623,7 @@
           if (res.ok && Array.isArray(res.rows)) {
             createdMatches = res.rows.map((r, k) => ({
               ...r,
-              bloque_horario: r.bloque_horario || generated[k].bloque_horario,
+              bloque_horario: sanitizeTimeValue(r.bloque_horario, generated[k].bloque_horario),
               sotg_evaluaciones: [],
               agree_a: false,
               agree_b: false,
@@ -3553,6 +3670,8 @@
                 ...base,
                 ...(existingLocal || {}),
                 ...c,
+                hora_inicio: sanitizeTimeValue(c.hora_inicio || (existingLocal && existingLocal.hora_inicio), '09:00'),
+                hora_termino: sanitizeTimeValue(c.hora_termino || (existingLocal && existingLocal.hora_termino), '19:00'),
                 cierre_inscripcion: normalizeDateTimeLocal(c.cierre_inscripcion || (existingLocal && existingLocal.cierre_inscripcion) || base.cierre_inscripcion),
                 custom_rules: {
                   ...base.custom_rules,
@@ -3588,7 +3707,7 @@
               return {
                 ...p,
                 id_torneo: p.id_torneo || activeCfg.id_torneo,
-                bloque_horario: p.bloque_horario || (localP && localP.bloque_horario) || '09:00',
+                bloque_horario: sanitizeTimeValue(p.bloque_horario || (localP && localP.bloque_horario), '09:00'),
                 goles_a: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGa > remoteGa ? localGa : remoteGa,
                 goles_b: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGb > remoteGb ? localGb : remoteGb,
                 timeouts_a: Number(p.timeouts_a) || 0,

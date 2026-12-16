@@ -798,8 +798,8 @@
           <div>
             <label class="block text-xs font-bold text-navy mb-1">Hora Inicio y Término</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <input type="time" id="cfgStartTime" value="09:00" onchange="renderAdminMatchDates()" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
-              <input type="time" id="cfgEndTime" value="19:00" onchange="renderAdminMatchDates()" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
+              <input type="time" id="cfgStartTime" value="09:00" onchange="onManualHoursChange()" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
+              <input type="time" id="cfgEndTime" value="19:00" onchange="onManualHoursChange()" class="rounded-xl border border-steel/50 bg-cream/40 px-2 py-2 text-xs font-bold" />
             </div>
           </div>
 
@@ -1027,7 +1027,7 @@
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_v21';
+    const STORAGE_KEY = 'ultileague_state_v23';
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
       'Todos contra Todos (Round Robin)',
@@ -1152,6 +1152,7 @@
         num_canchas: 2,
         hora_inicio: '09:00',
         hora_termino: '19:00',
+        manual_hours_set: false,
         bloques_descanso_activo: 'SI',
         minutos_descanso: 15,
         logo_torneo_url: '',
@@ -1321,16 +1322,18 @@
     }
 
     function getTournamentMatches() {
-      const tid = getActiveConfig().id_torneo;
-      const validTeamNames = new Set(getTournamentTeams().map(e => String(e.nombre_equipo || '').trim().toLowerCase()));
-      return (state.partidos || []).filter(p => {
-        if (String(p.id_torneo) !== String(tid)) return false;
-        const aName = String(p.equipo_a || '').trim().toLowerCase();
-        const bName = String(p.equipo_b || '').trim().toLowerCase();
-        const isPlaceholder = /clasificado|semifinalista|perdedor|ganador/i.test(aName) || /clasificado|semifinalista|perdedor|ganador/i.test(bName);
-        if (isPlaceholder) return true;
-        return validTeamNames.has(aName) && validTeamNames.has(bName);
-      });
+      const tid = String(getActiveConfig().id_torneo || '');
+      return (state.partidos || []).filter(p => String(p.id_torneo || tid) === tid);
+    }
+
+    function onManualHoursChange() {
+      isEditingAdminForm = true;
+      const cfg = getActiveConfig();
+      cfg.hora_inicio = sanitizeTimeValue(document.getElementById('cfgStartTime').value, cfg.hora_inicio || '09:00');
+      cfg.hora_termino = sanitizeTimeValue(document.getElementById('cfgEndTime').value, cfg.hora_termino || '19:00');
+      cfg.manual_hours_set = true;
+      saveState();
+      renderAdminMatchDates();
     }
 
     function switchTournament(newId) {
@@ -3260,6 +3263,7 @@
         num_canchas: Math.max(1, Number(document.getElementById('cfgNumCourts').value) || 2),
         hora_inicio: sanitizeTimeValue(document.getElementById('cfgStartTime').value, '09:00'),
         hora_termino: sanitizeTimeValue(document.getElementById('cfgEndTime').value, '19:00'),
+        manual_hours_set: true,
         bloques_descanso_activo: document.getElementById('cfgBreakBlocksActive').value || 'NO',
         minutos_descanso: Math.max(0, Number(document.getElementById('cfgBreakMinutes').value) || 0),
         logo_torneo_url: document.getElementById('cfgLogoTorneo').value.trim(),
@@ -3402,9 +3406,12 @@
                     <span class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b}</span>
                     <span class="text-[10px] font-mono font-bold text-crimson shrink-0">${getMatchTimeRangeLabel(m, liveCfg)}</span>
                   </div>
-                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <div class="flex items-center justify-between gap-2 text-[11px] flex-wrap">
                     <span class="text-navy/60 truncate">${m.ronda}</span>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <select onchange="setMatchScheduleManual('${m.id_partido}', 'bloque_horario', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
+                        ${blocks.map(b => `<option value="${b.start}" ${sanitizeTimeValue(m.bloque_horario, blocks[0].start) === b.start ? 'selected' : ''}>${b.label}</option>`).join('')}
+                      </select>
                       <select onchange="setMatchScheduleManual('${m.id_partido}', 'fecha_jornada', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
                         ${dateLabels.map(d => `<option value="${d}" ${(m.fecha_jornada || 'Fecha 1') === d ? 'selected' : ''}>${d}</option>`).join('')}
                       </select>
@@ -3442,6 +3449,7 @@
       if (!m) return;
 
       m.bloque_horario = sanitizeTimeValue(targetStartTime, '09:00');
+      m.localUpdatedAt = Date.now();
       saveState();
       renderAdminMatchDates();
       renderPublicMatches();
@@ -3453,7 +3461,9 @@
       const m = state.partidos.find(p => String(p.id_partido) === String(matchId));
       if (!m) return;
       m[field] = val;
+      m.localUpdatedAt = Date.now();
       saveState();
+      renderAdminMatchDates();
       renderPublicMatches();
       renderScorerView();
     }
@@ -3472,6 +3482,7 @@
         const blk = blocks[Math.floor(Math.random() * blocks.length)];
         m.bloque_horario = blk ? blk.start : '09:00';
         m.cancha = courtLabels[Math.floor(Math.random() * courtLabels.length)];
+        m.localUpdatedAt = Date.now();
       });
 
       saveState();
@@ -3542,6 +3553,7 @@
       const generated = [];
       let matchNum = 1;
       const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+      const nowTs = Date.now();
 
       groupsMap.forEach((teamList, grpName) => {
         if (teamList.length < 2) return;
@@ -3565,7 +3577,8 @@
               sotg_evaluaciones: [],
               agree_a: false,
               agree_b: false,
-              final_submitted: false
+              final_submitted: false,
+              localCreatedAt: nowTs
             });
             roundInGroup++;
             matchNum++;
@@ -3598,7 +3611,8 @@
             sotg_evaluaciones: [],
             agree_a: false,
             agree_b: false,
-            final_submitted: false
+            final_submitted: false,
+            localCreatedAt: nowTs
           });
           matchNum++;
         });
@@ -3617,22 +3631,6 @@
 
       let createdMatches = generated.map((g, k) => ({ ...g, id_partido: 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase() + k }));
 
-      if (state.apiUrl) {
-        try {
-          const res = await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
-          if (res.ok && Array.isArray(res.rows)) {
-            createdMatches = res.rows.map((r, k) => ({
-              ...r,
-              bloque_horario: sanitizeTimeValue(r.bloque_horario, generated[k].bloque_horario),
-              sotg_evaluaciones: [],
-              agree_a: false,
-              agree_b: false,
-              final_submitted: false
-            }));
-          }
-        } catch (e) {}
-      }
-
       const otherMatches = state.partidos.filter(p => String(p.id_torneo) !== String(cfg.id_torneo));
       state.partidos = [...otherMatches, ...createdMatches];
       state.selectedMatchId = createdMatches[0].id_partido;
@@ -3640,6 +3638,28 @@
       saveState();
       renderAll();
       showToast(`Fixture y llaves generados (${createdMatches.length} partidos).`);
+
+      if (state.apiUrl) {
+        try {
+          const res = await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
+          if (res.ok && Array.isArray(res.rows) && res.rows.length) {
+            createdMatches = res.rows.map((r, k) => ({
+              ...r,
+              id_torneo: r.id_torneo || cfg.id_torneo,
+              bloque_horario: sanitizeTimeValue(r.bloque_horario, generated[k].bloque_horario),
+              sotg_evaluaciones: [],
+              agree_a: false,
+              agree_b: false,
+              final_submitted: false,
+              localCreatedAt: nowTs
+            }));
+            state.partidos = [...otherMatches, ...createdMatches];
+            state.selectedMatchId = createdMatches[0].id_partido;
+            saveState();
+            renderAll();
+          }
+        } catch (e) {}
+      }
     }
 
     async function postToSheet(payload) {
@@ -3666,12 +3686,21 @@
             state.tournaments = json.data.config.map(c => {
               const base = makeDefaultTournament(c.id_torneo, c.nombre, c.lugar);
               const existingLocal = (state.tournaments || []).find(t => String(t.id_torneo) === String(c.id_torneo));
+              const keepManualHours = existingLocal && existingLocal.manual_hours_set;
+              const startVal = keepManualHours
+                ? existingLocal.hora_inicio
+                : sanitizeTimeValue(c.hora_inicio || (existingLocal && existingLocal.hora_inicio), '09:00');
+              const endVal = keepManualHours
+                ? existingLocal.hora_termino
+                : sanitizeTimeValue(c.hora_termino || (existingLocal && existingLocal.hora_termino), '19:00');
+
               return {
                 ...base,
                 ...(existingLocal || {}),
                 ...c,
-                hora_inicio: sanitizeTimeValue(c.hora_inicio || (existingLocal && existingLocal.hora_inicio), '09:00'),
-                hora_termino: sanitizeTimeValue(c.hora_termino || (existingLocal && existingLocal.hora_termino), '19:00'),
+                hora_inicio: startVal,
+                hora_termino: endVal,
+                manual_hours_set: keepManualHours,
                 cierre_inscripcion: normalizeDateTimeLocal(c.cierre_inscripcion || (existingLocal && existingLocal.cierre_inscripcion) || base.cierre_inscripcion),
                 custom_rules: {
                   ...base.custom_rules,
@@ -3686,7 +3715,7 @@
           if (json.data.partidos && json.data.partidos.length) {
             const activeCfg = getActiveConfig();
             const existingById = new Map((state.partidos || []).map(p => [String(p.id_partido), p]));
-            state.partidos = json.data.partidos.map(p => {
+            const mergedRemote = json.data.partidos.map(p => {
               const localP = existingById.get(String(p.id_partido));
               let sotgArr = Array.isArray(p.sotg_evaluaciones) ? p.sotg_evaluaciones : [];
               if (!sotgArr.length && p.sotg_json) {
@@ -3703,11 +3732,20 @@
               const remoteGb = Number(p.goles_b) || 0;
               const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
               const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
+              const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 120000);
 
               return {
                 ...p,
                 id_torneo: p.id_torneo || activeCfg.id_torneo,
-                bloque_horario: sanitizeTimeValue(p.bloque_horario || (localP && localP.bloque_horario), '09:00'),
+                bloque_horario: recentlyEdited
+                  ? localP.bloque_horario
+                  : sanitizeTimeValue(p.bloque_horario || (localP && localP.bloque_horario), '09:00'),
+                fecha_jornada: recentlyEdited
+                  ? (localP.fecha_jornada || 'Fecha 1')
+                  : (p.fecha_jornada || (localP && localP.fecha_jornada) || 'Fecha 1'),
+                cancha: recentlyEdited
+                  ? (localP.cancha || 'Cancha 1')
+                  : (p.cancha || (localP && localP.cancha) || 'Cancha 1'),
                 goles_a: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGa > remoteGa ? localGa : remoteGa,
                 goles_b: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGb > remoteGb ? localGb : remoteGb,
                 timeouts_a: Number(p.timeouts_a) || 0,
@@ -3716,6 +3754,14 @@
                 sotg_evaluaciones: sotgArr
               };
             });
+
+            const remoteIds = new Set(mergedRemote.map(m => String(m.id_partido)));
+            const recentLocalOnly = (state.partidos || []).filter(m =>
+              !remoteIds.has(String(m.id_partido)) &&
+              m.localCreatedAt &&
+              (Date.now() - Number(m.localCreatedAt) < 180000)
+            );
+            state.partidos = [...mergedRemote, ...recentLocalOnly];
           }
           if (json.data.eventos && json.data.eventos.length) state.eventos = json.data.eventos;
           saveState();

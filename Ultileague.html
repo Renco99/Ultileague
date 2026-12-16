@@ -109,7 +109,7 @@
               </span>
               <span class="text-[11px] font-semibold text-navy/65">Actualización cada 15s</span>
             </div>
-            <h1 id="pubNombreTorneo" class="text-xl sm:text-2xl font-extrabold text-navy">Copa Austral Ultileague</h1>
+            <h1 id="pubNombreTorneo" class="text-xl sm:text-2xl font-extrabold text-navy">Ultileague</h1>
             <p id="pubSubtituloTorneo" class="text-xs sm:text-sm text-navy/75 mt-1"></p>
             <p id="pubCustomStructureSummary" class="text-xs font-semibold text-navy/85 mt-1"></p>
           </div>
@@ -1007,11 +1007,17 @@
             <h3 class="text-base font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-calendar-alt text-crimson"></i> Bloques de Juego, Pausas / Almuerzo y Canchas
             </h3>
-            <p class="text-xs text-navy/75">Edita la pausa de cualquier bloque (ej. almuerzo de 60 min) y arrastra los partidos al bloque que corresponda.</p>
+            <p class="text-xs text-navy/75">Agrega o elimina bloques, edita pausas (ej. almuerzo) y arrastra partidos entre bloques.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" onclick="addScheduleBlockManually()" class="bg-navy hover:bg-navy/90 text-cream font-bold px-3 py-1.5 rounded-xl">
+              <i class="fa-solid fa-plus mr-1"></i> Agregar Bloque
+            </button>
+            <button type="button" onclick="removeLastScheduleBlockManually()" class="bg-white hover:bg-cream text-crimson border border-crimson/40 font-bold px-3 py-1.5 rounded-xl">
+              <i class="fa-solid fa-minus mr-1"></i> Quitar Último Bloque
+            </button>
             <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold px-3 py-1.5 rounded-xl">
-              <i class="fa-solid fa-plus mr-1"></i> Crear Partidos por Grupo
+              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos por Grupo
             </button>
             <label class="font-bold text-navy">Descanso base (min):</label>
             <input type="number" id="quickBreakMinutesInput" min="0" max="180" value="15" oninput="applyQuickBreakMinutes(this.value)"
@@ -1033,7 +1039,7 @@
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_v24';
+    const STORAGE_KEY = 'ultileague_state_sheet_only_v1';
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
       'Todos contra Todos (Round Robin)',
@@ -1046,10 +1052,7 @@
         const clean = val.trim().slice(0, 16);
         if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(clean)) return clean;
       }
-      const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-      return new Date(nextWeek.getTime() - nextWeek.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
+      return '';
     }
 
     function sanitizeTimeValue(rawVal, fallback = '09:00') {
@@ -1094,10 +1097,11 @@
       const pausesMap = cfg.custom_block_pauses || {};
 
       const minBlocksNeeded = Math.max(1, Math.ceil((totalMatches || 1) / numCourts));
+      const desiredCount = Math.max(minBlocksNeeded, Number(cfg.custom_block_count) || 4);
       const blocks = [];
       let cur = startMin;
 
-      for (let i = 0; i < Math.max(minBlocksNeeded + 2, 14); i++) {
+      for (let i = 0; i < desiredCount; i++) {
         const blockStart = minutesToTime(cur);
         const blockEnd = minutesToTime(cur + matchDur);
         const customPause = pausesMap[blockStart] !== undefined ? Math.max(0, Number(pausesMap[blockStart]) || 0) : baseBreak;
@@ -1118,6 +1122,28 @@
       return blocks;
     }
 
+    function addScheduleBlockManually() {
+      const cfg = getActiveConfig();
+      const currentCount = Math.max(1, Number(cfg.custom_block_count) || 4);
+      cfg.custom_block_count = Math.min(30, currentCount + 1);
+      saveState();
+      renderAdminMatchDates();
+      showToast('Bloque agregado.');
+    }
+
+    function removeLastScheduleBlockManually() {
+      const cfg = getActiveConfig();
+      const currentCount = Math.max(1, Number(cfg.custom_block_count) || 4);
+      if (currentCount <= 1) {
+        showToast('Debe quedar al menos 1 bloque.');
+        return;
+      }
+      cfg.custom_block_count = currentCount - 1;
+      saveState();
+      renderAdminMatchDates();
+      showToast('Último bloque eliminado.');
+    }
+
     function setBlockCustomPause(blockStart, pauseVal) {
       const cfg = getActiveConfig();
       const pauses = { ...(cfg.custom_block_pauses || {}) };
@@ -1130,7 +1156,6 @@
       const blocks = buildScheduleBlocksForTournament(cfg, matches.length);
       const oldStarts = blocks.map(b => b.start);
 
-      // Reasigna secuencialmente los partidos que estaban en bloques posteriores para acompañar el nuevo horario
       const idxChanged = oldStarts.indexOf(blockStart);
       if (idxChanged !== -1 && blocks[idxChanged + 1]) {
         const nextBlockStart = blocks[idxChanged + 1].start;
@@ -1184,142 +1209,79 @@
       return cols;
     }
 
-    function makeDefaultTournament(idTorneo, nombre, lugar) {
+    function normalizeConfigFromSheet(c) {
+      let parsedPauses = {};
+      if (c.custom_block_pauses && typeof c.custom_block_pauses === 'object') {
+        parsedPauses = c.custom_block_pauses;
+      } else if (c.pausas_por_bloque_json) {
+        try {
+          parsedPauses = JSON.parse(String(c.pausas_por_bloque_json));
+        } catch (e) {
+          parsedPauses = {};
+        }
+      }
+
       return {
-        id_torneo: idTorneo,
-        nombre,
-        lugar,
-        num_canchas: 2,
-        hora_inicio: '09:00',
-        hora_termino: '19:00',
+        id_torneo: c.id_torneo || '',
+        nombre: c.nombre || '',
+        lugar: c.lugar || '',
+        num_canchas: Number(c.num_canchas) || 2,
+        hora_inicio: sanitizeTimeValue(c.hora_inicio, '09:00'),
+        hora_termino: sanitizeTimeValue(c.hora_termino, '19:00'),
         manual_hours_set: false,
-        bloques_descanso_activo: 'SI',
-        minutos_descanso: 15,
-        custom_block_pauses: {},
-        pausas_por_bloque_json: '{}',
-        logo_torneo_url: '',
-        formato: 'Grupos + Eliminación',
-        definicion: 'Tiempo + Punto Objetivo (Cap)',
-        max_equipos: 8,
-        duracion_min: 15,
-        puntos_objetivo: 13,
-        tiempos_fuera: 2,
-        duracion_timeout: 60,
-        cierre_inscripcion: normalizeDateTimeLocal(''),
-        pts_win: 3,
-        pts_draw: 1,
-        pts_loss: 0,
-        allow_draws: 'SI',
-        track_player_stats: 'SI',
-        mostrar_acciones_sin_stats: 'NO',
-        ranking_criteria: 'Puntos, Diferencia de goles, Goles a favor, Espíritu SOTG',
-        sotg_ocultar_activo: 'NO',
-        sotg_umbral_partidos: 3,
-        sotg_revelado: 'NO',
+        bloques_descanso_activo: c.bloques_descanso_activo || 'NO',
+        minutos_descanso: Number(c.minutos_descanso) || 0,
+        custom_block_count: Number(c.custom_block_count) || 4,
+        custom_block_pauses: parsedPauses,
+        pausas_por_bloque_json: JSON.stringify(parsedPauses),
+        logo_torneo_url: c.logo_torneo_url || '',
+        formato: c.formato || 'Grupos + Eliminación',
+        definicion: c.definicion || 'Tiempo + Punto Objetivo (Cap)',
+        max_equipos: Number(c.max_equipos) || 8,
+        duracion_min: Number(c.duracion_min) || 15,
+        puntos_objetivo: Number(c.puntos_objetivo) || 13,
+        tiempos_fuera: Number(c.tiempos_fuera) || 2,
+        duracion_timeout: Number(c.duracion_timeout) || 60,
+        cierre_inscripcion: normalizeDateTimeLocal(c.cierre_inscripcion),
+        pts_win: Number(c.pts_win ?? 3),
+        pts_draw: Number(c.pts_draw ?? 1),
+        pts_loss: Number(c.pts_loss ?? 0),
+        allow_draws: c.allow_draws || 'SI',
+        track_player_stats: c.track_player_stats || 'SI',
+        mostrar_acciones_sin_stats: c.mostrar_acciones_sin_stats || 'NO',
+        ranking_criteria: c.ranking_criteria || 'Puntos, Diferencia de goles, Goles a favor, Espíritu SOTG',
+        sotg_ocultar_activo: c.sotg_ocultar_activo || 'NO',
+        sotg_umbral_partidos: Number(c.sotg_umbral_partidos) || 3,
+        sotg_revelado: c.sotg_revelado || 'NO',
         custom_rules: {
-          groups_count: 2,
-          qualifiers_per_group: 4,
-          crossings: '1A vs 4B, 1B vs 4A, 2A vs 3B, 2B vs 3A',
-          post_group_phases: 'Cuartos + Semifinales + 3er Lugar + Final',
-          quarter_format: 'Partido único',
-          semi_format: 'Ganadores de cuartos',
-          final_format: 'Perdedores semis al 3er lugar; ganadores a Final',
-          bracket_columns: buildDefaultBracketColumns(2, 4)
+          groups_count: Number(c.groups_count) || 2,
+          qualifiers_per_group: Number(c.qualifiers_per_group) || 2,
+          crossings: c.crossings || '',
+          post_group_phases: c.post_group_phases || 'Semifinales + 3er Lugar + Final',
+          quarter_format: c.quarter_format || '',
+          semi_format: c.semi_format || '',
+          final_format: c.final_format || '',
+          bracket_columns: (c.custom_rules && Array.isArray(c.custom_rules.bracket_columns))
+            ? c.custom_rules.bracket_columns
+            : buildDefaultBracketColumns(Number(c.groups_count) || 2, Number(c.qualifiers_per_group) || 2)
         }
       };
     }
 
     function getDefaultState() {
-      const t1 = makeDefaultTournament('TOR-2026-01', 'Copa Austral Ultileague', 'Canchas Parque Central');
-      const t2 = makeDefaultTournament('TOR-2026-02', 'Liga Mixta Costa', 'Canchas del Sur');
-
       return {
         apiUrl: DEFAULT_API_URL,
-        activeTournamentId: t1.id_torneo,
+        activeTournamentId: '',
         unlockedTeamId: null,
         eventsCollapsed: false,
         scheduleMode: 'list',
         collapsedCards: { tables: false, schedule: false, history: false },
-        tournaments: [t1, t2],
-        equipos: [
-          { id_equipo: 'E-CHUC', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', logo_equipo_url: '', nombre_equipo: 'Chucao', grupo: 'A', capitan: 'Valentina R.', capitan_juego: 'Valentina R.', capitan_espiritu: 'Diego M.', pin_capitan: 'CAP-1111', contacto: '', color_camiseta: '#0C324A', torneos_jugados: 4, titulos: 1 },
-          { id_equipo: 'E-ANDE', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', logo_equipo_url: '', nombre_equipo: 'Andes Disc', grupo: 'A', capitan: 'Matías L.', capitan_juego: 'Matías L.', capitan_espiritu: 'Sofía P.', pin_capitan: 'CAP-2222', contacto: '', color_camiseta: '#C11720', torneos_jugados: 6, titulos: 2 },
-          { id_equipo: 'E-BRIS', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', logo_equipo_url: '', nombre_equipo: 'Brisa Sur', grupo: 'B', capitan: 'Camila S.', capitan_juego: 'Camila S.', capitan_espiritu: 'Lucas T.', pin_capitan: 'CAP-3333', contacto: '', color_camiseta: '#679CBC', torneos_jugados: 3, titulos: 0 },
-          { id_equipo: 'E-FRIS', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', logo_equipo_url: '', nombre_equipo: 'Frisbulls', grupo: 'B', capitan: 'Tomás P.', capitan_juego: 'Tomás P.', capitan_espiritu: 'Francisca R.', pin_capitan: 'CAP-3434', contacto: '', color_camiseta: '#1E293B', torneos_jugados: 2, titulos: 0 },
-          { id_equipo: 'E-MARA', id_torneo: 'TOR-2026-02', nombre_torneo: 'Liga Mixta Costa', logo_equipo_url: '', nombre_equipo: 'Marea Alta', grupo: 'A', capitan: 'Felipe N.', capitan_juego: 'Felipe N.', capitan_espiritu: 'Paula V.', pin_capitan: 'CAP-4444', contacto: '', color_camiseta: '#0C324A', torneos_jugados: 2, titulos: 0 },
-          { id_equipo: 'E-SOLA', id_torneo: 'TOR-2026-02', nombre_torneo: 'Liga Mixta Costa', logo_equipo_url: '', nombre_equipo: 'Sol Austral', grupo: 'A', capitan: 'Fernanda C.', capitan_juego: 'Fernanda C.', capitan_espiritu: 'Andrés G.', pin_capitan: 'CAP-5555', contacto: '', color_camiseta: '#C11720', torneos_jugados: 5, titulos: 1 }
-        ],
-        jugadores: [
-          { id_jugador: 'J-01', id_equipo: 'E-CHUC', nombre_equipo: 'Chucao', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', nombre: 'Valentina R.', numero: '7' },
-          { id_jugador: 'J-02', id_equipo: 'E-CHUC', nombre_equipo: 'Chucao', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', nombre: 'Diego M.', numero: '11' },
-          { id_jugador: 'J-03', id_equipo: 'E-CHUC', nombre_equipo: 'Chucao', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', nombre: 'Ignacio H.', numero: '21' },
-          { id_jugador: 'J-04', id_equipo: 'E-ANDE', nombre_equipo: 'Andes Disc', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', nombre: 'Matías L.', numero: '9' },
-          { id_jugador: 'J-05', id_equipo: 'E-ANDE', nombre_equipo: 'Andes Disc', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Austral Ultileague', nombre: 'Sofía P.', numero: '4' }
-        ],
-        partidos: [
-          {
-            id_partido: 'P-101',
-            id_torneo: 'TOR-2026-01',
-            ronda: 'Grupo A • Ronda 1',
-            fecha_jornada: 'Fecha 1',
-            bloque_horario: '09:00',
-            cancha: 'Cancha 1',
-            equipo_a: 'Chucao',
-            equipo_b: 'Andes Disc',
-            goles_a: 13,
-            goles_b: 10,
-            timeouts_a: 1,
-            timeouts_b: 0,
-            estado: 'FINALIZADO',
-            segundos_restantes: 120,
-            sotg_evaluaciones: [],
-            agree_a: false,
-            agree_b: false,
-            final_submitted: false
-          },
-          {
-            id_partido: 'P-102',
-            id_torneo: 'TOR-2026-01',
-            ronda: 'Grupo B • Ronda 1',
-            fecha_jornada: 'Fecha 1',
-            bloque_horario: '09:00',
-            cancha: 'Cancha 2',
-            equipo_a: 'Brisa Sur',
-            equipo_b: 'Frisbulls',
-            goles_a: 5,
-            goles_b: 4,
-            timeouts_a: 0,
-            timeouts_b: 0,
-            estado: 'EN_JUEGO',
-            segundos_restantes: 900,
-            sotg_evaluaciones: [],
-            agree_a: false,
-            agree_b: false,
-            final_submitted: false
-          },
-          {
-            id_partido: 'P-201',
-            id_torneo: 'TOR-2026-02',
-            ronda: 'Grupo A • Ronda 1',
-            fecha_jornada: 'Fecha 1',
-            bloque_horario: '09:00',
-            cancha: 'Cancha 1',
-            equipo_a: 'Marea Alta',
-            equipo_b: 'Sol Austral',
-            goles_a: 8,
-            goles_b: 7,
-            timeouts_a: 0,
-            timeouts_b: 1,
-            estado: 'EN_JUEGO',
-            segundos_restantes: 720,
-            sotg_evaluaciones: [],
-            agree_a: false,
-            agree_b: false,
-            final_submitted: false
-          }
-        ],
+        tournaments: [],
+        equipos: [],
+        jugadores: [],
+        partidos: [],
         eventos: [],
-        selectedMatchId: 'P-102'
+        selectedMatchId: ''
       };
     }
 
@@ -1349,23 +1311,28 @@
     }
 
     function getActiveConfig() {
-      const found = (state.tournaments || []).find(t => String(t.id_torneo) === String(state.activeTournamentId));
-      return found || (state.tournaments && state.tournaments[0]) || makeDefaultTournament('TOR-2026-01', 'Copa Austral Ultileague', 'Canchas Parque Central');
+      const list = state.tournaments || [];
+      if (!list.length) return normalizeConfigFromSheet({ id_torneo: '', nombre: 'Sin torneos en Sheet', lugar: '' });
+      const found = list.find(t => String(t.id_torneo) === String(state.activeTournamentId));
+      return found || list[0];
     }
 
     function getTournamentTeams() {
       const tid = getActiveConfig().id_torneo;
+      if (!tid) return [];
       return (state.equipos || []).filter(e => String(e.id_torneo) === String(tid));
     }
 
     function getTournamentPlayers() {
       const tid = getActiveConfig().id_torneo;
+      if (!tid) return [];
       return (state.jugadores || []).filter(j => String(j.id_torneo) === String(tid));
     }
 
     function getTournamentMatches() {
       const tid = String(getActiveConfig().id_torneo || '');
-      return (state.partidos || []).filter(p => String(p.id_torneo || tid) === tid);
+      if (!tid) return [];
+      return (state.partidos || []).filter(p => String(p.id_torneo) === tid);
     }
 
     function onManualHoursChange() {
@@ -1386,19 +1353,31 @@
       isEditingAdminForm = false;
       state.activeTournamentId = newId;
       const tMatches = getTournamentMatches();
-      if (tMatches.length) {
-        state.selectedMatchId = tMatches[0].id_partido;
-      }
+      state.selectedMatchId = tMatches.length ? tMatches[0].id_partido : '';
       saveState();
       renderAll({ forceAdminForm: true });
     }
 
-    function createNewSimultaneousTournament() {
+    async function createNewSimultaneousTournament() {
       const n = (state.tournaments ? state.tournaments.length : 0) + 1;
-      const newId = 'TOR-2026-' + Math.random().toString(36).substring(2, 5).toUpperCase();
-      const nuevo = makeDefaultTournament(newId, `Torneo Paralelo ${n}`, 'Canchas del Torneo');
+      const newId = 'TOR-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+      const nuevo = normalizeConfigFromSheet({
+        id_torneo: newId,
+        nombre: `Torneo ${n}`,
+        lugar: 'Cancha por definir'
+      });
+
+      if (state.apiUrl) {
+        try {
+          const res = await postToSheet({ action: 'addRow', sheet: 'Config', data: nuevo });
+          if (res.ok && res.data) {
+            Object.assign(nuevo, normalizeConfigFromSheet(res.data));
+          }
+        } catch (e) {}
+      }
+
       state.tournaments = [...(state.tournaments || []), nuevo];
-      state.activeTournamentId = newId;
+      state.activeTournamentId = nuevo.id_torneo;
       isEditingAdminForm = false;
       saveState();
       renderAll({ forceAdminForm: true });
@@ -1656,7 +1635,12 @@
     function renderTournamentSelector() {
       const sel = document.getElementById('activeTournamentSelect');
       const cfg = getActiveConfig();
-      sel.innerHTML = (state.tournaments || []).map(t =>
+      const list = state.tournaments || [];
+      if (!list.length) {
+        sel.innerHTML = '<option value="">Sin eventos en Sheet</option>';
+        return;
+      }
+      sel.innerHTML = list.map(t =>
         `<option value="${t.id_torneo}" ${String(t.id_torneo) === String(cfg.id_torneo) ? 'selected' : ''}>${t.nombre}</option>`
       ).join('');
     }
@@ -1669,14 +1653,16 @@
       applyLogoImg(document.getElementById('pubTorneoLogo'), cfg.logo_torneo_url);
 
       const scheduleWindow = `${sanitizeTimeValue(cfg.hora_inicio, '09:00')}–${sanitizeTimeValue(cfg.hora_termino, '19:00')}`;
-      document.getElementById('headerTorneoInfo').textContent =
-        `${cfg.nombre} • ${cfg.lugar} • ${scheduleWindow}`;
-      document.getElementById('pubNombreTorneo').textContent = cfg.nombre;
-      document.getElementById('pubSubtituloTorneo').textContent =
-        `${cfg.lugar} • Horario: ${scheduleWindow} • Canchas: ${cfg.num_canchas || 2} • Formato: ${cfg.formato} • Definición: ${cfg.definicion}`;
+      document.getElementById('headerTorneoInfo').textContent = cfg.id_torneo
+        ? `${cfg.nombre} • ${cfg.lugar} • ${scheduleWindow}`
+        : 'Conecta o crea un torneo en tu Google Sheet';
+      document.getElementById('pubNombreTorneo').textContent = cfg.nombre || 'Ultileague';
+      document.getElementById('pubSubtituloTorneo').textContent = cfg.id_torneo
+        ? `${cfg.lugar} • Horario: ${scheduleWindow} • Canchas: ${cfg.num_canchas || 2} • Formato: ${cfg.formato} • Definición: ${cfg.definicion}`
+        : 'Sin datos de torneo cargados desde el Sheet.';
 
       const customBoxEl = document.getElementById('pubCustomStructureSummary');
-      if (cfg.custom_rules) {
+      if (cfg.custom_rules && cfg.id_torneo) {
         const cr = cfg.custom_rules;
         customBoxEl.textContent = `Grupos: ${cr.groups_count} • Clasifican: ${cr.qualifiers_per_group}/grupo • Cruces: ${cr.crossings || '—'} • Fases: ${cr.post_group_phases || '—'}`;
       } else {
@@ -1704,7 +1690,7 @@
 
     function renderStandings() {
       const rows = computeStandings();
-      document.getElementById('standingsBody').innerHTML = rows.map((r, i) => `
+      document.getElementById('standingsBody').innerHTML = rows.length ? rows.map((r, i) => `
         <tr class="hover:bg-cream/50">
           <td class="py-2.5 px-1.5 sm:px-2 font-extrabold">${i + 1}</td>
           <td class="py-2.5 px-1.5 sm:px-2 font-bold flex items-center gap-1.5 sm:gap-2">
@@ -1719,9 +1705,9 @@
           <td class="py-2.5 px-1.5 sm:px-2 text-center whitespace-nowrap">${r.gf}-${r.gc}</td>
           <td class="py-2.5 px-1.5 sm:px-2 text-center font-extrabold text-crimson">${r.pts}</td>
         </tr>
-      `).join('');
+      `).join('') : '<tr><td colspan="9" class="py-4 px-2 text-center text-navy/60">Sin equipos registrados en el Sheet.</td></tr>';
 
-      document.getElementById('capStandingsMini').innerHTML = rows.map((r, i) => `
+      document.getElementById('capStandingsMini').innerHTML = rows.length ? rows.map((r, i) => `
         <tr>
           <td class="py-1.5 px-2 font-bold">${i + 1}</td>
           <td class="py-1.5 px-2 font-bold flex items-center gap-1.5">${renderTeamBadgeHtml(r.name, r.color)} ${r.name}</td>
@@ -1729,14 +1715,14 @@
           <td class="py-1.5 px-2 text-center">${r.gf}-${r.gc}</td>
           <td class="py-1.5 px-2 text-center font-extrabold text-crimson">${r.pts}</td>
         </tr>
-      `).join('');
+      `).join('') : '<tr><td colspan="5" class="py-3 px-2 text-center text-navy/60">Sin equipos en el Sheet.</td></tr>';
     }
 
     function renderGroupStandings() {
       const grid = document.getElementById('groupStandingsGrid');
       if (!grid) return;
       const cfg = getActiveConfig();
-      const qualifiers = Math.max(0, Number((cfg.custom_rules && cfg.custom_rules.qualifiers_per_group) ?? 4));
+      const qualifiers = Math.max(0, Number((cfg.custom_rules && cfg.custom_rules.qualifiers_per_group) ?? 2));
       const allStandings = computeStandings();
 
       const groupsMap = new Map();
@@ -1748,7 +1734,7 @@
 
       const sortedGroups = Array.from(groupsMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
-      grid.innerHTML = sortedGroups.map(([grpName, rows]) => `
+      grid.innerHTML = sortedGroups.length ? sortedGroups.map(([grpName, rows]) => `
         <div class="p-3 sm:p-4 rounded-xl bg-cream/40 border border-steel/35 space-y-2">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-extrabold uppercase text-navy">Grupo ${grpName}</h4>
@@ -1787,7 +1773,7 @@
             </table>
           </div>
         </div>
-      `).join('');
+      `).join('') : '<p class="text-xs text-navy/65">Sin grupos ni equipos cargados desde el Sheet.</p>';
     }
 
     function isSotgHiddenNow() {
@@ -1831,7 +1817,7 @@
       wrapper.classList.remove('hidden');
 
       const rows = computeSotgStats();
-      document.getElementById('sotgBody').innerHTML = rows.map((r, i) => `
+      document.getElementById('sotgBody').innerHTML = rows.length ? rows.map((r, i) => `
         <tr class="hover:bg-cream/50">
           <td class="py-2.5 px-1.5 sm:px-2 font-extrabold">${i + 1}</td>
           <td class="py-2.5 px-1.5 sm:px-2 font-bold flex items-center gap-2">
@@ -1842,7 +1828,7 @@
           <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.total}</td>
           <td class="py-2.5 px-1.5 sm:px-2 text-center font-extrabold text-navy">${r.avg}</td>
         </tr>
-      `).join('');
+      `).join('') : '<tr><td colspan="5" class="py-4 px-2 text-center text-navy/60">Sin evaluaciones SOTG.</td></tr>';
     }
 
     function renderPublicMatches() {
@@ -1878,8 +1864,8 @@
         `;
       }).join('');
 
-      document.getElementById('publicMatchesList').innerHTML = listHtml || '<p class="text-xs text-navy/65">Sin partidos en este torneo.</p>';
-      document.getElementById('capScheduleList').innerHTML = listHtml || '<p class="text-xs text-navy/65">Sin partidos en este torneo.</p>';
+      document.getElementById('publicMatchesList').innerHTML = listHtml || '<p class="text-xs text-navy/65">Sin partidos registrados en el Sheet.</p>';
+      document.getElementById('capScheduleList').innerHTML = listHtml || '<p class="text-xs text-navy/65">Sin partidos registrados en el Sheet.</p>';
 
       const btnList = document.getElementById('btnModeList');
       const btnBrackets = document.getElementById('btnModeBrackets');
@@ -1906,7 +1892,7 @@
     function renderBracketsColumnsHtml() {
       const cfg = getActiveConfig();
       const cr = cfg.custom_rules || {};
-      const colsData = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 4);
+      const colsData = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2);
       const matches = getTournamentMatches();
 
       return colsData.map(col => `
@@ -1939,7 +1925,7 @@
       const hiddenSotg = isSotgHiddenNow();
       const teams = getTournamentTeams();
 
-      box.innerHTML = teams.map(eq => {
+      box.innerHTML = teams.length ? teams.map(eq => {
         const st = standings.find(s => s.name === eq.nombre_equipo) || { pj: 0, pts: 0, sotgAvg: 0 };
         const sotgDisplay = hiddenSotg ? 'Secreto' : (st.sotgAvg || '—');
         const capJuego = eq.capitan_juego || eq.capitan || '—';
@@ -1963,13 +1949,14 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : '<p class="text-xs text-navy/65">Sin equipos registrados en el Sheet.</p>';
     }
 
     function renderCaptainView() {
       const cfg = getActiveConfig();
-      const cierreDate = new Date(normalizeDateTimeLocal(cfg.cierre_inscripcion));
-      const isClosed = !isNaN(cierreDate.getTime()) && new Date() > cierreDate;
+      const cierreNorm = normalizeDateTimeLocal(cfg.cierre_inscripcion);
+      const cierreDate = cierreNorm ? new Date(cierreNorm) : null;
+      const isClosed = cierreDate && !isNaN(cierreDate.getTime()) && new Date() > cierreDate;
       const statusBox = document.getElementById('inscriptionStatusBox');
       const btn = document.getElementById('btnSubmitTeam');
 
@@ -1978,7 +1965,7 @@
         btn.disabled = true;
         btn.classList.add('opacity-50', 'cursor-not-allowed');
       } else {
-        statusBox.textContent = `Abierta • Cierra: ${cierreDate ? cierreDate.toLocaleString() : 'Libre'}`;
+        statusBox.textContent = cierreDate ? `Abierta • Cierra: ${cierreDate.toLocaleString()}` : 'Abierta';
         btn.disabled = false;
         btn.classList.remove('opacity-50', 'cursor-not-allowed');
       }
@@ -2013,6 +2000,8 @@
           document.getElementById('editTeamColor').value = eq.color_camiseta || '#0C324A';
           document.getElementById('editTeamLogoUrl').value = eq.logo_equipo_url || '';
         }
+      } else if (!state.unlockedTeamId) {
+        document.getElementById('captainRosterPanel').classList.add('hidden');
       }
 
       updateSotgRivalLabel();
@@ -2023,6 +2012,10 @@
     async function handleCaptainSubmit(e) {
       e.preventDefault();
       const cfg = getActiveConfig();
+      if (!cfg.id_torneo) {
+        showToast('Primero selecciona o crea un torneo.');
+        return;
+      }
       const nombre = document.getElementById('capTeamName').value.trim();
       const capGame = document.getElementById('capGameName').value.trim();
       const capSpirit = document.getElementById('capSpiritName').value.trim();
@@ -2030,14 +2023,12 @@
       const logoUrl = document.getElementById('capLogoUrl').value.trim();
       const color = document.getElementById('capColor').value;
 
-      const idTorneo = cfg.id_torneo || 'TOR-2026-01';
-      const nombreTorneo = cfg.nombre || 'Copa Austral Ultileague';
       const pinCapitan = 'CAP-' + Math.floor(1000 + Math.random() * 9000);
 
       let nuevoEquipo = {
         id_equipo: '',
-        id_torneo: idTorneo,
-        nombre_torneo: nombreTorneo,
+        id_torneo: cfg.id_torneo,
+        nombre_torneo: cfg.nombre,
         logo_equipo_url: logoUrl,
         nombre_equipo: nombre,
         grupo: 'A',
@@ -2300,7 +2291,7 @@
     }
 
     function downloadRosterTemplateCsv() {
-      const csvContent = 'Nombre,Numero\nCamila Soto,7\nTomas Perez,14\n';
+      const csvContent = 'Nombre,Numero\n';
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3000,6 +2991,10 @@
 
     async function addTeamToCurrentTournament(baseData) {
       const cfg = getActiveConfig();
+      if (!cfg.id_torneo) {
+        showToast('Primero selecciona o crea un torneo.');
+        return null;
+      }
       const pinCapitan = baseData.pin_capitan || ('CAP-' + Math.floor(1000 + Math.random() * 9000));
       let nuevo = {
         id_equipo: '',
@@ -3048,6 +3043,7 @@
         color_camiseta: color,
         logo_equipo_url: logoUrl
       });
+      if (!created) return;
       e.target.reset();
       document.getElementById('admTeamColor').value = '#0C324A';
       showToast(`Equipo "${created.nombre_equipo}" agregado (PIN: ${created.pin_capitan}).`);
@@ -3088,7 +3084,7 @@
 
       const list = Array.from(prevMap.values());
       if (!list.length) {
-        bar.innerHTML = '<span class="text-xs text-navy/60">Todos los equipos previos ya están en este torneo.</span>';
+        bar.innerHTML = '<span class="text-xs text-navy/60">No hay equipos previos adicionales en el Sheet.</span>';
         return;
       }
 
@@ -3220,7 +3216,7 @@
         ? c.custom_rules.bracket_columns
         : buildDefaultBracketColumns(
             Number(document.getElementById('cfgCustomGroupsCount').value) || 2,
-            Number(document.getElementById('cfgCustomQualifiers').value) || 4
+            Number(document.getElementById('cfgCustomQualifiers').value) || 2
           );
 
       const list = cols[targetColIdx] && cols[targetColIdx].items;
@@ -3277,9 +3273,9 @@
       }
 
       document.getElementById('cfgCustomGroupsCount').value = cr.groups_count ?? 2;
-      document.getElementById('cfgCustomQualifiers').value = cr.qualifiers_per_group ?? 4;
+      document.getElementById('cfgCustomQualifiers').value = cr.qualifiers_per_group ?? 2;
       document.getElementById('cfgCustomCrossings').value = cr.crossings || '';
-      document.getElementById('cfgCustomPostGroup').value = cr.post_group_phases || 'Cuartos + Semifinales + 3er Lugar + Final';
+      document.getElementById('cfgCustomPostGroup').value = cr.post_group_phases || 'Semifinales + 3er Lugar + Final';
       document.getElementById('cfgQuarterFormat').value = cr.quarter_format || '';
       document.getElementById('cfgSemiFormat').value = cr.semi_format || '';
       document.getElementById('cfgFinalFormat').value = cr.final_format || '';
@@ -3306,6 +3302,10 @@
     async function handleSaveConfig(e) {
       e.preventDefault();
       const c = getActiveConfig();
+      if (!c.id_torneo) {
+        showToast('No hay torneo activo para guardar.');
+        return;
+      }
       const selFormat = document.getElementById('cfgFormatoSelect').value;
       const customFormat = document.getElementById('cfgFormatoCustom').value.trim();
       const finalFormat = selFormat === 'PERSONALIZADO' ? (customFormat || 'Torneo Especial') : selFormat;
@@ -3378,7 +3378,7 @@
       const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
       const teams = getTournamentTeams();
 
-      box.innerHTML = teams.map((eq) => `
+      box.innerHTML = teams.length ? teams.map((eq) => `
         <div class="p-3 rounded-xl bg-cream/50 border border-steel/35 flex items-center justify-between gap-2 text-xs">
           <span class="font-bold text-navy truncate flex items-center gap-1.5">${renderTeamBadgeHtml(eq.nombre_equipo, eq.color_camiseta)} ${eq.nombre_equipo}</span>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -3391,7 +3391,7 @@
             </button>
           </div>
         </div>
-      `).join('');
+      `).join('') : '<p class="text-xs text-navy/65">Sin equipos en este torneo.</p>';
     }
 
     function applyQuickBreakMinutes(val) {
@@ -3434,11 +3434,6 @@
       const courtLabels = Array.from({ length: liveCfg.num_canchas }, (_, i) => `Cancha ${i + 1}`);
       const matches = getTournamentMatches();
       const blocks = buildScheduleBlocksForTournament(liveCfg, matches.length);
-
-      if (!matches.length) {
-        box.innerHTML = '<p class="text-xs text-navy/65">No hay partidos creados aún. Pulsa "Crear Partidos por Grupo" o "Generar Fixture y Llaves".</p>';
-        return;
-      }
 
       box.innerHTML = blocks.map(blk => {
         const assignedMatches = matches.filter(m => sanitizeTimeValue(m.bloque_horario, blocks[0].start) === blk.start);
@@ -3539,6 +3534,10 @@
       const dateLabels = Array.from({ length: numDates }, (_, i) => `Fecha ${i + 1}`);
       const courtLabels = Array.from({ length: numCourts }, (_, i) => `Cancha ${i + 1}`);
       const tMatches = getTournamentMatches();
+      if (!tMatches.length) {
+        showToast('No hay partidos creados para asignar.');
+        return;
+      }
       const blocks = buildScheduleBlocksForTournament(cfg, tMatches.length);
 
       tMatches.forEach((m) => {
@@ -3551,7 +3550,7 @@
 
       saveState();
       renderAll();
-      showToast('Fechas, bloques de juego/descanso y canchas asignados.');
+      showToast('Fechas, bloques y canchas reasignados sin duplicar partidos.');
     }
 
     async function persistGroupsToSheet() {
@@ -3585,8 +3584,12 @@
       const count = Math.max(1, Math.min(8, Number(document.getElementById('numGroupsInput').value) || 2));
       const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].slice(0, count);
       const tTeams = getTournamentTeams();
-      const shuffled = [...tTeams].sort(() => Math.random() - 0.5);
+      if (!tTeams.length) {
+        showToast('No hay equipos en este torneo.');
+        return;
+      }
 
+      const shuffled = [...tTeams].sort(() => Math.random() - 0.5);
       shuffled.forEach((eq, idx) => {
         const target = state.equipos.find(e => String(e.id_equipo) === String(eq.id_equipo));
         if (target) target.grupo = letters[idx % letters.length];
@@ -3595,10 +3598,9 @@
       saveState();
       renderAll();
       await persistGroupsToSheet();
-      showToast(`Grupos repartidos aleatoriamente (${letters.join(', ')}).`);
+      showToast(`Grupos asignados (${letters.join(', ')}) sin duplicar equipos.`);
     }
 
-    // Crea únicamente los partidos entre equipos por grupo y los distribuye en bloques y canchas
     async function createGroupMatchesIntoBlocks() {
       const cfg = getActiveConfig();
       const tTeams = getTournamentTeams();
@@ -3612,106 +3614,36 @@
       tTeams.forEach(eq => {
         const grp = (eq.grupo || 'A').trim().toUpperCase();
         if (!groupsMap.has(grp)) groupsMap.set(grp, []);
-        groupsMap.get(grp).push(eq);
-      });
-
-      const generated = [];
-      let matchNum = 1;
-      const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
-      const nowTs = Date.now();
-
-      groupsMap.forEach((teamList, grpName) => {
-        if (teamList.length < 2) return;
-        let roundInGroup = 1;
-        for (let i = 0; i < teamList.length; i++) {
-          for (let j = i + 1; j < teamList.length; j++) {
-            generated.push({
-              id_torneo: cfg.id_torneo,
-              ronda: `Grupo ${grpName} • Ronda ${roundInGroup}`,
-              fecha_jornada: 'Fecha 1',
-              bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
-              cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
-              equipo_a: teamList[i].nombre_equipo,
-              equipo_b: teamList[j].nombre_equipo,
-              goles_a: 0,
-              goles_b: 0,
-              timeouts_a: 0,
-              timeouts_b: 0,
-              estado: 'PENDIENTE',
-              segundos_restantes: defaultSec,
-              sotg_evaluaciones: [],
-              agree_a: false,
-              agree_b: false,
-              final_submitted: false,
-              localCreatedAt: nowTs
-            });
-            roundInGroup++;
-            matchNum++;
-          }
+        if (!groupsMap.get(grp).some(existing => existing.nombre_equipo === eq.nombre_equipo)) {
+          groupsMap.get(grp).push(eq);
         }
       });
 
-      if (!generated.length) {
-        showToast('Asegúrate de que al menos un grupo tenga 2 o más equipos.');
-        return;
-      }
-
-      const blocks = buildScheduleBlocksForTournament(cfg, generated.length);
-      generated.forEach((g, idx) => {
-        const blk = blocks[Math.floor(idx / numCourts) % blocks.length];
-        g.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
-      });
-
-      const createdMatches = generated.map((g, k) => ({ ...g, id_partido: 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase() + k }));
-      const otherMatches = state.partidos.filter(p => String(p.id_torneo) !== String(cfg.id_torneo));
-      state.partidos = [...otherMatches, ...createdMatches];
-      state.selectedMatchId = createdMatches[0].id_partido;
-      lastGoalScorer = { A: null, B: null };
-      saveState();
-      renderAll();
-      showToast(`${createdMatches.length} partidos por grupo distribuidos en bloques.`);
-
-      if (state.apiUrl) {
-        try {
-          await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
-        } catch (e) {}
-      }
-    }
-
-    async function generateSampleFixture() {
-      const cfg = getActiveConfig();
-      const tTeams = getTournamentTeams();
-      if (tTeams.length < 2) {
-        showToast('Se necesitan al menos 2 equipos en este torneo.');
-        return;
-      }
-
-      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
-      const groupsMap = new Map();
-      tTeams.forEach(eq => {
-        const grp = (eq.grupo || 'A').trim().toUpperCase();
-        if (!groupsMap.has(grp)) groupsMap.set(grp, []);
-        groupsMap.get(grp).push(eq);
-      });
-
       const generated = [];
       let matchNum = 1;
       const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
       const nowTs = Date.now();
+      const seenPairs = new Set();
 
       groupsMap.forEach((teamList, grpName) => {
         if (teamList.length < 2) return;
         let roundInGroup = 1;
         for (let i = 0; i < teamList.length; i++) {
           for (let j = i + 1; j < teamList.length; j++) {
+            const aName = teamList[i].nombre_equipo;
+            const bName = teamList[j].nombre_equipo;
+            const pairKey = `${grpName}__${[aName, bName].sort().join('__')}`;
+            if (seenPairs.has(pairKey)) continue;
+            seenPairs.add(pairKey);
+
             generated.push({
               id_torneo: cfg.id_torneo,
               ronda: `Grupo ${grpName} • Ronda ${roundInGroup}`,
               fecha_jornada: 'Fecha 1',
               bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
               cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
-              equipo_a: teamList[i].nombre_equipo,
-              equipo_b: teamList[j].nombre_equipo,
+              equipo_a: aName,
+              equipo_b: bName,
               goles_a: 0,
               goles_b: 0,
               timeouts_a: 0,
@@ -3731,7 +3663,7 @@
       });
 
       const cr = cfg.custom_rules || {};
-      const cols = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 4);
+      const cols = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2);
 
       cols.forEach((col) => {
         (col.items || []).forEach((crucesLabel, idx) => {
@@ -3768,6 +3700,9 @@
       }
 
       const blocks = buildScheduleBlocksForTournament(cfg, generated.length);
+      if (blocks.length > (cfg.custom_block_count || 4)) {
+        cfg.custom_block_count = blocks.length;
+      }
       generated.forEach((g, idx) => {
         const blk = blocks[Math.floor(idx / numCourts) % blocks.length];
         g.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
@@ -3780,13 +3715,17 @@
       lastGoalScorer = { A: null, B: null };
       saveState();
       renderAll();
-      showToast(`Fixture y llaves generados (${createdMatches.length} partidos).`);
+      showToast(`Creados ${createdMatches.length} partidos (grupos y llaves) en bloques.`);
 
       if (state.apiUrl) {
         try {
           await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
         } catch (e) {}
       }
+    }
+
+    async function generateSampleFixture() {
+      await createGroupMatchesIntoBlocks();
     }
 
     async function postToSheet(payload) {
@@ -3809,10 +3748,10 @@
         const res = await fetch(`${state.apiUrl}?action=all`);
         const json = await res.json();
         if (json.ok && json.data) {
-          if (json.data.config && json.data.config.length) {
+          if (Array.isArray(json.data.config)) {
             state.tournaments = json.data.config.map(c => {
-              const base = makeDefaultTournament(c.id_torneo, c.nombre, c.lugar);
-              const existingLocal = (state.tournaments || []).find(t => String(t.id_torneo) === String(c.id_torneo));
+              const norm = normalizeConfigFromSheet(c);
+              const existingLocal = (state.tournaments || []).find(t => String(t.id_torneo) === String(norm.id_torneo));
               const keepManualHours = existingLocal && existingLocal.manual_hours_set;
               const startVal = keepManualHours
                 ? existingLocal.hora_inicio
@@ -3822,32 +3761,27 @@
                 : sanitizeTimeValue(c.hora_termino || (existingLocal && existingLocal.hora_termino), '19:00');
 
               return {
-                ...base,
-                ...(existingLocal || {}),
-                ...c,
+                ...norm,
+                ...(existingLocal ? {
+                  manual_hours_set: existingLocal.manual_hours_set,
+                  custom_block_count: existingLocal.custom_block_count || norm.custom_block_count,
+                  custom_block_pauses: Object.keys(existingLocal.custom_block_pauses || {}).length ? existingLocal.custom_block_pauses : norm.custom_block_pauses
+                } : {}),
                 hora_inicio: startVal,
-                hora_termino: endVal,
-                manual_hours_set: keepManualHours,
-                cierre_inscripcion: normalizeDateTimeLocal(c.cierre_inscripcion || (existingLocal && existingLocal.cierre_inscripcion) || base.cierre_inscripcion),
-                custom_rules: {
-                  ...base.custom_rules,
-                  ...((existingLocal && existingLocal.custom_rules) || {}),
-                  ...(c.custom_rules || {})
-                }
+                hora_termino: endVal
               };
             });
-          }
-          if (json.data.equipos && json.data.equipos.length) state.equipos = json.data.equipos;
-          if (json.data.jugadores && json.data.jugadores.length) state.jugadores = json.data.jugadores;
-          if (json.data.partidos && json.data.partidos.length) {
-            const activeCfg = getActiveConfig();
-            const localMatchesForActive = (state.partidos || []).filter(p => String(p.id_torneo) === String(activeCfg.id_torneo));
-            const remoteForActive = json.data.partidos.filter(p => !p.id_torneo || String(p.id_torneo) === String(activeCfg.id_torneo));
 
-            if (!remoteForActive.length && localMatchesForActive.length) {
-              return;
+            if (state.tournaments.length && !state.tournaments.some(t => String(t.id_torneo) === String(state.activeTournamentId))) {
+              state.activeTournamentId = state.tournaments[0].id_torneo;
             }
+          }
 
+          if (Array.isArray(json.data.equipos)) state.equipos = json.data.equipos;
+          if (Array.isArray(json.data.jugadores)) state.jugadores = json.data.jugadores;
+
+          if (Array.isArray(json.data.partidos)) {
+            const activeCfg = getActiveConfig();
             const existingById = new Map((state.partidos || []).map(p => [String(p.id_partido), p]));
             const mergedRemote = json.data.partidos.map(p => {
               const localP = existingById.get(String(p.id_partido));
@@ -3897,10 +3831,11 @@
             );
             state.partidos = [...mergedRemote, ...recentLocalOnly];
           }
-          if (json.data.eventos && json.data.eventos.length) state.eventos = json.data.eventos;
+
+          if (Array.isArray(json.data.eventos)) state.eventos = json.data.eventos;
           saveState();
           renderAll({ forceAdminForm: !isEditingAdminForm });
-          if (showFeedback) showToast('Datos actualizados.');
+          if (showFeedback) showToast('Datos actualizados desde el Sheet.');
         }
       } catch (e) {
       } finally {
@@ -3918,7 +3853,7 @@
       const params = new URLSearchParams(window.location.search);
       const roleParam = (params.get('rol') || '').toLowerCase();
       const torneoParam = params.get('torneo');
-      if (torneoParam && (state.tournaments || []).some(t => String(t.id_torneo) === torneoParam)) {
+      if (torneoParam) {
         state.activeTournamentId = torneoParam;
       }
       isLockedRole = params.get('bloqueado') === '1';

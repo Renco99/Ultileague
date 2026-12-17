@@ -4044,10 +4044,10 @@
       const icon = document.getElementById('syncIcon');
       if (icon) icon.classList.add('fa-spin');
       try {
-        const res = await fetch(`${state.apiUrl}?action=all`);
+        const res = await fetch(`${state.apiUrl}?action=all&_t=${Date.now()}`);
         const json = await res.json();
         if (json.ok && json.data) {
-          if (Array.isArray(json.data.config)) {
+          if (Array.isArray(json.data.config) && json.data.config.length) {
             state.tournaments = json.data.config.map(c => {
               const norm = normalizeConfigFromSheet(c);
               const existingLocal = (state.tournaments || []).find(t => String(t.id_torneo) === String(norm.id_torneo));
@@ -4071,7 +4071,7 @@
               };
             });
 
-            if (state.tournaments.length && !state.tournaments.some(t => String(t.id_torneo) === String(state.activeTournamentId))) {
+            if (!state.tournaments.some(t => String(t.id_torneo) === String(state.activeTournamentId))) {
               state.activeTournamentId = state.tournaments[0].id_torneo;
             }
           }
@@ -4082,56 +4082,59 @@
           if (Array.isArray(json.data.partidos)) {
             const activeCfg = getActiveConfig();
             const existingById = new Map((state.partidos || []).map(p => [String(p.id_partido), p]));
-            const mergedRemote = json.data.partidos.map(p => {
-              const localP = existingById.get(String(p.id_partido));
-              let sotgArr = Array.isArray(p.sotg_evaluaciones) ? p.sotg_evaluaciones : [];
-              if (!sotgArr.length && p.sotg_json) {
-                try {
-                  const parsed = JSON.parse(p.sotg_json);
-                  if (Array.isArray(parsed)) sotgArr = parsed;
-                } catch (e) {}
-              }
-              if (!sotgArr.length && localP && Array.isArray(localP.sotg_evaluaciones)) {
-                sotgArr = localP.sotg_evaluaciones;
-              }
+            const deletedIds = new Set(state.deletedMatchIds || []);
 
-              const remoteGa = Number(p.goles_a) || 0;
-              const remoteGb = Number(p.goles_b) || 0;
-              const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
-              const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
-              const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 600000);
+            const mergedRemote = json.data.partidos
+              .filter(p => !deletedIds.has(String(p.id_partido)))
+              .map(p => {
+                const localP = existingById.get(String(p.id_partido));
+                let sotgArr = Array.isArray(p.sotg_evaluaciones) ? p.sotg_evaluaciones : [];
+                if (!sotgArr.length && p.sotg_json) {
+                  try {
+                    const parsed = JSON.parse(p.sotg_json);
+                    if (Array.isArray(parsed)) sotgArr = parsed;
+                  } catch (e) {}
+                }
+                if (!sotgArr.length && localP && Array.isArray(localP.sotg_evaluaciones)) {
+                  sotgArr = localP.sotg_evaluaciones;
+                }
 
-              return {
-                ...p,
-                id_torneo: p.id_torneo || activeCfg.id_torneo,
-                bloque_horario: recentlyEdited
-                  ? localP.bloque_horario
-                  : sanitizeTimeValue(p.bloque_horario || (localP && localP.bloque_horario), '09:00'),
-                fecha_jornada: recentlyEdited
-                  ? (localP.fecha_jornada || 'Fecha 1')
-                  : (p.fecha_jornada || (localP && localP.fecha_jornada) || 'Fecha 1'),
-                cancha: recentlyEdited
-                  ? (localP.cancha || 'Cancha 1')
-                  : (p.cancha || (localP && localP.cancha) || 'Cancha 1'),
-                equipo_a: recentlyEdited ? localP.equipo_a : p.equipo_a,
-                equipo_b: recentlyEdited ? localP.equipo_b : p.equipo_b,
-                goles_a: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGa > remoteGa ? localGa : remoteGa,
-                goles_b: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGb > remoteGb ? localGb : remoteGb,
-                timeouts_a: Number(p.timeouts_a) || 0,
-                timeouts_b: Number(p.timeouts_b) || 0,
-                segundos_restantes: Number(p.segundos_restantes) || ((Number(activeCfg.duracion_min) || 15) * 60),
-                sotg_evaluaciones: sotgArr
-              };
-            });
+                const remoteGa = Number(p.goles_a) || 0;
+                const remoteGb = Number(p.goles_b) || 0;
+                const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
+                const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
+                const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 1800000);
+
+                return {
+                  ...p,
+                  id_torneo: p.id_torneo || activeCfg.id_torneo,
+                  bloque_horario: recentlyEdited
+                    ? localP.bloque_horario
+                    : sanitizeTimeValue(p.bloque_horario || (localP && localP.bloque_horario), '09:00'),
+                  fecha_jornada: recentlyEdited
+                    ? (localP.fecha_jornada || 'Fecha 1')
+                    : (p.fecha_jornada || (localP && localP.fecha_jornada) || 'Fecha 1'),
+                  cancha: recentlyEdited
+                    ? (localP.cancha || 'Cancha 1')
+                    : (p.cancha || (localP && localP.cancha) || 'Cancha 1'),
+                  equipo_a: recentlyEdited ? localP.equipo_a : p.equipo_a,
+                  equipo_b: recentlyEdited ? localP.equipo_b : p.equipo_b,
+                  goles_a: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGa > remoteGa ? localGa : remoteGa,
+                  goles_b: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGb > remoteGb ? localGb : remoteGb,
+                  timeouts_a: Number(p.timeouts_a) || 0,
+                  timeouts_b: Number(p.timeouts_b) || 0,
+                  segundos_restantes: Number(p.segundos_restantes) || ((Number(activeCfg.duracion_min) || 15) * 60),
+                  sotg_evaluaciones: sotgArr
+                };
+              });
 
             const remoteIds = new Set(mergedRemote.map(m => String(m.id_partido)));
-            // Conserva durante 10 minutos los partidos recién creados en local si el Sheet aún no los refleja
-            const recentLocalOnly = (state.partidos || []).filter(m =>
+            const pendingLocalOnly = (state.partidos || []).filter(m =>
               !remoteIds.has(String(m.id_partido)) &&
-              m.localCreatedAt &&
-              (Date.now() - Number(m.localCreatedAt) < 600000)
+              !deletedIds.has(String(m.id_partido)) &&
+              m.localCreatedAt
             );
-            state.partidos = [...mergedRemote, ...recentLocalOnly];
+            state.partidos = [...mergedRemote, ...pendingLocalOnly];
           }
 
           if (Array.isArray(json.data.eventos)) state.eventos = json.data.eventos;

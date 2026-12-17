@@ -36,57 +36,26 @@
 <body class="min-h-screen flex flex-col">
 
   <header class="bg-navy text-cream shadow-md sticky top-0 z-30 border-b-2 border-crimson">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cream text-navy flex items-center justify-center shadow overflow-hidden shrink-0 border border-steel/40">
-          <img id="headerTorneoLogo" src="" alt="" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('headerBrandSvg').classList.remove('hidden');" />
-          <svg id="headerBrandSvg" viewBox="0 0 100 100" class="w-8 h-8" aria-label="Ultileague">
-            <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
-            <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
-            <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
-            <ellipse cx="68" cy="24.5" rx="14" ry="4" transform="rotate(-18 68 24.5)" fill="none" stroke="#FEF1D5" stroke-width="2" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-cream"><span class="text-crimson">Ulti</span>league</span>
-            <span id="roleBadge" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-steel/25 text-cream border border-steel/40">
-              Torneo
-            </span>
-            <select id="activeTournamentSelect" onchange="switchTournament(this.value)"
-              class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cream text-navy border border-steel/40 cursor-pointer max-w-[155px] sm:max-w-none truncate" title="Evento activo">
-            </select>
-          </div>
-          <p id="headerTorneoInfo" class="text-[11px] sm:text-xs text-steel font-medium truncate">
-            Cargando torneo...
-          </p>
-        </div>
-      </div>
-
-      <nav id="topNav" class="flex items-center gap-1 bg-navy/80 p-1 rounded-xl border border-steel/30 overflow-x-auto max-w-full">
-        <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-trophy mr-1"></i> Torneo
+    <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+        <button type="button" onclick="copyIsolatedRoleLink('publico')" title="Copiar enlace exclusivo de Torneo"
+          class="bg-cream hover:bg-cream/90 text-navy font-bold text-[11px] px-2.5 py-2 rounded-lg transition">
+          <i class="fa-solid fa-trophy mr-1 text-crimson"></i> Link Torneo
         </button>
-        <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-shield-halved mr-1"></i> Capitanes
+        <button type="button" onclick="copyIsolatedRoleLink('capitan')" title="Copiar enlace exclusivo de Capitán"
+          class="bg-steel hover:bg-steel/80 text-navy font-bold text-[11px] px-2.5 py-2 rounded-lg transition">
+          <i class="fa-solid fa-shield-halved mr-1"></i> Link Capitán
         </button>
-        <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-stopwatch mr-1"></i> Planillero
+        <button type="button" onclick="copyIsolatedRoleLink('planillero')" title="Copiar enlace exclusivo de Planillero"
+          class="bg-steel hover:bg-steel/80 text-navy font-bold text-[11px] px-2.5 py-2 rounded-lg transition">
+          <i class="fa-solid fa-stopwatch mr-1"></i> Link Planillero
         </button>
-        <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-sliders mr-1"></i> Admin
-        </button>
-      </nav>
-
-      <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="btnToggleAutoSync" onclick="toggleAutoSync()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-2 rounded-lg transition">
           Auto-Sync: ON
         </button>
-        <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5">
-          <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden sm:inline">Actualizar</span>
+        <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-cream/15 hover:bg-cream/25 text-cream font-bold text-xs px-2.5 py-2 rounded-lg transition flex items-center gap-1">
+          <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden md:inline">Actualizar</span>
         </button>
       </div>
-    </div>
   </header>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-navy text-cream border-l-4 border-crimson px-4 py-3 rounded-xl shadow-xl text-xs font-semibold"></div>

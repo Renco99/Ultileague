@@ -940,7 +940,7 @@
                 <input type="number" id="cfgCustomQualifiers" min="0" max="8" oninput="onCustomBracketRuleChange()" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-bold" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-navy mb-1">Cómo se arman los Cruces</label>
+                <label class="block text-[11px] font-bold text-navy mb-1">Cruces de Cuartos / Eliminación</label>
                 <input type="text" id="cfgCustomCrossings" oninput="onCustomBracketRuleChange()" placeholder="Ej: 1A vs 4B, 1B vs 4A, 2A vs 3B, 2B vs 3A" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-semibold" />
               </div>
               <div>
@@ -957,15 +957,15 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-steel/25">
               <div>
                 <label class="block font-bold text-navy mb-1">Formato Cuartos / Playoff</label>
-                <input type="text" id="cfgQuarterFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Partido único o ida/vuelta" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="text" id="cfgQuarterFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Partido único según cruces configurados" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
               <div>
                 <label class="block font-bold text-navy mb-1">Armado Semifinales</label>
-                <input type="text" id="cfgSemiFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Ganadores cuartos 1 vs 2" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="text" id="cfgSemiFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Ganador Cuartos 1 vs Ganador Cuartos 2" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
               <div>
                 <label class="block font-bold text-navy mb-1">3er Lugar y Final</label>
-                <input type="text" id="cfgFinalFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Perdedores semis al 3er lugar; ganadores a Final" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="text" id="cfgFinalFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Perdedor Semi 1 vs Perdedor Semi 2; Ganador Semi 1 vs Ganador Semi 2" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
             </div>
 
@@ -1036,46 +1036,37 @@
               class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm" />
           </div>
 
-          <!-- SELECCIÓN DE FASES PARA CREAR PARTIDOS EN BLOQUES -->
-          <div class="md:col-span-3 p-3.5 rounded-xl bg-cream/65 border border-steel/40 space-y-2.5">
+          <!-- DESPLEGABLE DE FASE PARA SUMAR PARTIDOS SIN TOCAR FASE DE GRUPOS -->
+          <div class="md:col-span-3 p-3.5 rounded-xl bg-cream/65 border border-steel/40 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase text-navy">
-                <i class="fa-solid fa-diagram-project text-crimson mr-1"></i> Fases a Crear en Bloques y Autocompletado de Llaves
+                <i class="fa-solid fa-diagram-project text-crimson mr-1"></i> Sumar Fase a Bloques y Autocompletar Llaves
               </span>
               <button type="button" onclick="resolveAndFillKnockoutBrackets()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-[11px] px-3 py-1.5 rounded-lg">
                 <i class="fa-solid fa-bolt mr-1"></i> Completar Llaves según Clasificación
               </button>
             </div>
-            <div class="flex flex-wrap gap-3 text-xs font-bold text-navy">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="phaseOptGroups" checked class="rounded border-steel" />
-                <span>Fase de Grupos</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="phaseOptQuarters" class="rounded border-steel" />
-                <span>Cuartos de Final</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="phaseOptSemis" checked class="rounded border-steel" />
-                <span>Semifinales</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="phaseOptThird" checked class="rounded border-steel" />
-                <span>3er Lugar</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="phaseOptFinal" checked class="rounded border-steel" />
-                <span>Final</span>
-              </label>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <select id="phaseToAddSelect" class="rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-bold text-navy flex-1">
+                <option value="quarters">Cuartos de Final (usa los cruces configurados)</option>
+                <option value="semis">Semifinales</option>
+                <option value="third">3er Lugar</option>
+                <option value="final">Final</option>
+              </select>
+              <button type="button" onclick="addSelectedPhaseMatchesOnly()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-4 py-2 rounded-xl whitespace-nowrap">
+                <i class="fa-solid fa-plus mr-1"></i> Sumar Fase a Bloques
+              </button>
             </div>
+
+            <p class="text-[11px] text-navy/75">
+              Solo agrega partidos de la fase elegida (sin duplicar grupos) manteniendo las posiciones de grupo o ganadores hasta que todos los partidos de grupo finalicen.
+            </p>
           </div>
 
           <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cream">
-            <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-4 py-2.5 rounded-xl shadow">
-              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos por Fases en Bloques
-            </button>
-            <button type="button" onclick="generateSampleFixture()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-4 py-2.5 rounded-xl">
-              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generar Fixture y Llaves
+            <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-4 py-2.5 rounded-xl">
+              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos de Grupos
             </button>
             <button type="submit" class="bg-navy hover:bg-navy/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow w-full sm:w-auto">
               <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Ajustes
@@ -1124,9 +1115,6 @@
             <button type="button" onclick="removeLastScheduleBlockManually()" class="bg-white hover:bg-cream text-crimson border border-crimson/40 font-bold px-3 py-1.5 rounded-xl">
               <i class="fa-solid fa-minus mr-1"></i> Quitar Último Bloque
             </button>
-            <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold px-3 py-1.5 rounded-xl">
-              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos por Fases
-            </button>
             <label class="font-bold text-navy">Descanso base (min):</label>
             <input type="number" id="quickBreakMinutesInput" min="0" max="180" value="15" oninput="applyQuickBreakMinutes(this.value)"
               class="w-16 rounded-xl border border-steel/50 bg-cream/40 px-2 py-1.5 font-bold text-center" />
@@ -1142,7 +1130,7 @@
         <div id="adminMatchDatesList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
-
+    
   </main>
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
@@ -4343,69 +4331,116 @@
       }
     }
 
-    async function createGroupMatchesIntoBlocks() {
+    async function addSelectedPhaseMatchesOnly() {
       const cfg = getActiveConfig();
-      const tTeams = getTournamentTeams();
-      const phases = getSelectedPhasesFlags();
+      if (!cfg.id_torneo) {
+        showToast('Selecciona o crea un torneo primero.');
+        return;
+      }
+
+      const phaseKey = document.getElementById('phaseToAddSelect')?.value || 'quarters';
+      const customCrossingsRaw = (document.getElementById('cfgCustomCrossings')?.value || cfg.custom_rules?.crossings || '').trim();
+      const parsedCustomCrossings = customCrossingsRaw
+        ? customCrossingsRaw.split(',').map(s => s.trim()).filter(Boolean)
+        : [];
+
+      const cr = cfg.custom_rules || {};
+      const cols = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2);
+
+      let pairsToCreate = [];
+      if (phaseKey === 'quarters') {
+        const items = parsedCustomCrossings.length
+          ? parsedCustomCrossings
+          : ((cols.find(c => c.key === 'cuartos')?.items) || ['1A vs 4B', '1B vs 4A', '2A vs 3B', '2B vs 3A']);
+        pairsToCreate = items.map((label, idx) => ({
+          ronda: `Cuartos de Final ${idx + 1}`,
+          label
+        }));
+      } else if (phaseKey === 'semis') {
+        const items = (cols.find(c => c.key === 'semis')?.items) || ['Ganador Cuartos 1 vs Ganador Cuartos 2', 'Ganador Cuartos 3 vs Ganador Cuartos 4'];
+        pairsToCreate = items.map((label, idx) => ({
+          ronda: `Semifinal ${idx + 1}`,
+          label
+        }));
+      } else if (phaseKey === 'third') {
+        const items = (cols.find(c => c.key === 'tercero')?.items) || ['Perdedor Semi 1 vs Perdedor Semi 2'];
+        pairsToCreate = items.map((label) => ({
+          ronda: '3er Lugar',
+          label
+        }));
+      } else if (phaseKey === 'final') {
+        const items = (cols.find(c => c.key === 'final')?.items) || ['Ganador Semi 1 vs Ganador Semi 2'];
+        pairsToCreate = items.map((label) => ({
+          ronda: 'Final',
+          label
+        }));
+      }
+
+      const existingMatches = getTournamentMatches();
       const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
-      const generated = [];
-      let matchNum = 1;
       const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
       const nowTs = Date.now();
+      const blocks = buildScheduleBlocksForTournament(cfg, existingMatches.length + pairsToCreate.length);
 
-      if (phases.groups) {
-        if (tTeams.length < 2) {
-          showToast('Se necesitan al menos 2 equipos en este torneo para fase de grupos.');
-          return;
+      const occupiedSlots = new Set(
+        existingMatches.map(m => `${sanitizeTimeValue(m.bloque_horario, blocks[0].start)}__${m.cancha || 'Cancha 1'}`)
+      );
+
+      let cursor = 0;
+      const newMatches = pairsToCreate.map((pm, k) => {
+        const parts = pm.label.split(/\s+vs\s+/i);
+        const sideA = (parts[0] || 'Por asignar').trim();
+        const sideB = (parts[1] || 'Por asignar').trim();
+
+        let chosenBlock = blocks[cursor % blocks.length];
+        let chosenCourt = `Cancha ${(cursor % numCourts) + 1}`;
+        let guard = 0;
+        while (occupiedSlots.has(`${chosenBlock.start}__${chosenCourt}`) && guard < blocks.length * numCourts * 2) {
+          cursor++;
+          chosenBlock = blocks[cursor % blocks.length];
+          chosenCourt = `Cancha ${(cursor % numCourts) + 1}`;
+          guard++;
         }
-        const groupsMap = new Map();
-        tTeams.forEach(eq => {
-          const grp = (eq.grupo || 'A').trim().toUpperCase();
-          if (!groupsMap.has(grp)) groupsMap.set(grp, []);
-          if (!groupsMap.get(grp).some(existing => existing.nombre_equipo === eq.nombre_equipo)) {
-            groupsMap.get(grp).push(eq);
-          }
-        });
+        occupiedSlots.add(`${chosenBlock.start}__${chosenCourt}`);
+        cursor++;
 
-        const seenPairs = new Set();
-        groupsMap.forEach((teamList, grpName) => {
-          if (teamList.length < 2) return;
-          let roundInGroup = 1;
-          for (let i = 0; i < teamList.length; i++) {
-            for (let j = i + 1; j < teamList.length; j++) {
-              const aName = teamList[i].nombre_equipo;
-              const bName = teamList[j].nombre_equipo;
-              const pairKey = `${grpName}__${[aName, bName].sort().join('__')}`;
-              if (seenPairs.has(pairKey)) continue;
-              seenPairs.add(pairKey);
+        return {
+          id_partido: 'P-' + nowTs.toString(36).toUpperCase() + 'F' + k,
+          id_torneo: cfg.id_torneo,
+          ronda: pm.ronda,
+          fecha_jornada: phaseKey === 'quarters' ? 'Fecha Cuartos' : 'Fecha Final',
+          bloque_horario: chosenBlock ? chosenBlock.start : sanitizeTimeValue(cfg.hora_inicio, '09:00'),
+          cancha: chosenCourt,
+          equipo_a: sideA,
+          equipo_b: sideB,
+          goles_a: 0,
+          goles_b: 0,
+          timeouts_a: 0,
+          timeouts_b: 0,
+          estado: 'PENDIENTE',
+          segundos_restantes: defaultSec,
+          sotg_evaluaciones: [],
+          agree_a: false,
+          agree_b: false,
+          final_submitted: false,
+          localCreatedAt: nowTs,
+          localUpdatedAt: nowTs
+        };
+      });
 
-              generated.push({
-                id_torneo: cfg.id_torneo,
-                ronda: `Grupo ${grpName} • Ronda ${roundInGroup}`,
-                fecha_jornada: 'Fecha 1',
-                bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
-                cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
-                equipo_a: aName,
-                equipo_b: bName,
-                goles_a: 0,
-                goles_b: 0,
-                timeouts_a: 0,
-                timeouts_b: 0,
-                estado: 'PENDIENTE',
-                segundos_restantes: defaultSec,
-                sotg_evaluaciones: [],
-                agree_a: false,
-                agree_b: false,
-                final_submitted: false,
-                localCreatedAt: nowTs,
-                localUpdatedAt: nowTs
-              });
-              roundInGroup++;
-              matchNum++;
-            }
-          }
-        });
+      state.partidos = [...(state.partidos || []), ...newMatches];
+      if (!state.selectedMatchId && newMatches.length) state.selectedMatchId = newMatches[0].id_partido;
+      saveState();
+      await resolveAndFillKnockoutBrackets(true);
+      renderAll();
+      showToast(`Sumados ${newMatches.length} partido(s) de ${phaseKey} en los bloques.`);
+
+      if (state.apiUrl && newMatches.length) {
+        try {
+          await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: newMatches });
+        } catch (e) {}
       }
+    }
 
       const cr = cfg.custom_rules || {};
       const cols = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2);

@@ -92,7 +92,7 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-navy text-cream border-l-4 border-crimson px-4 py-3 rounded-xl shadow-xl text-xs font-semibold"></div>
 
   <!-- MODAL DETALLE DE EQUIPO AL TOCAR EN TABLA -->
-  <div id="teamDetailModal" class="fixed inset-0 z-50 hidden bg-navy/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeTeamDetailModal()">
+  <div id="teamDetailModal" class="fixed inset-0 z-50 hidden bg-navy/60 flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeTeamDetailModal()">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto border-2 border-navy shadow-2xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-cream pb-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -161,7 +161,6 @@
         </div>
       </div>
 
-      <!-- DOS COLUMNAS: RANKING COMPACTO CON SWITCH GENERAL/SOTG + PROGRAMACIÓN CONTRAÍDA -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-6 bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -588,6 +587,7 @@
         </div>
       </div>
     </section>
+    
     <!-- ==================== VISTA 3: PLANILLERO ==================== -->
     <section id="view-planillero" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -1036,7 +1036,6 @@
               class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm" />
           </div>
 
-          <!-- DESPLEGABLE DE FASE PARA SUMAR PARTIDOS SIN TOCAR FASE DE GRUPOS -->
           <div class="md:col-span-3 p-3.5 rounded-xl bg-cream/65 border border-steel/40 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase text-navy">
@@ -1130,11 +1129,11 @@
         <div id="adminMatchDatesList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
-    
+
   </main>
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_sheet_only_v7';
+    const STORAGE_KEY = 'ultileague_state_sheet_only_v8';
     const CAPTAIN_CARDS = ['capSchedule', 'capStandings', 'capInscription', 'capRoster', 'capSotg'];
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
@@ -1186,38 +1185,82 @@
 
     function buildScheduleBlocksForTournament(cfg, totalMatches) {
       const startMin = timeToMinutes(cfg.hora_inicio || '09:00');
-      const endMin = timeToMinutes(cfg.hora_termino || '20:00');
+      const endMin = timeToMinutes(cfg.hora_termino || '19:00');
       const matchDur = Math.max(5, Number(cfg.duracion_min) || 15);
       const baseBreak = cfg.bloques_descanso_activo === 'SI' ? Math.max(0, Number(cfg.minutos_descanso) || 0) : 0;
-      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
       const pausesMap = cfg.custom_block_pauses || {};
+      const deletedStarts = new Set((cfg.deleted_block_starts || []).map(s => sanitizeTimeValue(s, '')));
 
-      const minBlocksNeeded = Math.max(1, Math.ceil((totalMatches || 1) / numCourts));
-      const desiredCount = Math.max(minBlocksNeeded, Number(cfg.custom_block_count) || 4);
+      const desiredCount = Math.max(1, Number(cfg.custom_block_count) || 4);
       const blocks = [];
       let cur = startMin;
+      let guard = 0;
 
-      for (let i = 0; i < desiredCount; i++) {
+      while (blocks.length < desiredCount && guard < 120) {
+        guard++;
+        if (endMin > startMin && cur + matchDur > endMin) {
+          break;
+        }
         const blockStart = minutesToTime(cur);
         const blockEnd = minutesToTime(cur + matchDur);
         const customPause = pausesMap[blockStart] !== undefined
           ? Math.max(0, Number(pausesMap[blockStart]) || 0)
           : baseBreak;
 
-        blocks.push({
-          index: i,
-          start: blockStart,
-          end: blockEnd,
-          pauseAfter: customPause,
-          label: `${blockStart} – ${blockEnd}`
-        });
+        if (!deletedStarts.has(blockStart)) {
+          blocks.push({
+            index: blocks.length,
+            start: blockStart,
+            end: blockEnd,
+            pauseAfter: customPause,
+            label: `${blockStart} – ${blockEnd}`
+          });
+        }
 
         cur += matchDur + customPause;
-        if (endMin > startMin && cur + matchDur > endMin && blocks.length >= minBlocksNeeded) {
-          break;
-        }
       }
+
+      const assignedStarts = new Set(
+        getTournamentMatches().map(m => sanitizeTimeValue(m.bloque_horario, ''))
+      );
+      assignedStarts.forEach(st => {
+        if (!st || blocks.some(b => b.start === st)) return;
+        const stMin = timeToMinutes(st);
+        if (endMin > startMin && stMin + matchDur > endMin) return;
+        blocks.push({
+          index: blocks.length,
+          start: st,
+          end: minutesToTime(stMin + matchDur),
+          pauseAfter: pausesMap[st] !== undefined ? Math.max(0, Number(pausesMap[st]) || 0) : baseBreak,
+          label: `${st} – ${minutesToTime(stMin + matchDur)}`
+        });
+      });
+
+      blocks.sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
       return blocks;
+    }
+
+    function deleteSpecificEmptyBlock(blockStart) {
+      const cfg = getActiveConfig();
+      const cleanStart = sanitizeTimeValue(blockStart, '');
+      if (!cleanStart) return;
+
+      const hasMatches = getTournamentMatches().some(
+        m => sanitizeTimeValue(m.bloque_horario, '') === cleanStart
+      );
+      if (hasMatches) {
+        showToast('Primero mueve o elimina los partidos de este bloque.');
+        return;
+      }
+
+      if (!Array.isArray(cfg.deleted_block_starts)) cfg.deleted_block_starts = [];
+      if (!cfg.deleted_block_starts.includes(cleanStart)) {
+        cfg.deleted_block_starts.push(cleanStart);
+      }
+      cfg.custom_block_count = Math.max(1, (Number(cfg.custom_block_count) || 1) - 1);
+      saveState();
+      renderAdminMatchDates();
+      showToast(`Bloque ${cleanStart} eliminado.`);
     }
 
     function toggleAdminBlockCollapse(blockStart) {
@@ -1240,24 +1283,39 @@
 
     function addScheduleBlockManually() {
       const cfg = getActiveConfig();
-      const currentCount = Math.max(1, Number(cfg.custom_block_count) || 4);
-      cfg.custom_block_count = Math.min(30, currentCount + 1);
+      const startMin = timeToMinutes(cfg.hora_inicio || '09:00');
+      const endMin = timeToMinutes(cfg.hora_termino || '19:00');
+      const matchDur = Math.max(5, Number(cfg.duracion_min) || 15);
+      const currentBlocks = buildScheduleBlocksForTournament(cfg, getTournamentMatches().length);
+      const lastBlock = currentBlocks[currentBlocks.length - 1];
+      const nextStartMin = lastBlock
+        ? timeToMinutes(lastBlock.start) + matchDur + (Number(lastBlock.pauseAfter) || 0)
+        : startMin;
+
+      if (endMin > startMin && nextStartMin + matchDur > endMin) {
+        showToast(`No cabe otro bloque antes de la hora de cierre (${cfg.hora_termino}).`);
+        return;
+      }
+
+      if (Array.isArray(cfg.deleted_block_starts)) {
+        const nextStr = minutesToTime(nextStartMin);
+        cfg.deleted_block_starts = cfg.deleted_block_starts.filter(s => sanitizeTimeValue(s, '') !== nextStr);
+      }
+      cfg.custom_block_count = currentBlocks.length + 1;
       saveState();
       renderAdminMatchDates();
-      showToast('Bloque agregado.');
+      showToast('Bloque agregado dentro del horario.');
     }
 
     function removeLastScheduleBlockManually() {
       const cfg = getActiveConfig();
-      const currentCount = Math.max(1, Number(cfg.custom_block_count) || 4);
-      if (currentCount <= 1) {
+      const currentBlocks = buildScheduleBlocksForTournament(cfg, getTournamentMatches().length);
+      if (currentBlocks.length <= 1) {
         showToast('Debe quedar al menos 1 bloque.');
         return;
       }
-      cfg.custom_block_count = currentCount - 1;
-      saveState();
-      renderAdminMatchDates();
-      showToast('Último bloque eliminado.');
+      const lastBlock = currentBlocks[currentBlocks.length - 1];
+      deleteSpecificEmptyBlock(lastBlock.start);
     }
 
     function setBlockCustomPause(blockStart, pauseVal) {
@@ -1267,23 +1325,6 @@
       cfg.custom_block_pauses = pauses;
       cfg.pausas_por_bloque_json = JSON.stringify(pauses);
       cfg.bloques_descanso_activo = 'SI';
-
-      const matches = getTournamentMatches();
-      const blocks = buildScheduleBlocksForTournament(cfg, matches.length);
-      const oldStarts = blocks.map(b => b.start);
-
-      const idxChanged = oldStarts.indexOf(blockStart);
-      if (idxChanged !== -1 && blocks[idxChanged + 1]) {
-        const nextBlockStart = blocks[idxChanged + 1].start;
-        matches.forEach(m => {
-          const curSlot = sanitizeTimeValue(m.bloque_horario, blockStart);
-          if (timeToMinutes(curSlot) > timeToMinutes(blockStart)) {
-            m.bloque_horario = nextBlockStart;
-            m.localUpdatedAt = Date.now();
-          }
-        });
-      }
-
       saveState();
       renderAdminMatchDates();
       renderPublicMatches();
@@ -1350,6 +1391,7 @@
         custom_block_count: Number(c.custom_block_count) || 4,
         custom_block_pauses: parsedPauses,
         pausas_por_bloque_json: JSON.stringify(parsedPauses),
+        deleted_block_starts: Array.isArray(c.deleted_block_starts) ? c.deleted_block_starts : [],
         logo_torneo_url: c.logo_torneo_url || '',
         formato: c.formato || 'Grupos + Eliminación',
         definicion: c.definicion || 'Tiempo + Punto Objetivo (Cap)',
@@ -2122,10 +2164,24 @@
       `).join('') : '<tr><td colspan="5" class="py-3 px-2 text-center text-navy/60">Sin evaluaciones SOTG.</td></tr>';
     }
 
+    function getPhaseOrderRank(rondaStr) {
+      const r = String(rondaStr || '').toLowerCase();
+      if (r.includes('grupo')) return 1;
+      if (r.includes('cuarto')) return 2;
+      if (r.includes('semi')) return 3;
+      if (r.includes('3er') || r.includes('tercer')) return 4;
+      if (r.includes('final')) return 5;
+      return 6;
+    }
+
     function renderPublicMatches() {
       const hiddenSotg = isSotgHiddenNow();
       const cfg = getActiveConfig();
-      const matches = getTournamentMatches();
+      const matches = [...getTournamentMatches()].sort((a, b) => {
+        const pr = getPhaseOrderRank(a.ronda) - getPhaseOrderRank(b.ronda);
+        if (pr !== 0) return pr;
+        return timeToMinutes(a.bloque_horario) - timeToMinutes(b.bloque_horario);
+      });
 
       const listHtml = matches.map(p => {
         const isExpanded = Boolean(state.expandedMatchIds && state.expandedMatchIds[p.id_partido]);
@@ -3103,6 +3159,7 @@
       m.estado = 'FINALIZADO';
       m.final_submitted = true;
       saveState();
+      await resolveAndFillKnockoutBrackets(true);
       renderAll();
 
       if (state.apiUrl) {
@@ -3282,6 +3339,7 @@
         stopAuxCountdown();
       }
       saveState();
+      await resolveAndFillKnockoutBrackets(true);
       renderAll();
 
       if (state.apiUrl) {
@@ -3483,16 +3541,22 @@
       const c = getActiveConfig();
       const groupsCount = Math.max(0, Number(document.getElementById('cfgCustomGroupsCount').value) || 0);
       const qual = Math.max(0, Number(document.getElementById('cfgCustomQualifiers').value) || 0);
+      const customCrossings = document.getElementById('cfgCustomCrossings').value.trim();
+      const cols = buildDefaultBracketColumns(groupsCount, qual);
+      if (customCrossings && cols[0] && cols[0].key === 'cuartos') {
+        cols[0].items = customCrossings.split(',').map(s => s.trim()).filter(Boolean);
+      }
+
       c.custom_rules = {
         ...(c.custom_rules || {}),
         groups_count: groupsCount,
         qualifiers_per_group: qual,
-        crossings: document.getElementById('cfgCustomCrossings').value.trim(),
+        crossings: customCrossings,
         post_group_phases: document.getElementById('cfgCustomPostGroup').value,
         quarter_format: document.getElementById('cfgQuarterFormat').value.trim(),
         semi_format: document.getElementById('cfgSemiFormat').value.trim(),
         final_format: document.getElementById('cfgFinalFormat').value.trim(),
-        bracket_columns: buildDefaultBracketColumns(groupsCount, qual)
+        bracket_columns: cols
       };
       saveState();
       refreshBracketPreviewLive();
@@ -3819,7 +3883,7 @@
               <span class="font-extrabold text-navy text-xs">
                 <i class="fa-regular fa-clock text-crimson mr-1"></i> ${blk.label}
               </span>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-bold text-navy/75">Pausa:</span>
                 <input type="number" min="0" max="180" value="${blk.pauseAfter}"
                   onchange="setBlockCustomPause('${blk.start}', this.value)"
@@ -3831,6 +3895,12 @@
                   class="px-2 py-0.5 rounded bg-white hover:bg-cream text-navy border border-steel/35 text-[10px] font-bold">
                   ${isCollapsed ? 'Expandir' : 'Comprimir'}
                 </button>
+                ${assignedMatches.length === 0 ? `
+                  <button type="button" onclick="deleteSpecificEmptyBlock('${blk.start}')"
+                    class="px-2 py-0.5 rounded bg-rose-100 hover:bg-crimson hover:text-cream text-crimson text-[10px] font-bold" title="Eliminar bloque vacío">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                ` : ''}
               </div>
             </div>
 
@@ -4007,6 +4077,7 @@
         agree_a: false,
         agree_b: false,
         final_submitted: false,
+        manualSchedule: true,
         localCreatedAt: Date.now(),
         localUpdatedAt: Date.now()
       };
@@ -4053,6 +4124,7 @@
 
         if (openMatch && position === 'end') {
           openMatch.equipo_b = teamName;
+          openMatch.manualSchedule = true;
           openMatch.localUpdatedAt = Date.now();
           saveState();
           renderAll();
@@ -4092,6 +4164,7 @@
           agree_a: false,
           agree_b: false,
           final_submitted: false,
+          manualSchedule: true,
           localCreatedAt: Date.now(),
           localUpdatedAt: Date.now()
         };
@@ -4116,6 +4189,7 @@
       if (!m) return;
 
       m.bloque_horario = cleanBlock;
+      m.manualSchedule = true;
       m.localUpdatedAt = Date.now();
       saveState();
       renderAll();
@@ -4136,6 +4210,7 @@
       const m = (state.partidos || []).find(p => String(p.id_partido) === String(matchId));
       if (!m) return;
       m[field] = val;
+      m.manualSchedule = true;
       m.localUpdatedAt = Date.now();
       saveState();
       renderAll();
@@ -4165,6 +4240,7 @@
       const blocks = buildScheduleBlocksForTournament(cfg, tMatches.length);
 
       tMatches.forEach((m) => {
+        if (m.manualSchedule) return;
         m.fecha_jornada = dateLabels[Math.floor(Math.random() * dateLabels.length)];
         const blk = blocks[Math.floor(Math.random() * blocks.length)];
         m.bloque_horario = blk ? blk.start : '09:00';
@@ -4174,7 +4250,7 @@
 
       saveState();
       renderAll();
-      showToast('Fechas, bloques y canchas reasignados sin duplicar partidos.');
+      showToast('Fechas, bloques y canchas reasignados respetando ajustes manuales.');
     }
 
     async function persistGroupsToSheet() {
@@ -4225,14 +4301,12 @@
       showToast(`Grupos asignados (${letters.join(', ')}) sin duplicar equipos.`);
     }
 
-    function getSelectedPhasesFlags() {
-      return {
-        groups: document.getElementById('phaseOptGroups') ? document.getElementById('phaseOptGroups').checked : true,
-        quarters: document.getElementById('phaseOptQuarters') ? document.getElementById('phaseOptQuarters').checked : false,
-        semis: document.getElementById('phaseOptSemis') ? document.getElementById('phaseOptSemis').checked : true,
-        third: document.getElementById('phaseOptThird') ? document.getElementById('phaseOptThird').checked : true,
-        finalMatch: document.getElementById('phaseOptFinal') ? document.getElementById('phaseOptFinal').checked : true
-      };
+    function areAllGroupMatchesFinished() {
+      const groupMatches = getTournamentMatches().filter(m =>
+        String(m.ronda || '').toLowerCase().includes('grupo')
+      );
+      if (!groupMatches.length) return false;
+      return groupMatches.every(m => String(m.estado || '').toUpperCase() === 'FINALIZADO');
     }
 
     function resolveSeedTokenToTeam(token, groupRankingsMap, matchOutcomesMap) {
@@ -4257,7 +4331,14 @@
       return clean;
     }
 
-    async function resolveAndFillKnockoutBrackets() {
+    async function resolveAndFillKnockoutBrackets(silentIfNotReady = false) {
+      if (!areAllGroupMatchesFinished()) {
+        if (!silentIfNotReady) {
+          showToast('Los cruces de cuartos y llaves se completan solo cuando finalicen todos los partidos de grupo.');
+        }
+        return;
+      }
+
       const allStandings = computeStandings();
       const groupRankingsMap = new Map();
       allStandings.forEach(row => {
@@ -4278,7 +4359,7 @@
         matchOutcomesMap[`Perdedor ${m.ronda}`] = loser;
         matchOutcomesMap[`Ganador Llave ${idx + 1}`] = winner;
         matchOutcomesMap[`Perdedor Llave ${idx + 1}`] = loser;
-        if (String(m.ronda || '').toLowerCase().includes('cuartos')) {
+        if (String(m.ronda || '').toLowerCase().includes('cuarto')) {
           const qNum = (m.ronda.match(/(\d+)/) || ['', ''])[1];
           if (qNum) {
             matchOutcomesMap[`Ganador Cuartos ${qNum}`] = winner;
@@ -4297,7 +4378,7 @@
       let updatedCount = 0;
       tMatches.forEach(m => {
         const rLower = String(m.ronda || '').toLowerCase();
-        const isKnockout = rLower.includes('cuartos') || rLower.includes('semi') || rLower.includes('3er') || rLower.includes('final');
+        const isKnockout = rLower.includes('cuarto') || rLower.includes('semi') || rLower.includes('3er') || rLower.includes('final');
         if (!isKnockout) return;
 
         const nextA = resolveSeedTokenToTeam(m.equipo_a, groupRankingsMap, matchOutcomesMap);
@@ -4312,22 +4393,8 @@
 
       saveState();
       renderAll();
-      showToast(updatedCount ? `Llaves actualizadas (${updatedCount} cruce(s) resueltos).` : 'Sin nuevos clasificados o ganadores para resolver.');
-
-      if (state.apiUrl && updatedCount) {
-        for (const m of tMatches) {
-          if (m.localUpdatedAt && Date.now() - m.localUpdatedAt < 5000) {
-            try {
-              await postToSheet({
-                action: 'updateRow',
-                sheet: 'Partidos',
-                idColumn: 'id_partido',
-                idValue: m.id_partido,
-                data: { equipo_a: m.equipo_a, equipo_b: m.equipo_b }
-              });
-            } catch (e) {}
-          }
-        }
+      if (!silentIfNotReady) {
+        showToast(updatedCount ? `Llaves actualizadas (${updatedCount} cruce(s) resueltos).` : 'Sin nuevos cruces por completar.');
       }
     }
 
@@ -4442,71 +4509,97 @@
       }
     }
 
-      const cr = cfg.custom_rules || {};
-      const cols = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2);
-
-      const phaseMatchPairs = [];
-      if (phases.quarters) {
-        const qCol = cols.find(c => c.key === 'cuartos');
-        const qItems = (qCol && qCol.items && qCol.items.length) ? qCol.items : ['1A vs 4B', '1B vs 4A', '2A vs 3B', '2B vs 3A'];
-        qItems.forEach((item, idx) => phaseMatchPairs.push({ ronda: `Cuartos ${idx + 1}`, label: item }));
-      }
-      if (phases.semis) {
-        const sCol = cols.find(c => c.key === 'semis');
-        const sItems = (sCol && sCol.items && sCol.items.length) ? sCol.items : ['1A vs 2B', '1B vs 2A'];
-        sItems.forEach((item, idx) => phaseMatchPairs.push({ ronda: `Semi ${idx + 1}`, label: item }));
-      }
-      if (phases.third) {
-        const tCol = cols.find(c => c.key === 'tercero');
-        const tItems = (tCol && tCol.items && tCol.items.length) ? tCol.items : ['Perdedor Semi 1 vs Perdedor Semi 2'];
-        tItems.forEach((item) => phaseMatchPairs.push({ ronda: '3er Lugar', label: item }));
-      }
-      if (phases.finalMatch) {
-        const fCol = cols.find(c => c.key === 'final');
-        const fItems = (fCol && fCol.items && fCol.items.length) ? fCol.items : ['Ganador Semi 1 vs Ganador Semi 2'];
-        fItems.forEach((item) => phaseMatchPairs.push({ ronda: 'Final', label: item }));
+    async function createGroupMatchesIntoBlocks() {
+      const cfg = getActiveConfig();
+      const tTeams = getTournamentTeams();
+      if (tTeams.length < 2) {
+        showToast('Se necesitan al menos 2 equipos en este torneo para fase de grupos.');
+        return;
       }
 
-      phaseMatchPairs.forEach((pm) => {
-        const parts = pm.label.split(' vs ');
-        const sideA = (parts[0] || 'Por asignar').trim();
-        const sideB = (parts[1] || 'Por asignar').trim();
-        generated.push({
-          id_torneo: cfg.id_torneo,
-          ronda: pm.ronda,
-          fecha_jornada: 'Fecha Final',
-          bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
-          cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
-          equipo_a: sideA,
-          equipo_b: sideB,
-          goles_a: 0,
-          goles_b: 0,
-          timeouts_a: 0,
-          timeouts_b: 0,
-          estado: 'PENDIENTE',
-          segundos_restantes: defaultSec,
-          sotg_evaluaciones: [],
-          agree_a: false,
-          agree_b: false,
-          final_submitted: false,
-          localCreatedAt: nowTs,
-          localUpdatedAt: nowTs
-        });
-        matchNum++;
+      const existingMatches = getTournamentMatches();
+      const manualMatches = existingMatches.filter(m => Boolean(m.manualSchedule));
+      const nonGroupMatches = existingMatches.filter(m => !String(m.ronda || '').toLowerCase().includes('grupo') && !m.manualSchedule);
+
+      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
+      const groupsMap = new Map();
+      tTeams.forEach(eq => {
+        const grp = (eq.grupo || 'A').trim().toUpperCase();
+        if (!groupsMap.has(grp)) groupsMap.set(grp, []);
+        if (!groupsMap.get(grp).some(existing => existing.nombre_equipo === eq.nombre_equipo)) {
+          groupsMap.get(grp).push(eq);
+        }
+      });
+
+      const generated = [];
+      let matchNum = 1;
+      const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+      const nowTs = Date.now();
+      const seenPairs = new Set();
+
+      groupsMap.forEach((teamList, grpName) => {
+        if (teamList.length < 2) return;
+        let roundInGroup = 1;
+        for (let i = 0; i < teamList.length; i++) {
+          for (let j = i + 1; j < teamList.length; j++) {
+            const aName = teamList[i].nombre_equipo;
+            const bName = teamList[j].nombre_equipo;
+            const pairKey = `${grpName}__${[aName, bName].sort().join('__')}`;
+            if (seenPairs.has(pairKey)) continue;
+            seenPairs.add(pairKey);
+
+            generated.push({
+              id_torneo: cfg.id_torneo,
+              ronda: `Grupo ${grpName} • Ronda ${roundInGroup}`,
+              fecha_jornada: 'Fecha 1',
+              bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
+              cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
+              equipo_a: aName,
+              equipo_b: bName,
+              goles_a: 0,
+              goles_b: 0,
+              timeouts_a: 0,
+              timeouts_b: 0,
+              estado: 'PENDIENTE',
+              segundos_restantes: defaultSec,
+              sotg_evaluaciones: [],
+              agree_a: false,
+              agree_b: false,
+              final_submitted: false,
+              localCreatedAt: nowTs,
+              localUpdatedAt: nowTs
+            });
+            roundInGroup++;
+            matchNum++;
+          }
+        }
       });
 
       if (!generated.length) {
-        showToast('Selecciona al menos una fase y asegúrate de tener equipos.');
+        showToast('Asegúrate de que al menos un grupo tenga 2 o más equipos.');
         return;
       }
 
       const blocks = buildScheduleBlocksForTournament(cfg, generated.length);
-      if (blocks.length > (cfg.custom_block_count || 4)) {
-        cfg.custom_block_count = blocks.length;
-      }
-      generated.forEach((g, idx) => {
-        const blk = blocks[Math.floor(idx / numCourts) % blocks.length];
-        g.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
+      const occupiedSlots = new Set(
+        manualMatches.map(m => `${sanitizeTimeValue(m.bloque_horario, blocks[0].start)}__${m.cancha || 'Cancha 1'}`)
+      );
+
+      let slotCursor = 0;
+      generated.forEach((g) => {
+        let chosenBlock = blocks[slotCursor % blocks.length];
+        let chosenCourt = `Cancha ${(slotCursor % numCourts) + 1}`;
+        let tries = 0;
+        while (occupiedSlots.has(`${chosenBlock.start}__${chosenCourt}`) && tries < blocks.length * numCourts * 2) {
+          slotCursor++;
+          chosenBlock = blocks[slotCursor % blocks.length];
+          chosenCourt = `Cancha ${(slotCursor % numCourts) + 1}`;
+          tries++;
+        }
+        g.bloque_horario = chosenBlock ? chosenBlock.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
+        g.cancha = chosenCourt;
+        occupiedSlots.add(`${g.bloque_horario}__${g.cancha}`);
+        slotCursor++;
       });
 
       const createdMatches = generated.map((g, k) => ({
@@ -4514,15 +4607,15 @@
         id_partido: 'P-' + nowTs.toString(36).toUpperCase() + k
       }));
       const otherMatches = state.partidos.filter(p => String(p.id_torneo) !== String(cfg.id_torneo));
-      state.partidos = [...otherMatches, ...createdMatches];
-      state.selectedMatchId = createdMatches[0].id_partido;
+      const finalTournamentMatches = [...manualMatches, ...createdMatches, ...nonGroupMatches];
+      state.partidos = [...otherMatches, ...finalTournamentMatches];
+      if (finalTournamentMatches.length) state.selectedMatchId = finalTournamentMatches[0].id_partido;
       lastGoalScorer = { A: null, B: null };
       saveState();
-      await resolveAndFillKnockoutBrackets();
       renderAll();
-      showToast(`Creados ${createdMatches.length} partidos según las fases seleccionadas.`);
+      showToast(`Creados ${createdMatches.length} partidos de grupos en bloques.`);
 
-      if (state.apiUrl) {
+      if (state.apiUrl && createdMatches.length) {
         try {
           await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: createdMatches });
         } catch (e) {}
@@ -4570,6 +4663,7 @@
                 ...(existingLocal ? {
                   manual_hours_set: existingLocal.manual_hours_set,
                   custom_block_count: existingLocal.custom_block_count || norm.custom_block_count,
+                  deleted_block_starts: existingLocal.deleted_block_starts || norm.deleted_block_starts,
                   custom_block_pauses: Object.keys(existingLocal.custom_block_pauses || {}).length
                     ? existingLocal.custom_block_pauses
                     : norm.custom_block_pauses
@@ -4611,11 +4705,12 @@
                 const remoteGb = Number(p.goles_b) || 0;
                 const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
                 const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
-                const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 3600000);
+                const recentlyEdited = localP && (localP.manualSchedule || (localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 3600000)));
 
                 return {
                   ...p,
                   id_torneo: p.id_torneo || activeCfg.id_torneo,
+                  manualSchedule: Boolean(localP && localP.manualSchedule),
                   bloque_horario: recentlyEdited
                     ? localP.bloque_horario
                     : sanitizeTimeValue(p.bloque_horario || (localP && localP.bloque_horario), '09:00'),

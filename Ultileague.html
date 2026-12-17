@@ -1055,6 +1055,7 @@
       return '';
     }
 
+    // Limpia horas tipo "1899-12-30T13:42:45.000Z" y devuelve "HH:MM"
     function sanitizeTimeValue(rawVal, fallback = '09:00') {
       if (!rawVal) return fallback;
       const str = String(rawVal).trim();
@@ -1104,7 +1105,9 @@
       for (let i = 0; i < desiredCount; i++) {
         const blockStart = minutesToTime(cur);
         const blockEnd = minutesToTime(cur + matchDur);
-        const customPause = pausesMap[blockStart] !== undefined ? Math.max(0, Number(pausesMap[blockStart]) || 0) : baseBreak;
+        const customPause = pausesMap[blockStart] !== undefined
+          ? Math.max(0, Number(pausesMap[blockStart]) || 0)
+          : baseBreak;
 
         blocks.push({
           index: i,
@@ -3409,129 +3412,6 @@
       e.dataTransfer.effectAllowed = 'move';
     }
 
-    function renderAdminGroups() {
-      const box = document.getElementById('adminGroupsList');
-      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-      const teams = getTournamentTeams();
-
-      box.innerHTML = teams.length ? teams.map((eq) => {
-        const safeName = eq.nombre_equipo.replace(/'/g, "\\'");
-        return `
-          <div draggable="true"
-            ondragstart="handleTeamCardDragStart(event, '${safeName}')"
-            class="p-3 rounded-xl bg-cream/50 border border-steel/35 flex items-center justify-between gap-2 text-xs cursor-grab active:cursor-grabbing">
-            <span class="font-bold text-navy truncate flex items-center gap-1.5">
-              <i class="fa-solid fa-grip-vertical text-navy/35 text-[10px]"></i>
-              ${renderTeamBadgeHtml(eq.nombre_equipo, eq.color_camiseta)}
-              ${eq.nombre_equipo}
-            </span>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <select onchange="setTeamGroupManualById('${eq.id_equipo}', this.value)" class="rounded-lg border border-steel/50 bg-white px-2 py-1 font-bold text-navy">
-                ${letters.map(l => `<option value="${l}" ${(eq.grupo || 'A') === l ? 'selected' : ''}>Grupo ${l}</option>`).join('')}
-              </select>
-              <button type="button" onclick="deleteTeamFromCurrentTournament('${eq.id_equipo}', '${safeName}')"
-                class="px-2 py-1 rounded-lg bg-crimson text-cream font-bold hover:bg-crimson/90" title="Eliminar equipo">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('') : '<p class="text-xs text-navy/65">Sin equipos en este torneo.</p>';
-    }
-
-    function applyQuickBreakMinutes(val) {
-      const cfg = getActiveConfig();
-      const mins = Math.max(0, Number(val) || 0);
-      cfg.bloques_descanso_activo = mins > 0 ? 'SI' : 'NO';
-      cfg.minutos_descanso = mins;
-      cfg.custom_block_pauses = {};
-      cfg.pausas_por_bloque_json = '{}';
-      const cfgBreakInp = document.getElementById('cfgBreakMinutes');
-      const cfgBreakSel = document.getElementById('cfgBreakBlocksActive');
-      if (cfgBreakInp) cfgBreakInp.value = mins;
-      if (cfgBreakSel) cfgBreakSel.value = mins > 0 ? 'SI' : 'NO';
-      saveState();
-      renderAdminMatchDates();
-    }
-
-    function renderAdminMatchDates() {
-      const box = document.getElementById('adminMatchDatesList');
-      if (!box) return;
-      const cfg = getActiveConfig();
-
-      const liveCfg = {
-        ...cfg,
-        hora_inicio: sanitizeTimeValue(document.getElementById('cfgStartTime') ? document.getElementById('cfgStartTime').value : cfg.hora_inicio, '09:00'),
-        hora_termino: sanitizeTimeValue(document.getElementById('cfgEndTime') ? document.getElementById('cfgEndTime').value : cfg.hora_termino, '19:00'),
-        duracion_min: Math.max(5, Number(document.getElementById('cfgDuracionMin') ? document.getElementById('cfgDuracionMin').value : cfg.duracion_min) || 15),
-        bloques_descanso_activo: document.getElementById('cfgBreakBlocksActive') ? document.getElementById('cfgBreakBlocksActive').value : cfg.bloques_descanso_activo,
-        minutos_descanso: Math.max(0, Number(document.getElementById('cfgBreakMinutes') ? document.getElementById('cfgBreakMinutes').value : cfg.minutos_descanso) || 0),
-        num_canchas: Math.max(1, Math.min(20, Number(document.getElementById('cfgNumCourts') ? document.getElementById('cfgNumCourts').value : cfg.num_canchas) || 2))
-      };
-
-      const quickBreak = document.getElementById('quickBreakMinutesInput');
-      if (quickBreak && document.activeElement !== quickBreak) {
-        quickBreak.value = liveCfg.minutos_descanso;
-      }
-
-      const numDates = Math.max(1, Math.min(20, Number(document.getElementById('numDatesInput').value) || 2));
-      const dateLabels = Array.from({ length: numDates }, (_, i) => `Fecha ${i + 1}`);
-      const courtLabels = Array.from({ length: liveCfg.num_canchas }, (_, i) => `Cancha ${i + 1}`);
-      const matches = getTournamentMatches();
-      const blocks = buildScheduleBlocksForTournament(liveCfg, matches.length);
-
-      box.innerHTML = blocks.map(blk => {
-        const assignedMatches = matches.filter(m => sanitizeTimeValue(m.bloque_horario, blocks[0].start) === blk.start);
-        return `
-          <div class="p-3.5 rounded-xl bg-cream/55 border border-steel/40 space-y-2.5"
-            ondragover="handleMatchBlockDragOver(event)"
-            ondrop="handleMatchBlockDrop(event, '${blk.start}')">
-            <div class="flex items-center justify-between gap-2 border-b border-steel/25 pb-1.5 flex-wrap">
-              <span class="font-extrabold text-navy text-xs">
-                <i class="fa-regular fa-clock text-crimson mr-1"></i> ${blk.label}
-              </span>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-bold text-navy/75">Pausa (min):</span>
-                <input type="number" min="0" max="180" value="${blk.pauseAfter}"
-                  onchange="setBlockCustomPause('${blk.start}', this.value)"
-                  class="w-14 rounded border border-steel/50 bg-white px-1.5 py-0.5 text-[11px] font-bold text-center text-navy" title="Minutos de pausa o almuerzo tras este bloque" />
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
-                  ${assignedMatches.length}
-                </span>
-              </div>
-            </div>
-
-            <div class="space-y-2 min-h-[48px]">
-              ${assignedMatches.map(m => `
-                <div draggable="true"
-                  ondragstart="handleMatchCardDragStart(event, '${m.id_partido}')"
-                  class="p-2.5 rounded-lg bg-white border border-steel/35 space-y-2 cursor-grab active:cursor-grabbing shadow-2xs">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b}</span>
-                    <span class="text-[10px] font-mono font-bold text-crimson shrink-0">${getMatchTimeRangeLabel(m, liveCfg)}</span>
-                  </div>
-                  <div class="flex items-center justify-between gap-2 text-[11px] flex-wrap">
-                    <span class="text-navy/60 truncate">${m.ronda}</span>
-                    <div class="flex items-center gap-1 flex-wrap">
-                      <select onchange="setMatchScheduleManual('${m.id_partido}', 'bloque_horario', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
-                        ${blocks.map(b => `<option value="${b.start}" ${sanitizeTimeValue(m.bloque_horario, blocks[0].start) === b.start ? 'selected' : ''}>${b.label}</option>`).join('')}
-                      </select>
-                      <select onchange="setMatchScheduleManual('${m.id_partido}', 'fecha_jornada', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
-                        ${dateLabels.map(d => `<option value="${d}" ${(m.fecha_jornada || 'Fecha 1') === d ? 'selected' : ''}>${d}</option>`).join('')}
-                      </select>
-                      <select onchange="setMatchScheduleManual('${m.id_partido}', 'cancha', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
-                        ${courtLabels.map(c => `<option value="${c}" ${(m.cancha || 'Cancha 1') === c ? 'selected' : ''}>${c}</option>`).join('')}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
     function handleMatchCardDragStart(e, matchId) {
       draggedMatchId = matchId;
       draggedTeamName = null;
@@ -3545,7 +3425,86 @@
       if (el) el.classList.add('drag-over');
     }
 
-    function handleMatchBlockDrop(e, targetStartTime) {
+    function handleMatchOnCardDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const el = e.currentTarget;
+      if (el) el.classList.add('drag-over');
+    }
+
+    async function handleMatchOnCardDrop(e, targetMatchId, blockStartTime) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      const cleanBlock = sanitizeTimeValue(blockStartTime, '09:00');
+      const cfg = getActiveConfig();
+
+      if (draggedTeamName) {
+        const teamName = draggedTeamName;
+        draggedTeamName = null;
+        const targetMatch = state.partidos.find(p => String(p.id_partido) === String(targetMatchId));
+        if (!targetMatch) return;
+
+        const rivalMissing = !targetMatch.equipo_b || targetMatch.equipo_b === 'Por asignar';
+        if (rivalMissing && targetMatch.equipo_a !== teamName) {
+          targetMatch.equipo_b = teamName;
+          targetMatch.localUpdatedAt = Date.now();
+          saveState();
+          renderAdminMatchDates();
+          renderPublicMatches();
+          renderScorerView();
+          showToast(`${teamName} asignado como rival de ${targetMatch.equipo_a}.`);
+          if (state.apiUrl) {
+            postToSheet({
+              action: 'updateRow',
+              sheet: 'Partidos',
+              idColumn: 'id_partido',
+              idValue: targetMatch.id_partido,
+              data: { equipo_b: teamName }
+            }).catch(() => {});
+          }
+          return;
+        }
+
+        const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+        const newId = 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        const newMatch = {
+          id_partido: newId,
+          id_torneo: cfg.id_torneo,
+          ronda: targetMatch.ronda || 'Bloque Manual',
+          fecha_jornada: targetMatch.fecha_jornada || 'Fecha 1',
+          bloque_horario: cleanBlock,
+          cancha: targetMatch.cancha || 'Cancha 1',
+          equipo_a: teamName,
+          equipo_b: 'Por asignar',
+          goles_a: 0,
+          goles_b: 0,
+          timeouts_a: 0,
+          timeouts_b: 0,
+          estado: 'PENDIENTE',
+          segundos_restantes: defaultSec,
+          sotg_evaluaciones: [],
+          agree_a: false,
+          agree_b: false,
+          final_submitted: false,
+          localCreatedAt: Date.now(),
+          localUpdatedAt: Date.now()
+        };
+
+        const idxTarget = state.partidos.findIndex(p => String(p.id_partido) === String(targetMatchId));
+        state.partidos.splice(idxTarget + 1, 0, newMatch);
+        saveState();
+        renderAdminMatchDates();
+        renderPublicMatches();
+        renderScorerView();
+        showToast(`Nuevo partido creado con ${teamName}.`);
+        if (state.apiUrl) {
+          postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
+        }
+      }
+    }
+
+    async function handleMatchBlockDrop(e, targetStartTime, position = 'end') {
       e.preventDefault();
       document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
       const cleanBlock = sanitizeTimeValue(targetStartTime, '09:00');
@@ -3562,6 +3521,26 @@
 
         const tMatches = getTournamentMatches();
         const existingInBlock = tMatches.filter(p => sanitizeTimeValue(p.bloque_horario, cleanBlock) === cleanBlock);
+        const openMatch = existingInBlock.find(p => (!p.equipo_b || p.equipo_b === 'Por asignar') && p.equipo_a !== teamName);
+
+        if (openMatch && position === 'end') {
+          openMatch.equipo_b = teamName;
+          openMatch.localUpdatedAt = Date.now();
+          saveState();
+          renderAll();
+          showToast(`${teamName} asignado como rival de ${openMatch.equipo_a}.`);
+          if (state.apiUrl) {
+            postToSheet({
+              action: 'updateRow',
+              sheet: 'Partidos',
+              idColumn: 'id_partido',
+              idValue: openMatch.id_partido,
+              data: { equipo_b: teamName }
+            }).catch(() => {});
+          }
+          return;
+        }
+
         const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
         const courtName = `Cancha ${(existingInBlock.length % numCourts) + 1}`;
         const newId = 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -3589,11 +3568,12 @@
           localUpdatedAt: Date.now()
         };
 
-        state.partidos.push(newMatch);
+        if (position === 'top') state.partidos.unshift(newMatch);
+        else state.partidos.push(newMatch);
         if (!state.selectedMatchId) state.selectedMatchId = newId;
         saveState();
         renderAll();
-        showToast(`${teamName} asignado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)} (${courtName}).`);
+        showToast(`${teamName} agregado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
 
         if (state.apiUrl) {
           postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
@@ -3613,6 +3593,40 @@
       renderPublicMatches();
       renderScorerView();
       showToast(`${m.equipo_a} vs ${m.equipo_b} movido a ${getMatchTimeRangeLabel(m, cfg)}.`);
+
+      if (state.apiUrl && m.id_partido) {
+        postToSheet({
+          action: 'updateRow',
+          sheet: 'Partidos',
+          idColumn: 'id_partido',
+          idValue: m.id_partido,
+          data: { bloque_horario: cleanBlock }
+        }).catch(() => {});
+      }
+    }
+
+    async function deleteMatchById(matchId) {
+      const idx = state.partidos.findIndex(p => String(p.id_partido) === String(matchId));
+      if (idx === -1) return;
+      state.partidos.splice(idx, 1);
+      if (String(state.selectedMatchId) === String(matchId)) {
+        const remaining = getTournamentMatches();
+        state.selectedMatchId = remaining.length ? remaining[0].id_partido : '';
+      }
+      saveState();
+      renderAll();
+      showToast('Partido eliminado.');
+
+      if (state.apiUrl && matchId) {
+        try {
+          await postToSheet({
+            action: 'deleteRow',
+            sheet: 'Partidos',
+            idColumn: 'id_partido',
+            idValue: matchId
+          });
+        } catch (e) {}
+      }
     }
 
     function setMatchScheduleManual(matchId, field, val) {

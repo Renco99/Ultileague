@@ -38,7 +38,7 @@
   <header class="bg-navy text-cream shadow-md sticky top-0 z-30 border-b-2 border-crimson">
     <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div id="headerBrandLogoWrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cream text-navy flex items-center justify-center shadow overflow-hidden shrink-0 border border-steel/40">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cream text-navy flex items-center justify-center shadow overflow-hidden shrink-0 border border-steel/40">
           <img id="headerTorneoLogo" src="" alt="" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('headerBrandSvg').classList.remove('hidden');" />
           <svg id="headerBrandSvg" viewBox="0 0 100 100" class="w-8 h-8" aria-label="Ultileague">
             <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
@@ -54,7 +54,7 @@
               Torneo
             </span>
             <select id="activeTournamentSelect" onchange="switchTournament(this.value)"
-              class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cream text-navy border border-steel/40 cursor-pointer max-w-[160px] sm:max-w-none truncate" title="Evento activo">
+              class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cream text-navy border border-steel/40 cursor-pointer max-w-[155px] sm:max-w-none truncate" title="Evento activo">
             </select>
           </div>
           <p id="headerTorneoInfo" class="text-[11px] sm:text-xs text-steel font-medium truncate">
@@ -91,15 +91,49 @@
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-navy text-cream border-l-4 border-crimson px-4 py-3 rounded-xl shadow-xl text-xs font-semibold"></div>
 
+  <!-- MODAL DETALLE DE EQUIPO AL TOCAR EN TABLA -->
+  <div id="teamDetailModal" class="fixed inset-0 z-50 hidden bg-navy/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeTeamDetailModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto border-2 border-navy shadow-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-cream pb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="modalTeamLogo" src="" alt="" class="hidden w-9 h-9 rounded-full object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+          <div class="min-w-0">
+            <h3 id="modalTeamName" class="text-base sm:text-lg font-extrabold text-navy truncate">Equipo</h3>
+            <p id="modalTeamMeta" class="text-[11px] font-semibold text-navy/70 truncate"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTeamDetailModal()" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-steel/30 text-navy font-bold text-xs shrink-0">
+          <i class="fa-solid fa-xmark"></i> Cerrar
+        </button>
+      </div>
+
+      <div id="modalTeamStatsSummary" class="grid grid-cols-4 gap-2 text-center text-xs"></div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-extrabold uppercase text-navy flex items-center gap-1.5">
+          <i class="fa-solid fa-clock-rotate-left text-crimson"></i> Resultados Jugados
+        </h4>
+        <div id="modalTeamPlayedList" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-extrabold uppercase text-navy flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-plus text-steel"></i> Próximos Partidos
+        </h4>
+        <div id="modalTeamUpcomingList" class="space-y-1.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
     <!-- ==================== VISTA 1: TORNEO ==================== -->
-    <section id="view-publico" class="role-view space-y-5 sm:space-y-6">
-      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-start sm:items-center gap-3 sm:gap-4">
-          <div id="pubBrandMark" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center shrink-0 overflow-hidden">
+    <section id="view-publico" class="role-view space-y-4 sm:space-y-5">
+      <div class="bg-white/95 rounded-2xl p-3.5 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center shrink-0 overflow-hidden">
             <img id="pubTorneoLogo" src="" alt="" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('pubBrandSvg').classList.remove('hidden');" />
-            <svg id="pubBrandSvg" viewBox="0 0 100 100" class="w-11 h-11" aria-label="Ultileague">
+            <svg id="pubBrandSvg" viewBox="0 0 100 100" class="w-9 h-9" aria-label="Ultileague">
               <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
               <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
               <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
@@ -107,15 +141,15 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap mb-1">
-              <span class="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cream text-navy border border-steel/40">
+            <div class="flex items-center gap-2 flex-wrap mb-0.5">
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cream text-navy border border-steel/40">
                 Ultimate Frisbee • En Vivo
               </span>
-              <span class="text-[11px] font-semibold text-navy/65">Actualización cada 15s</span>
+              <span class="text-[11px] font-semibold text-navy/65">Toca un equipo para ver historial y próximos partidos</span>
             </div>
-            <h1 id="pubNombreTorneo" class="text-xl sm:text-2xl font-extrabold text-navy">Ultileague</h1>
-            <p id="pubSubtituloTorneo" class="text-xs sm:text-sm text-navy/75 mt-1"></p>
-            <p id="pubCustomStructureSummary" class="text-xs font-semibold text-navy/85 mt-1"></p>
+            <h1 id="pubNombreTorneo" class="text-lg sm:text-2xl font-extrabold text-navy truncate">Ultileague</h1>
+            <p id="pubSubtituloTorneo" class="text-xs text-navy/75 mt-0.5"></p>
+            <p id="pubCustomStructureSummary" class="text-[11px] font-semibold text-navy/85 mt-0.5"></p>
           </div>
         </div>
 
@@ -127,128 +161,120 @@
         </div>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 space-y-4">
+      <!-- DOS COLUMNAS: RANKING COMPACTO CON SWITCH GENERAL/SOTG + PROGRAMACIÓN CONTRAÍDA -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-6 bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setPublicRankingTab('general')" id="tabRankGeneral"
+                class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-cream transition">
+                Ranking General
+              </button>
+              <button type="button" onclick="setPublicRankingTab('sotg')" id="tabRankSotg"
+                class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-cream text-navy border border-steel/40 transition">
+                Espíritu (SOTG)
+              </button>
+            </div>
+            <button type="button" id="btnAdminRevealSotg" onclick="toggleAdminRevealSotg()"
+              class="hidden text-[10px] font-bold px-2 py-1 rounded-lg bg-navy text-cream hover:bg-navy/90">
+              Revelar SOTG
+            </button>
+          </div>
+
+          <div id="pubGeneralRankingPanel" class="max-h-60 overflow-y-auto">
+            <table class="w-full text-[11px] sm:text-xs text-left">
+              <thead class="sticky top-0 bg-white">
+                <tr class="border-b border-steel/30 text-navy/70 uppercase">
+                  <th class="py-1.5 px-1.5">#</th>
+                  <th class="py-1.5 px-1.5">Equipo</th>
+                  <th class="py-1.5 px-1 text-center">Grp</th>
+                  <th class="py-1.5 px-1 text-center">PJ</th>
+                  <th class="py-1.5 px-1 text-center">PF-PC</th>
+                  <th class="py-1.5 px-1.5 text-center">Pts</th>
+                </tr>
+              </thead>
+              <tbody id="standingsBody" class="divide-y divide-cream"></tbody>
+            </table>
+          </div>
+
+          <div id="pubSotgRankingPanel" class="hidden max-h-60 overflow-y-auto">
+            <div id="sotgSecretNotice" class="hidden p-3 rounded-xl bg-cream/75 border border-steel/40 text-xs text-navy space-y-1">
+              <p class="font-extrabold text-crimson"><i class="fa-solid fa-eye-slash mr-1"></i> Espíritu de Juego en reserva</p>
+              <p id="sotgSecretDetail" class="text-navy/80"></p>
+            </div>
+            <div id="sotgTableWrapper" class="overflow-x-auto">
+              <table class="w-full text-[11px] sm:text-xs text-left">
+                <thead class="sticky top-0 bg-white">
+                  <tr class="border-b border-steel/30 text-navy/70 uppercase">
+                    <th class="py-1.5 px-1.5">#</th>
+                    <th class="py-1.5 px-1.5">Equipo</th>
+                    <th class="py-1.5 px-1 text-center">Eval.</th>
+                    <th class="py-1.5 px-1 text-center">Total</th>
+                    <th class="py-1.5 px-1.5 text-center">Prom.</th>
+                  </tr>
+                </thead>
+                <tbody id="sotgBody" class="divide-y divide-cream"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-sm font-extrabold text-navy flex items-center gap-1.5">
+              <i class="fa-solid fa-calendar-check text-crimson"></i> Programación y Llaves
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setScheduleDisplayMode('list')" id="btnModeList"
+                class="px-2 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream">
+                Lista
+              </button>
+              <button type="button" onclick="setScheduleDisplayMode('brackets')" id="btnModeBrackets"
+                class="px-2 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40">
+                Llaves
+              </button>
+              <button type="button" onclick="toggleCardCollapse('schedule')" class="ml-1 text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
+                <i id="icon-schedule" class="fa-solid fa-chevron-down"></i>
+                <span id="label-schedule">Expandir</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="body-schedule" class="hidden pt-1 space-y-2 max-h-72 overflow-y-auto">
+            <div id="publicMatchesList" class="space-y-1.5"></div>
+            <div id="publicBracketsView" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
-            <i class="fa-solid fa-ranking-star text-crimson"></i> Tablas de Posiciones y Espíritu de Juego
-          </h2>
-          <button type="button" onclick="toggleCardCollapse('tables')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
-            <i id="icon-tables" class="fa-solid fa-chevron-up"></i>
-            <span id="label-tables">Comprimir</span>
+          <h3 class="text-xs sm:text-sm font-extrabold text-navy flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-steel"></i> Tablas por Grupo (Clasificación / Eliminación)
+          </h3>
+          <button type="button" onclick="toggleCardCollapse('groups')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+            <i id="icon-groups" class="fa-solid fa-chevron-down"></i>
+            <span id="label-groups">Expandir</span>
           </button>
         </div>
-
-        <div id="body-tables" class="space-y-5">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-            <div class="p-3 sm:p-4 rounded-xl bg-cream/35 border border-steel/30">
-              <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-                <h3 class="text-sm font-extrabold text-navy">Ranking General</h3>
-                <span id="pubCriteriaBadge" class="text-[11px] font-semibold text-navy/65"></span>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
-                  <thead>
-                    <tr class="border-b border-steel/30 text-navy/70 uppercase">
-                      <th class="py-2 px-1.5 sm:px-2">#</th>
-                      <th class="py-2 px-1.5 sm:px-2">Equipo</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">Grp</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">PJ</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">PG</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">PE</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">PP</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">PF-PC</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">Pts</th>
-                    </tr>
-                  </thead>
-                  <tbody id="standingsBody" class="divide-y divide-cream"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="p-3 sm:p-4 rounded-xl bg-cream/35 border border-steel/30">
-              <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-                <h3 class="text-sm font-extrabold text-navy flex items-center gap-2">
-                  <i class="fa-solid fa-heart-pulse text-crimson"></i> Espíritu de Juego (SOTG)
-                </h3>
-                <div class="flex items-center gap-2">
-                  <button type="button" id="btnAdminRevealSotg" onclick="toggleAdminRevealSotg()"
-                    class="hidden text-[10px] font-bold px-2.5 py-1 rounded-lg bg-navy text-cream hover:bg-navy/90">
-                    Revelar SOTG
-                  </button>
-                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-navy border border-steel/30">
-                    Escala 0–20
-                  </span>
-                </div>
-              </div>
-              <div id="sotgSecretNotice" class="hidden p-4 rounded-xl bg-cream/75 border border-steel/40 text-xs text-navy space-y-1">
-                <p class="font-extrabold text-crimson"><i class="fa-solid fa-eye-slash mr-1"></i> Espíritu de Juego en reserva</p>
-                <p id="sotgSecretDetail" class="text-navy/80"></p>
-              </div>
-              <div id="sotgTableWrapper" class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
-                  <thead>
-                    <tr class="border-b border-steel/30 text-navy/70 uppercase">
-                      <th class="py-2 px-1.5 sm:px-2">#</th>
-                      <th class="py-2 px-1.5 sm:px-2">Equipo</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">Eval.</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">Total</th>
-                      <th class="py-2 px-1.5 sm:px-2 text-center">Promedio</th>
-                    </tr>
-                  </thead>
-                  <tbody id="sotgBody" class="divide-y divide-cream"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="text-sm font-extrabold text-navy">Tablas por Grupo (Clasificación / Eliminación)</h3>
-            <div id="groupStandingsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-          </div>
+        <div id="body-groups" class="hidden pt-1">
+          <div id="groupStandingsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
-            <i class="fa-solid fa-calendar-check text-crimson"></i> Programación, Resultados y Llaves
-          </h2>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="setScheduleDisplayMode('list')" id="btnModeList"
-              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-navy text-cream">
-              Lista
-            </button>
-            <button type="button" onclick="setScheduleDisplayMode('brackets')" id="btnModeBrackets"
-              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-cream text-navy border border-steel/40">
-              Llaves
-            </button>
-            <button type="button" onclick="toggleCardCollapse('schedule')" class="ml-1 text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
-              <i id="icon-schedule" class="fa-solid fa-chevron-up"></i>
-              <span id="label-schedule">Comprimir</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="body-schedule">
-          <div id="publicMatchesList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
-          <div id="publicBracketsView" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-        </div>
-      </div>
-
-      <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 space-y-3">
+      <div class="bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
+            <h2 class="text-xs sm:text-sm font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-clock-rotate-left text-steel"></i> Historial de Equipos del Torneo
             </h2>
-            <p class="text-xs text-navy/70">Vista compacta por equipo; toca Detalles para ampliar.</p>
           </div>
           <button type="button" onclick="toggleCardCollapse('history')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
-            <i id="icon-history" class="fa-solid fa-chevron-up"></i>
-            <span id="label-history">Comprimir</span>
+            <i id="icon-history" class="fa-solid fa-chevron-down"></i>
+            <span id="label-history">Expandir</span>
           </button>
         </div>
-        <div id="body-history">
+        <div id="body-history" class="hidden pt-1">
           <div id="teamHistoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
       </div>
@@ -271,11 +297,14 @@
     <!-- ==================== VISTA 2: CAPITANES ==================== -->
     <section id="view-capitan" class="role-view hidden space-y-4 sm:space-y-5">
       <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5">
-            <i class="fa-solid fa-link text-crimson"></i> Enlace Exclusivo para Capitán
-          </h3>
-          <p class="text-xs text-navy/70">Comparte este enlace para que el capitán vea su vista y el torneo.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="capTorneoLogo" src="" alt="" class="hidden w-10 h-10 rounded-xl object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5 truncate">
+              <i class="fa-solid fa-link text-crimson"></i> Enlace Exclusivo para Capitán
+            </h3>
+            <p class="text-xs text-navy/70">Comparte este enlace para que el capitán vea su vista y el torneo.</p>
+          </div>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <input type="text" id="captainExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-3 py-1.5 text-xs font-mono flex-1 sm:w-72" />
@@ -332,7 +361,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-xl font-extrabold text-navy">Inscripción de Equipo</h2>
-            <p class="text-xs text-navy/70">Registra Capitán de Juego y Capitán de Espíritu (acceso libre por ahora).</p>
+            <p class="text-xs text-navy/70">Registra Capitán de Juego y Capitán de Espíritu (clave opcional).</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <div id="inscriptionStatusBox" class="px-3.5 py-1.5 rounded-xl bg-cream border border-steel/50 text-xs font-bold text-navy"></div>
@@ -383,7 +412,13 @@
               </div>
             </div>
 
-            <div class="md:col-span-3 flex justify-end">
+            <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-navy cursor-pointer">
+                <input type="checkbox" id="capAssignPinCheckbox" onchange="toggleNewTeamPinField()" class="rounded border-steel" />
+                <span>Asignar clave de capitán al inscribir</span>
+              </label>
+              <input type="text" id="capCustomPinInput" placeholder="Clave opcional (ej: CAP-2026)"
+                class="hidden rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono w-full sm:w-52" />
               <button type="submit" id="btnSubmitTeam"
                 class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow transition w-full sm:w-auto">
                 <i class="fa-solid fa-paper-plane mr-1.5"></i> Inscribir Equipo
@@ -399,12 +434,16 @@
             <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-users text-crimson"></i> Gestión de Equipo y Jugadores
             </h3>
-            <p id="captainAuthHint" class="text-xs text-navy/75">Clave desactivada por ahora: selecciona el equipo y edita directo.</p>
+            <p id="captainAuthHint" class="text-xs text-navy/75">Selecciona el equipo y edita directo (clave opcional).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="capManageTeamSelect" onchange="unlockCaptainEditor()" class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy flex-1 sm:flex-initial"></select>
-            <input type="password" id="capPinInput" placeholder="Clave opcional"
-              class="hidden rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono" />
+            <select id="capManageTeamSelect" onchange="onCaptainTeamSelected(this.value)" class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy flex-1 sm:flex-initial"></select>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-navy cursor-pointer px-2 py-1 rounded-lg bg-cream/60 border border-steel/30">
+              <input type="checkbox" id="capRequirePinToggle" onchange="toggleCaptainPinRequirement()" class="rounded border-steel" />
+              <span>Usar clave</span>
+            </label>
+            <input type="password" id="capPinInput" placeholder="Clave capitán"
+              class="hidden rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono w-32" />
             <button type="button" onclick="toggleCaptainCard('capRoster')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 px-2 py-1">
               <i id="icon-capRoster" class="fa-solid fa-chevron-down"></i>
               <span id="label-capRoster">Expandir</span>
@@ -495,7 +534,7 @@
             <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-award text-crimson"></i> Evaluar Espíritu de Juego (Partido Finalizado)
             </h3>
-            <p class="text-xs text-navy/75">Evalúa al equipo rival (0 a 4 por ítem; total 0 a 20) sin clave por ahora.</p>
+            <p class="text-xs text-navy/75">Evalúa al equipo rival (0 a 4 por ítem; total 0 a 20).</p>
           </div>
           <button type="button" onclick="toggleCaptainCard('capSotg')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
             <i id="icon-capSotg" class="fa-solid fa-chevron-down"></i>
@@ -552,9 +591,12 @@
     <!-- ==================== VISTA 3: PLANILLERO ==================== -->
     <section id="view-planillero" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-navy">Planilla de Partido</h2>
-          <p class="text-xs text-navy/75">Tiempos fuera y tiempos extra corren con cuenta regresiva propia sin detener el reloj principal.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="scorerTorneoLogo" src="" alt="" class="hidden w-11 h-11 rounded-xl object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+          <div class="min-w-0">
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy truncate">Planilla de Partido</h2>
+            <p class="text-xs text-navy/75">Tiempos fuera y tiempos extra corren con cuenta regresiva propia sin detener el reloj principal.</p>
+          </div>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center gap-3">
           <div>
@@ -753,11 +795,14 @@
     <!-- ==================== VISTA 4: ADMINISTRADOR ==================== -->
     <section id="view-admin" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5">
-            <i class="fa-solid fa-layer-plus text-crimson"></i> Eventos en Simultáneo y Enlaces
-          </h3>
-          <p class="text-xs text-navy/70">Crea eventos paralelos o copia el enlace público para ver resultados y programación en vivo.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="adminTorneoLogo" src="" alt="" class="hidden w-11 h-11 rounded-xl object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5 truncate">
+              <i class="fa-solid fa-layer-plus text-crimson"></i> Eventos en Simultáneo y Enlaces
+            </h3>
+            <p class="text-xs text-navy/70">Crea eventos paralelos o copia el enlace público para ver resultados y programación en vivo.</p>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="copyPublicGeneralLink()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3.5 py-2 rounded-xl">
@@ -991,9 +1036,43 @@
               class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm" />
           </div>
 
+          <!-- SELECCIÓN DE FASES PARA CREAR PARTIDOS EN BLOQUES -->
+          <div class="md:col-span-3 p-3.5 rounded-xl bg-cream/65 border border-steel/40 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-navy">
+                <i class="fa-solid fa-diagram-project text-crimson mr-1"></i> Fases a Crear en Bloques y Autocompletado de Llaves
+              </span>
+              <button type="button" onclick="resolveAndFillKnockoutBrackets()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-[11px] px-3 py-1.5 rounded-lg">
+                <i class="fa-solid fa-bolt mr-1"></i> Completar Llaves según Clasificación
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs font-bold text-navy">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="phaseOptGroups" checked class="rounded border-steel" />
+                <span>Fase de Grupos</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="phaseOptQuarters" class="rounded border-steel" />
+                <span>Cuartos de Final</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="phaseOptSemis" checked class="rounded border-steel" />
+                <span>Semifinales</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="phaseOptThird" checked class="rounded border-steel" />
+                <span>3er Lugar</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="phaseOptFinal" checked class="rounded border-steel" />
+                <span>Final</span>
+              </label>
+            </div>
+          </div>
+
           <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cream">
             <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-4 py-2.5 rounded-xl shadow">
-              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos por Grupo
+              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos por Fases en Bloques
             </button>
             <button type="button" onclick="generateSampleFixture()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-4 py-2.5 rounded-xl">
               <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generar Fixture y Llaves
@@ -1030,9 +1109,15 @@
             <h3 class="text-base font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-calendar-alt text-crimson"></i> Bloques de Juego, Pausas / Almuerzo y Canchas
             </h3>
-            <p class="text-xs text-navy/75">Agrega o elimina bloques, edita pausas (ej. almuerzo) y arrastra partidos o equipos hacia los bloques.</p>
+            <p class="text-xs text-navy/75">Comprime o expande bloques, edita pausas (ej. almuerzo) y arrastra partidos o equipos hacia los bloques.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" onclick="toggleAllScheduleBlocks(true)" class="bg-cream hover:bg-steel/25 text-navy border border-steel/40 font-bold px-2.5 py-1.5 rounded-xl">
+              Comprimir Todos
+            </button>
+            <button type="button" onclick="toggleAllScheduleBlocks(false)" class="bg-cream hover:bg-steel/25 text-navy border border-steel/40 font-bold px-2.5 py-1.5 rounded-xl">
+              Expandir Todos
+            </button>
             <button type="button" onclick="addScheduleBlockManually()" class="bg-navy hover:bg-navy/90 text-cream font-bold px-3 py-1.5 rounded-xl">
               <i class="fa-solid fa-plus mr-1"></i> Agregar Bloque
             </button>
@@ -1040,7 +1125,7 @@
               <i class="fa-solid fa-minus mr-1"></i> Quitar Último Bloque
             </button>
             <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold px-3 py-1.5 rounded-xl">
-              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos por Grupo
+              <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos por Fases
             </button>
             <label class="font-bold text-navy">Descanso base (min):</label>
             <input type="number" id="quickBreakMinutesInput" min="0" max="180" value="15" oninput="applyQuickBreakMinutes(this.value)"
@@ -1059,10 +1144,9 @@
     </section>
 
   </main>
-
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_sheet_only_v6';
+    const STORAGE_KEY = 'ultileague_state_sheet_only_v7';
     const CAPTAIN_CARDS = ['capSchedule', 'capStandings', 'capInscription', 'capRoster', 'capSotg'];
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
@@ -1148,6 +1232,24 @@
       return blocks;
     }
 
+    function toggleAdminBlockCollapse(blockStart) {
+      if (!state.adminCollapsedBlocks) state.adminCollapsedBlocks = {};
+      state.adminCollapsedBlocks[blockStart] = !state.adminCollapsedBlocks[blockStart];
+      saveState();
+      renderAdminMatchDates();
+    }
+
+    function toggleAllScheduleBlocks(collapseAll) {
+      const cfg = getActiveConfig();
+      const blocks = buildScheduleBlocksForTournament(cfg, getTournamentMatches().length);
+      state.adminCollapsedBlocks = {};
+      blocks.forEach(b => {
+        state.adminCollapsedBlocks[b.start] = Boolean(collapseAll);
+      });
+      saveState();
+      renderAdminMatchDates();
+    }
+
     function addScheduleBlockManually() {
       const cfg = getActiveConfig();
       const currentCount = Math.max(1, Number(cfg.custom_block_count) || 4);
@@ -1211,8 +1313,8 @@
           key: 'semis',
           title: 'Semifinales',
           items: [
-            'Ganador Cuartos (1A vs 4B) vs Ganador Cuartos (2A vs 3B)',
-            'Ganador Cuartos (1B vs 4A) vs Ganador Cuartos (2B vs 3A)'
+            'Ganador Cuartos 1 vs Ganador Cuartos 2',
+            'Ganador Cuartos 3 vs Ganador Cuartos 4'
           ]
         });
       } else {
@@ -1299,9 +1401,13 @@
         apiUrl: DEFAULT_API_URL,
         activeTournamentId: '',
         unlockedTeamId: null,
+        selectedCaptainTeamId: '',
+        selectedSotgTeamId: '',
+        captainUsePin: false,
+        publicRankingTab: 'general',
         eventsCollapsed: false,
         scheduleMode: 'list',
-        collapsedCards: { tables: false, schedule: false, history: false },
+        collapsedCards: { tables: false, schedule: true, groups: true, history: true },
         captainCardsCollapsed: {
           capSchedule: true,
           capStandings: true,
@@ -1309,6 +1415,7 @@
           capRoster: true,
           capSotg: true
         },
+        adminCollapsedBlocks: {},
         expandedMatchIds: {},
         expandedHistoryTeams: {},
         deletedMatchIds: [],
@@ -1323,10 +1430,11 @@
 
     let state = loadState();
     if (!state.apiUrl) state.apiUrl = DEFAULT_API_URL;
-    if (!state.collapsedCards) state.collapsedCards = { tables: false, schedule: false, history: false };
+    if (!state.collapsedCards) state.collapsedCards = { tables: false, schedule: true, groups: true, history: true };
     if (!state.captainCardsCollapsed) {
       state.captainCardsCollapsed = { capSchedule: true, capStandings: true, capInscription: true, capRoster: true, capSotg: true };
     }
+    if (!state.adminCollapsedBlocks) state.adminCollapsedBlocks = {};
     if (!state.expandedMatchIds) state.expandedMatchIds = {};
     if (!state.expandedHistoryTeams) state.expandedHistoryTeams = {};
     if (!Array.isArray(state.deletedMatchIds)) state.deletedMatchIds = [];
@@ -1394,6 +1502,108 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function setPublicRankingTab(tab) {
+      state.publicRankingTab = tab === 'sotg' ? 'sotg' : 'general';
+      saveState();
+      applyPublicRankingTabUI();
+    }
+
+    function applyPublicRankingTabUI() {
+      const isSotg = state.publicRankingTab === 'sotg';
+      const btnGen = document.getElementById('tabRankGeneral');
+      const btnSotg = document.getElementById('tabRankSotg');
+      const panelGen = document.getElementById('pubGeneralRankingPanel');
+      const panelSotg = document.getElementById('pubSotgRankingPanel');
+
+      if (btnGen && btnSotg) {
+        btnGen.className = !isSotg
+          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-cream transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-cream text-navy border border-steel/40 transition';
+        btnSotg.className = isSotg
+          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-cream transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-cream text-navy border border-steel/40 transition';
+      }
+      if (panelGen) panelGen.classList.toggle('hidden', isSotg);
+      if (panelSotg) panelSotg.classList.toggle('hidden', !isSotg);
+    }
+
+    function openTeamDetailModal(teamName) {
+      const cleanName = String(teamName || '').trim();
+      if (!cleanName) return;
+      const modal = document.getElementById('teamDetailModal');
+      if (!modal) return;
+
+      const eq = getTournamentTeams().find(e => e.nombre_equipo === cleanName);
+      const st = computeStandings().find(s => s.name === cleanName) || { pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0, grupo: '—', sotgAvg: 0 };
+      const cfg = getActiveConfig();
+      const matches = getTournamentMatches().filter(m => m.equipo_a === cleanName || m.equipo_b === cleanName);
+
+      const logoEl = document.getElementById('modalTeamLogo');
+      applyLogoImg(logoEl, eq && eq.logo_equipo_url);
+
+      document.getElementById('modalTeamName').textContent = cleanName;
+      document.getElementById('modalTeamMeta').textContent =
+        `Grupo ${st.grupo || eq?.grupo || '—'} • Cap. Juego: ${eq?.capitan_juego || eq?.capitan || '—'}`;
+
+      document.getElementById('modalTeamStatsSummary').innerHTML = `
+        <div class="p-2 rounded-xl bg-cream/60 border border-steel/30">
+          <div class="text-[10px] font-bold text-navy/65 uppercase">PJ (G-E-P)</div>
+          <div class="font-extrabold text-navy">${st.pj} (${st.pg}-${st.pe}-${st.pp})</div>
+        </div>
+        <div class="p-2 rounded-xl bg-cream/60 border border-steel/30">
+          <div class="text-[10px] font-bold text-navy/65 uppercase">PF - PC</div>
+          <div class="font-extrabold text-navy">${st.gf} - ${st.gc}</div>
+        </div>
+        <div class="p-2 rounded-xl bg-cream/60 border border-steel/30">
+          <div class="text-[10px] font-bold text-navy/65 uppercase">Puntos</div>
+          <div class="font-extrabold text-crimson">${st.pts}</div>
+        </div>
+        <div class="p-2 rounded-xl bg-cream/60 border border-steel/30">
+          <div class="text-[10px] font-bold text-navy/65 uppercase">SOTG</div>
+          <div class="font-extrabold text-navy">${isSotgHiddenNow() ? 'Secreto' : (st.sotgAvg || '—')}</div>
+        </div>
+      `;
+
+      const played = matches.filter(m => String(m.estado).toUpperCase() === 'FINALIZADO' || String(m.estado).toUpperCase() === 'EN_JUEGO');
+      const upcoming = matches.filter(m => String(m.estado).toUpperCase() === 'PENDIENTE');
+
+      document.getElementById('modalTeamPlayedList').innerHTML = played.length
+        ? played.map(m => `
+          <div class="p-2 rounded-lg bg-cream/40 border border-steel/25 flex items-center justify-between gap-2">
+            <span class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b}</span>
+            <span class="font-mono font-extrabold px-2 py-0.5 rounded bg-navy text-cream shrink-0">${m.goles_a} - ${m.goles_b}</span>
+          </div>
+        `).join('')
+        : '<p class="text-navy/60">Aún no ha jugado partidos en este torneo.</p>';
+
+      document.getElementById('modalTeamUpcomingList').innerHTML = upcoming.length
+        ? upcoming.map(m => `
+          <div class="p-2 rounded-lg bg-cream/40 border border-steel/25 flex items-center justify-between gap-2">
+            <span class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b}</span>
+            <span class="text-[11px] font-bold text-crimson shrink-0">${getMatchTimeRangeLabel(m, cfg)} • ${m.cancha || 'Cancha 1'}</span>
+          </div>
+        `).join('')
+        : '<p class="text-navy/60">Sin próximos partidos pendientes.</p>';
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeTeamDetailModal() {
+      const modal = document.getElementById('teamDetailModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderClickableTeamName(teamName, color) {
+      const safe = String(teamName || '').replace(/'/g, "\\'");
+      return `
+        <button type="button" onclick="openTeamDetailModal('${safe}')"
+          class="font-bold text-navy hover:text-crimson underline-offset-2 hover:underline inline-flex items-center gap-1.5 text-left truncate">
+          ${renderTeamBadgeHtml(teamName, color)}
+          <span class="truncate">${teamName}</span>
+        </button>
+      `;
+    }
+
     function toggleMatchDetail(matchId) {
       state.expandedMatchIds[matchId] = !state.expandedMatchIds[matchId];
       saveState();
@@ -1448,6 +1658,8 @@
       lastGoalScorer = { A: null, B: null };
       isEditingAdminForm = false;
       state.activeTournamentId = newId;
+      state.selectedCaptainTeamId = '';
+      state.selectedSotgTeamId = '';
       const tMatches = getTournamentMatches();
       state.selectedMatchId = tMatches.length ? tMatches[0].id_partido : '';
       saveState();
@@ -1617,8 +1829,8 @@
     }
 
     function applyCollapsedCardsUI() {
-      ['tables', 'schedule', 'history'].forEach(key => {
-        const isCol = Boolean(state.collapsedCards[key]);
+      ['tables', 'schedule', 'groups', 'history'].forEach(key => {
+        const isCol = state.collapsedCards[key] !== false;
         const body = document.getElementById(`body-${key}`);
         const icon = document.getElementById(`icon-${key}`);
         const label = document.getElementById(`label-${key}`);
@@ -1627,11 +1839,14 @@
         if (label) label.textContent = isCol ? 'Expandir' : 'Comprimir';
       });
       applyCaptainCardsUI();
+      applyPublicRankingTabUI();
     }
 
     function setScheduleDisplayMode(mode) {
       state.scheduleMode = mode;
+      state.collapsedCards.schedule = false;
       saveState();
+      applyCollapsedCardsUI();
       renderPublicMatches();
     }
 
@@ -1696,7 +1911,7 @@
       });
 
       matches.forEach(p => {
-        if (p.estado === 'PENDIENTE') return;
+        if (String(p.estado).toUpperCase() === 'PENDIENTE') return;
         const a = map.get(p.equipo_a);
         const b = map.get(p.equipo_b);
         const ga = Number(p.goles_a) || 0;
@@ -1747,8 +1962,9 @@
       renderTournamentSelector();
       renderAutoSyncButton();
 
-      applyLogoImg(document.getElementById('headerTorneoLogo'), cfg.logo_torneo_url);
-      applyLogoImg(document.getElementById('pubTorneoLogo'), cfg.logo_torneo_url);
+      ['headerTorneoLogo', 'pubTorneoLogo', 'capTorneoLogo', 'scorerTorneoLogo', 'adminTorneoLogo'].forEach(id => {
+        applyLogoImg(document.getElementById(id), cfg.logo_torneo_url);
+      });
 
       const scheduleWindow = `${sanitizeTimeValue(cfg.hora_inicio, '09:00')}–${sanitizeTimeValue(cfg.hora_termino, '19:00')}`;
       document.getElementById('headerTorneoInfo').textContent = cfg.id_torneo
@@ -1756,18 +1972,16 @@
         : 'Conecta o crea un torneo en tu Google Sheet';
       document.getElementById('pubNombreTorneo').textContent = cfg.nombre || 'Ultileague';
       document.getElementById('pubSubtituloTorneo').textContent = cfg.id_torneo
-        ? `${cfg.lugar} • Horario: ${scheduleWindow} • Canchas: ${cfg.num_canchas || 2} • Formato: ${cfg.formato} • Definición: ${cfg.definicion}`
+        ? `${cfg.lugar} • ${scheduleWindow} • Canchas: ${cfg.num_canchas || 2} • ${cfg.formato}`
         : 'Sin datos de torneo cargados desde el Sheet.';
 
       const customBoxEl = document.getElementById('pubCustomStructureSummary');
       if (cfg.custom_rules && cfg.id_torneo) {
         const cr = cfg.custom_rules;
-        customBoxEl.textContent = `Grupos: ${cr.groups_count} • Clasifican: ${cr.qualifiers_per_group}/grupo • Cruces: ${cr.crossings || '—'} • Fases: ${cr.post_group_phases || '—'}`;
+        customBoxEl.textContent = `Grupos: ${cr.groups_count} • Clasifican: ${cr.qualifiers_per_group}/grupo • Criterios: ${cfg.ranking_criteria}`;
       } else {
         customBoxEl.textContent = '';
       }
-
-      document.getElementById('pubCriteriaBadge').textContent = cfg.ranking_criteria;
 
       renderStandings();
       renderGroupStandings();
@@ -1790,25 +2004,19 @@
       const rows = computeStandings();
       document.getElementById('standingsBody').innerHTML = rows.length ? rows.map((r, i) => `
         <tr class="hover:bg-cream/50">
-          <td class="py-2.5 px-1.5 sm:px-2 font-extrabold">${i + 1}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 font-bold flex items-center gap-1.5 sm:gap-2">
-            ${renderTeamBadgeHtml(r.name, r.color)}
-            <span class="truncate max-w-[110px] sm:max-w-none">${r.name}</span>
-          </td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center font-bold text-steel">${r.grupo}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.pj}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.pg}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.pe}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.pp}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center whitespace-nowrap">${r.gf}-${r.gc}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center font-extrabold text-crimson">${r.pts}</td>
+          <td class="py-1.5 px-1.5 font-extrabold">${i + 1}</td>
+          <td class="py-1.5 px-1.5">${renderClickableTeamName(r.name, r.color)}</td>
+          <td class="py-1.5 px-1 text-center font-bold text-steel">${r.grupo}</td>
+          <td class="py-1.5 px-1 text-center">${r.pj}</td>
+          <td class="py-1.5 px-1 text-center whitespace-nowrap">${r.gf}-${r.gc}</td>
+          <td class="py-1.5 px-1.5 text-center font-extrabold text-crimson">${r.pts}</td>
         </tr>
-      `).join('') : '<tr><td colspan="9" class="py-4 px-2 text-center text-navy/60">Sin equipos registrados en el Sheet.</td></tr>';
+      `).join('') : '<tr><td colspan="6" class="py-3 px-2 text-center text-navy/60">Sin equipos registrados.</td></tr>';
 
       document.getElementById('capStandingsMini').innerHTML = rows.length ? rows.map((r, i) => `
         <tr>
           <td class="py-1.5 px-2 font-bold">${i + 1}</td>
-          <td class="py-1.5 px-2 font-bold flex items-center gap-1.5">${renderTeamBadgeHtml(r.name, r.color)} ${r.name}</td>
+          <td class="py-1.5 px-2">${renderClickableTeamName(r.name, r.color)}</td>
           <td class="py-1.5 px-2 text-center">${r.pj}</td>
           <td class="py-1.5 px-2 text-center">${r.gf}-${r.gc}</td>
           <td class="py-1.5 px-2 text-center font-extrabold text-crimson">${r.pts}</td>
@@ -1833,7 +2041,7 @@
       const sortedGroups = Array.from(groupsMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
       grid.innerHTML = sortedGroups.length ? sortedGroups.map(([grpName, rows]) => `
-        <div class="p-3 sm:p-4 rounded-xl bg-cream/40 border border-steel/35 space-y-2">
+        <div class="p-3 rounded-xl bg-cream/40 border border-steel/35 space-y-2">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-extrabold uppercase text-navy">Grupo ${grpName}</h4>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
@@ -1860,7 +2068,7 @@
                   return `
                     <tr>
                       <td class="py-1.5 px-1.5 font-extrabold">${idx + 1}</td>
-                      <td class="py-1.5 px-1.5 font-bold flex items-center gap-1.5">${renderTeamBadgeHtml(r.name, r.color)} ${r.name}</td>
+                      <td class="py-1.5 px-1.5">${renderClickableTeamName(r.name, r.color)}</td>
                       <td class="py-1.5 px-1.5 text-center">${r.gf}-${r.gc}</td>
                       <td class="py-1.5 px-1.5 text-center font-extrabold text-navy">${r.pts}</td>
                       <td class="py-1.5 px-1.5 text-right">${statusBadge}</td>
@@ -1917,16 +2125,13 @@
       const rows = computeSotgStats();
       document.getElementById('sotgBody').innerHTML = rows.length ? rows.map((r, i) => `
         <tr class="hover:bg-cream/50">
-          <td class="py-2.5 px-1.5 sm:px-2 font-extrabold">${i + 1}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 font-bold flex items-center gap-2">
-            ${renderTeamBadgeHtml(r.name, r.color)}
-            ${r.name}
-          </td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.count}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center">${r.total}</td>
-          <td class="py-2.5 px-1.5 sm:px-2 text-center font-extrabold text-navy">${r.avg}</td>
+          <td class="py-1.5 px-1.5 font-extrabold">${i + 1}</td>
+          <td class="py-1.5 px-1.5">${renderClickableTeamName(r.name, r.color)}</td>
+          <td class="py-1.5 px-1 text-center">${r.count}</td>
+          <td class="py-1.5 px-1 text-center">${r.total}</td>
+          <td class="py-1.5 px-1.5 text-center font-extrabold text-navy">${r.avg}</td>
         </tr>
-      `).join('') : '<tr><td colspan="5" class="py-4 px-2 text-center text-navy/60">Sin evaluaciones SOTG.</td></tr>';
+      `).join('') : '<tr><td colspan="5" class="py-3 px-2 text-center text-navy/60">Sin evaluaciones SOTG.</td></tr>';
     }
 
     function renderPublicMatches() {
@@ -1945,24 +2150,24 @@
         const rangeTag = getMatchTimeRangeLabel(p, cfg);
 
         return `
-          <div class="p-2.5 rounded-xl bg-cream/50 border border-steel/30 text-xs space-y-1.5">
-            <div class="grid grid-cols-[1fr_auto_1fr_auto_auto] items-center gap-2 min-w-0">
-              <div class="font-bold text-navy flex items-center justify-end gap-1.5 truncate text-right">
+          <div class="p-2 rounded-xl bg-cream/50 border border-steel/30 text-xs space-y-1">
+            <div class="grid grid-cols-[1fr_auto_1fr_auto_auto] items-center gap-1.5 min-w-0">
+              <div class="font-bold text-navy flex items-center justify-end gap-1 truncate text-right">
                 <span class="truncate">${p.equipo_a}</span>
                 ${renderTeamBadgeHtml(p.equipo_a)}
               </div>
-              <span class="font-extrabold font-mono px-2 py-0.5 rounded bg-navy text-cream text-[11px] text-center whitespace-nowrap shrink-0">${Number(p.goles_a) || 0} - ${Number(p.goles_b) || 0}</span>
-              <div class="font-bold text-navy flex items-center justify-start gap-1.5 truncate text-left">
+              <span class="font-extrabold font-mono px-1.5 py-0.5 rounded bg-navy text-cream text-[11px] text-center whitespace-nowrap shrink-0">${Number(p.goles_a) || 0} - ${Number(p.goles_b) || 0}</span>
+              <div class="font-bold text-navy flex items-center justify-start gap-1 truncate text-left">
                 ${renderTeamBadgeHtml(p.equipo_b)}
                 <span class="truncate">${p.equipo_b}</span>
               </div>
               <span class="text-[10px] font-bold text-navy/70 whitespace-nowrap shrink-0">${rangeTag}</span>
               <button type="button" onclick="toggleMatchDetail('${p.id_partido}')"
-                class="px-2 py-0.5 rounded bg-white hover:bg-cream text-navy border border-steel/35 text-[10px] font-bold whitespace-nowrap shrink-0">
-                ${isExpanded ? 'Ocultar' : 'Detalles'}
+                class="px-1.5 py-0.5 rounded bg-white hover:bg-cream text-navy border border-steel/35 text-[10px] font-bold whitespace-nowrap shrink-0">
+                ${isExpanded ? 'Ocultar' : 'Ver'}
               </button>
             </div>
-            <div class="${isExpanded ? '' : 'hidden'} pt-1.5 border-t border-steel/20 text-[11px] text-navy/75 space-y-1">
+            <div class="${isExpanded ? '' : 'hidden'} pt-1 border-t border-steel/20 text-[11px] text-navy/75 space-y-0.5">
               <div>${p.fecha_jornada || 'Fecha'} • ${p.ronda} • ${p.cancha} • ${p.estado}${liveTag}${lockLabel} • Reloj: ${formatClock(p.segundos_restantes)}</div>
               <div>${sotgSummary}</div>
             </div>
@@ -1979,16 +2184,16 @@
       const bracketsContainer = document.getElementById('publicBracketsView');
 
       if (state.scheduleMode === 'brackets') {
-        btnBrackets.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-navy text-cream';
-        btnList.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-cream text-navy border border-steel/40';
+        btnBrackets.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream';
+        btnList.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40';
         listContainer.classList.add('hidden');
         bracketsContainer.classList.remove('hidden');
         bracketsContainer.classList.add('grid');
         bracketsContainer.innerHTML = renderBracketsColumnsHtml();
       } else {
-        btnList.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-navy text-cream';
-        btnBrackets.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-cream text-navy border border-steel/40';
-        listContainer.classList.add('grid');
+        btnList.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream';
+        btnBrackets.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40';
+        listContainer.classList.add('space-y-1.5');
         bracketsContainer.classList.add('hidden');
         bracketsContainer.classList.remove('grid');
         listContainer.classList.remove('hidden');
@@ -2002,8 +2207,8 @@
       const matches = getTournamentMatches();
 
       return colsData.map(col => `
-        <div class="p-3 rounded-xl bg-cream/55 border border-steel/40 space-y-2.5">
-          <p class="text-xs font-extrabold uppercase text-navy border-b border-steel/25 pb-1">${col.title}</p>
+        <div class="p-2.5 rounded-xl bg-cream/55 border border-steel/40 space-y-2">
+          <p class="text-[11px] font-extrabold uppercase text-navy border-b border-steel/25 pb-1">${col.title}</p>
           ${(col.items || []).map(itemText => {
             const parts = itemText.split(' vs ');
             const sideA = (parts[0] || '').trim();
@@ -2012,10 +2217,10 @@
               String(m.equipo_a || '').trim() === sideA && String(m.equipo_b || '').trim() === sideB
             );
             const scheduleLine = foundMatch
-              ? `<div class="text-[10px] font-semibold text-crimson mt-1">${foundMatch.fecha_jornada || 'Fecha'} • ${getMatchTimeRangeLabel(foundMatch, cfg)} • ${foundMatch.cancha || 'Cancha 1'}</div>`
+              ? `<div class="text-[10px] font-semibold text-crimson mt-0.5">${getMatchTimeRangeLabel(foundMatch, cfg)} • ${foundMatch.cancha || 'Cancha 1'}</div>`
               : '';
             return `
-              <div class="p-2.5 rounded-lg bg-white border border-steel/30 text-xs font-bold text-navy">
+              <div class="p-2 rounded-lg bg-white border border-steel/30 text-[11px] font-bold text-navy">
                 <div>${itemText}</div>
                 ${scheduleLine}
               </div>
@@ -2042,10 +2247,7 @@
         return `
           <div class="p-3 rounded-xl bg-cream/45 border border-steel/35 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-xs sm:text-sm text-navy flex items-center gap-1.5 truncate">
-                ${renderTeamBadgeHtml(eq.nombre_equipo, eq.color_camiseta)}
-                <span class="truncate">${eq.nombre_equipo}</span>
-              </span>
+              ${renderClickableTeamName(eq.nombre_equipo, eq.color_camiseta)}
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
                   ${st.pts} pts
@@ -2087,6 +2289,39 @@
       });
     }
 
+    function toggleNewTeamPinField() {
+      const chk = document.getElementById('capAssignPinCheckbox');
+      const inp = document.getElementById('capCustomPinInput');
+      if (inp) inp.classList.toggle('hidden', !(chk && chk.checked));
+    }
+
+    function toggleCaptainPinRequirement() {
+      const chk = document.getElementById('capRequirePinToggle');
+      const inp = document.getElementById('capPinInput');
+      state.captainUsePin = Boolean(chk && chk.checked);
+      saveState();
+      if (inp) inp.classList.toggle('hidden', !state.captainUsePin);
+    }
+
+    function onCaptainTeamSelected(teamId) {
+      state.selectedCaptainTeamId = teamId;
+      state.unlockedTeamId = teamId;
+      saveState();
+      populateCaptainEditorFields(teamId);
+    }
+
+    function populateCaptainEditorFields(teamId) {
+      const eq = (state.equipos || []).find(e => String(e.id_equipo) === String(teamId));
+      if (!eq) return;
+      document.getElementById('captainRosterPanel').classList.remove('hidden');
+      document.getElementById('editCapGame').value = eq.capitan_juego || eq.capitan || '';
+      document.getElementById('editCapSpirit').value = eq.capitan_espiritu || '';
+      document.getElementById('editTeamColor').value = eq.color_camiseta || '#0C324A';
+      document.getElementById('editTeamLogoUrl').value = eq.logo_equipo_url || '';
+      renderEditablePlayers();
+      renderPreviousPlayersForUnlockedTeam();
+    }
+
     function renderCaptainView() {
       const cfg = getActiveConfig();
       const cierreNorm = normalizeDateTimeLocal(cfg.cierre_inscripcion);
@@ -2105,17 +2340,25 @@
         btn.classList.remove('opacity-50', 'cursor-not-allowed');
       }
 
-      const hint = document.getElementById('captainAuthHint');
-      if (hint) {
-        hint.textContent = 'Clave desactivada por ahora: selecciona tu equipo y edita directo.';
-      }
+      const pinToggle = document.getElementById('capRequirePinToggle');
+      const pinInp = document.getElementById('capPinInput');
+      if (pinToggle) pinToggle.checked = Boolean(state.captainUsePin);
+      if (pinInp) pinInp.classList.toggle('hidden', !state.captainUsePin);
 
       const teams = getTournamentTeams();
-      const teamOpts = teams.map(eq =>
-        `<option value="${eq.id_equipo}">${eq.nombre_equipo} (${eq.id_equipo})</option>`
+      const selManage = document.getElementById('capManageTeamSelect');
+      const selSotg = document.getElementById('sotgEvaluatingTeamSelect');
+
+      const preferredCapId = state.selectedCaptainTeamId || (teams[0] ? teams[0].id_equipo : '');
+      const preferredSotgId = state.selectedSotgTeamId || (teams[0] ? teams[0].id_equipo : '');
+
+      selManage.innerHTML = teams.map(eq =>
+        `<option value="${eq.id_equipo}" ${String(eq.id_equipo) === String(preferredCapId) ? 'selected' : ''}>${eq.nombre_equipo}</option>`
       ).join('');
-      document.getElementById('capManageTeamSelect').innerHTML = teamOpts;
-      document.getElementById('sotgEvaluatingTeamSelect').innerHTML = teamOpts;
+
+      selSotg.innerHTML = teams.map(eq =>
+        `<option value="${eq.id_equipo}" ${String(eq.id_equipo) === String(preferredSotgId) ? 'selected' : ''}>${eq.nombre_equipo}</option>`
+      ).join('');
 
       const finishedMatches = getTournamentMatches().filter(p => String(p.estado).toUpperCase() === 'FINALIZADO');
       document.getElementById('sotgMatchSelect').innerHTML = finishedMatches.length
@@ -2123,22 +2366,14 @@
         : '<option value="">No hay partidos finalizados aún</option>';
 
       if (teams.length) {
-        const selectedVal = document.getElementById('capManageTeamSelect').value || teams[0].id_equipo;
-        const eq = state.equipos.find(e => String(e.id_equipo) === String(selectedVal));
-        if (eq) {
-          state.unlockedTeamId = eq.id_equipo;
-          document.getElementById('captainRosterPanel').classList.remove('hidden');
-          document.getElementById('editCapGame').value = eq.capitan_juego || eq.capitan || '';
-          document.getElementById('editCapSpirit').value = eq.capitan_espiritu || '';
-          document.getElementById('editTeamColor').value = eq.color_camiseta || '#0C324A';
-          document.getElementById('editTeamLogoUrl').value = eq.logo_equipo_url || '';
-        }
+        const activeCapId = selManage.value || teams[0].id_equipo;
+        state.selectedCaptainTeamId = activeCapId;
+        state.unlockedTeamId = activeCapId;
+        populateCaptainEditorFields(activeCapId);
       }
 
       applyCaptainCardsUI();
       updateSotgRivalLabel();
-      renderEditablePlayers();
-      renderPreviousPlayersForUnlockedTeam();
     }
 
     async function handleCaptainSubmit(e) {
@@ -2154,8 +2389,9 @@
       const contacto = document.getElementById('capContact').value.trim();
       const logoUrl = document.getElementById('capLogoUrl').value.trim();
       const color = document.getElementById('capColor').value;
-
-      const pinCapitan = 'CAP-' + Math.floor(1000 + Math.random() * 9000);
+      const wantsPin = Boolean(document.getElementById('capAssignPinCheckbox')?.checked);
+      const customPin = (document.getElementById('capCustomPinInput')?.value || '').trim();
+      const pinCapitan = wantsPin ? (customPin || ('CAP-' + Math.floor(1000 + Math.random() * 9000))) : '';
 
       let nuevoEquipo = {
         id_equipo: '',
@@ -2185,36 +2421,27 @@
       if (!nuevoEquipo.id_equipo) nuevoEquipo.id_equipo = 'E-' + Math.random().toString(36).substring(2, 6).toUpperCase();
 
       state.equipos.push(nuevoEquipo);
+      state.selectedCaptainTeamId = nuevoEquipo.id_equipo;
       saveState();
       renderAll();
       e.target.reset();
-      showToast(`Inscrito "${nombre}". Código capitán: ${nuevoEquipo.pin_capitan}`);
-    }
-
-    function lockCaptainEditor() {
-      unlockCaptainEditor();
-    }
-
-    function unlockCaptainEditor() {
-      const teamId = document.getElementById('capManageTeamSelect').value;
-      const eq = state.equipos.find(e => String(e.id_equipo) === String(teamId));
-      if (!eq) return;
-
-      state.unlockedTeamId = eq.id_equipo;
-      document.getElementById('captainRosterPanel').classList.remove('hidden');
-      document.getElementById('editCapGame').value = eq.capitan_juego || eq.capitan || '';
-      document.getElementById('editCapSpirit').value = eq.capitan_espiritu || '';
-      document.getElementById('editTeamColor').value = eq.color_camiseta || '#0C324A';
-      document.getElementById('editTeamLogoUrl').value = eq.logo_equipo_url || '';
-      renderEditablePlayers();
-      renderPreviousPlayersForUnlockedTeam();
+      toggleNewTeamPinField();
+      showToast(pinCapitan ? `Inscrito "${nombre}". Clave: ${pinCapitan}` : `Inscrito "${nombre}" sin clave.`);
     }
 
     async function saveTeamDetailsAsCaptain() {
-      const teamId = state.unlockedTeamId;
+      const teamId = state.unlockedTeamId || document.getElementById('capManageTeamSelect').value;
       if (!teamId) return;
       const eq = state.equipos.find(e => String(e.id_equipo) === String(teamId));
       if (!eq) return;
+
+      if (state.captainUsePin && eq.pin_capitan) {
+        const enteredPin = (document.getElementById('capPinInput')?.value || '').trim();
+        if (enteredPin !== String(eq.pin_capitan)) {
+          showToast('Clave de capitán incorrecta.');
+          return;
+        }
+      }
 
       eq.capitan_juego = document.getElementById('editCapGame').value.trim() || eq.capitan;
       eq.capitan = eq.capitan_juego;
@@ -2457,6 +2684,9 @@
     function updateSotgRivalLabel() {
       const matchId = document.getElementById('sotgMatchSelect').value;
       const evalTeamId = document.getElementById('sotgEvaluatingTeamSelect').value;
+      state.selectedSotgTeamId = evalTeamId;
+      saveState();
+
       const info = document.getElementById('sotgTargetInfo');
       const m = state.partidos.find(p => String(p.id_partido) === String(matchId));
       const eq = state.equipos.find(e => String(e.id_equipo) === String(evalTeamId));
@@ -3102,7 +3332,7 @@
         showToast('Primero selecciona o crea un torneo.');
         return null;
       }
-      const pinCapitan = baseData.pin_capitan || ('CAP-' + Math.floor(1000 + Math.random() * 9000));
+      const pinCapitan = baseData.pin_capitan || '';
       let nuevo = {
         id_equipo: '',
         id_torneo: cfg.id_torneo,
@@ -3153,7 +3383,7 @@
       if (!created) return;
       e.target.reset();
       document.getElementById('admTeamColor').value = '#0C324A';
-      showToast(`Equipo "${created.nombre_equipo}" agregado (PIN: ${created.pin_capitan}).`);
+      showToast(`Equipo "${created.nombre_equipo}" agregado.`);
     }
 
     async function deleteTeamFromCurrentTournament(teamId, teamName) {
@@ -3546,3 +3776,874 @@
         `;
       }).join('') : '<p class="text-xs text-navy/65">Sin equipos en este torneo.</p>';
     }
+
+    function applyQuickBreakMinutes(val) {
+      const cfg = getActiveConfig();
+      const mins = Math.max(0, Number(val) || 0);
+      cfg.bloques_descanso_activo = mins > 0 ? 'SI' : 'NO';
+      cfg.minutos_descanso = mins;
+      cfg.custom_block_pauses = {};
+      cfg.pausas_por_bloque_json = '{}';
+      const cfgBreakInp = document.getElementById('cfgBreakMinutes');
+      const cfgBreakSel = document.getElementById('cfgBreakBlocksActive');
+      if (cfgBreakInp) cfgBreakInp.value = mins;
+      if (cfgBreakSel) cfgBreakSel.value = mins > 0 ? 'SI' : 'NO';
+      saveState();
+      renderAdminMatchDates();
+    }
+
+    function renderAdminMatchDates() {
+      const box = document.getElementById('adminMatchDatesList');
+      if (!box) return;
+      const cfg = getActiveConfig();
+
+      const liveCfg = {
+        ...cfg,
+        hora_inicio: sanitizeTimeValue(document.getElementById('cfgStartTime') ? document.getElementById('cfgStartTime').value : cfg.hora_inicio, '09:00'),
+        hora_termino: sanitizeTimeValue(document.getElementById('cfgEndTime') ? document.getElementById('cfgEndTime').value : cfg.hora_termino, '19:00'),
+        duracion_min: Math.max(5, Number(document.getElementById('cfgDuracionMin') ? document.getElementById('cfgDuracionMin').value : cfg.duracion_min) || 15),
+        bloques_descanso_activo: document.getElementById('cfgBreakBlocksActive') ? document.getElementById('cfgBreakBlocksActive').value : cfg.bloques_descanso_activo,
+        minutos_descanso: Math.max(0, Number(document.getElementById('cfgBreakMinutes') ? document.getElementById('cfgBreakMinutes').value : cfg.minutos_descanso) || 0),
+        num_canchas: Math.max(1, Math.min(20, Number(document.getElementById('cfgNumCourts') ? document.getElementById('cfgNumCourts').value : cfg.num_canchas) || 2))
+      };
+
+      const quickBreak = document.getElementById('quickBreakMinutesInput');
+      if (quickBreak && document.activeElement !== quickBreak) {
+        quickBreak.value = liveCfg.minutos_descanso;
+      }
+
+      const numDates = Math.max(1, Math.min(20, Number(document.getElementById('numDatesInput').value) || 2));
+      const dateLabels = Array.from({ length: numDates }, (_, i) => `Fecha ${i + 1}`);
+      const courtLabels = Array.from({ length: liveCfg.num_canchas }, (_, i) => `Cancha ${i + 1}`);
+      const teamNames = getTournamentTeams().map(e => e.nombre_equipo);
+      const matches = getTournamentMatches();
+      const blocks = buildScheduleBlocksForTournament(liveCfg, matches.length);
+
+      box.innerHTML = blocks.map(blk => {
+        const assignedMatches = matches.filter(m => sanitizeTimeValue(m.bloque_horario, blocks[0].start) === blk.start);
+        const isCollapsed = Boolean(state.adminCollapsedBlocks && state.adminCollapsedBlocks[blk.start]);
+
+        return `
+          <div class="p-3.5 rounded-xl bg-cream/55 border border-steel/40 space-y-2"
+            ondragover="handleMatchBlockDragOver(event)"
+            ondrop="handleMatchBlockDrop(event, '${blk.start}')">
+            <div class="flex items-center justify-between gap-2 border-b border-steel/25 pb-1.5 flex-wrap">
+              <span class="font-extrabold text-navy text-xs">
+                <i class="fa-regular fa-clock text-crimson mr-1"></i> ${blk.label}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold text-navy/75">Pausa:</span>
+                <input type="number" min="0" max="180" value="${blk.pauseAfter}"
+                  onchange="setBlockCustomPause('${blk.start}', this.value)"
+                  class="w-12 rounded border border-steel/50 bg-white px-1 py-0.5 text-[11px] font-bold text-center text-navy" title="Minutos de pausa tras este bloque" />
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
+                  ${assignedMatches.length}
+                </span>
+                <button type="button" onclick="toggleAdminBlockCollapse('${blk.start}')"
+                  class="px-2 py-0.5 rounded bg-white hover:bg-cream text-navy border border-steel/35 text-[10px] font-bold">
+                  ${isCollapsed ? 'Expandir' : 'Comprimir'}
+                </button>
+              </div>
+            </div>
+
+            <div class="${isCollapsed ? 'hidden' : ''} space-y-2 pt-1">
+              <div class="drop-zone-slot p-1.5 rounded-lg border border-dashed border-steel/40 text-[10px] font-bold text-navy/65 text-center"
+                ondragover="handleMatchBlockDragOver(event)"
+                ondrop="handleMatchBlockDrop(event, '${blk.start}', 'top')">
+                Soltar arriba para crear partido nuevo aquí
+              </div>
+
+              <div class="space-y-2 min-h-[36px]">
+                ${assignedMatches.map(m => {
+                  const optsA = Array.from(new Set([...teamNames, m.equipo_a])).filter(Boolean);
+                  const optsB = Array.from(new Set(['Por asignar', ...teamNames, m.equipo_b])).filter(Boolean);
+                  return `
+                    <div draggable="true"
+                      ondragstart="handleMatchCardDragStart(event, '${m.id_partido}')"
+                      ondragover="handleMatchOnCardDragOver(event)"
+                      ondrop="handleMatchOnCardDrop(event, '${m.id_partido}', '${blk.start}')"
+                      class="p-2.5 rounded-lg bg-white border border-steel/35 space-y-2 cursor-grab active:cursor-grabbing shadow-2xs">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-navy truncate">${m.equipo_a} vs ${m.equipo_b}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="text-[10px] font-mono font-bold text-crimson">${getMatchTimeRangeLabel(m, liveCfg)}</span>
+                          <button type="button" onclick="deleteMatchById('${m.id_partido}')"
+                            class="px-1.5 py-0.5 rounded bg-rose-100 hover:bg-crimson hover:text-cream text-crimson font-bold text-[10px]" title="Borrar partido">
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                        <select onchange="updateMatchTeam('${m.id_partido}', 'equipo_a', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy truncate">
+                          ${optsA.map(nm => `<option value="${nm.replace(/"/g, '&quot;')}" ${m.equipo_a === nm ? 'selected' : ''}>${nm}</option>`).join('')}
+                        </select>
+                        <select onchange="updateMatchTeam('${m.id_partido}', 'equipo_b', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy truncate">
+                          ${optsB.map(nm => `<option value="${nm.replace(/"/g, '&quot;')}" ${m.equipo_b === nm ? 'selected' : ''}>${nm}</option>`).join('')}
+                        </select>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-2 text-[11px] flex-wrap">
+                        <span class="text-navy/60 truncate">${m.ronda}</span>
+                        <div class="flex items-center gap-1 flex-wrap">
+                          <select onchange="setMatchScheduleManual('${m.id_partido}', 'bloque_horario', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
+                            ${blocks.map(b => `<option value="${b.start}" ${sanitizeTimeValue(m.bloque_horario, blocks[0].start) === b.start ? 'selected' : ''}>${b.label}</option>`).join('')}
+                          </select>
+                          <select onchange="setMatchScheduleManual('${m.id_partido}', 'fecha_jornada', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
+                            ${dateLabels.map(d => `<option value="${d}" ${(m.fecha_jornada || 'Fecha 1') === d ? 'selected' : ''}>${d}</option>`).join('')}
+                          </select>
+                          <select onchange="setMatchScheduleManual('${m.id_partido}', 'cancha', this.value)" class="rounded border border-steel/40 bg-cream/40 px-1.5 py-0.5 font-bold text-navy">
+                            ${courtLabels.map(c => `<option value="${c}" ${(m.cancha || 'Cancha 1') === c ? 'selected' : ''}>${c}</option>`).join('')}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="drop-zone-slot p-1.5 rounded-lg border border-dashed border-steel/40 text-[10px] font-bold text-navy/65 text-center"
+                ondragover="handleMatchBlockDragOver(event)"
+                ondrop="handleMatchBlockDrop(event, '${blk.start}', 'bottom')">
+                Soltar abajo para crear partido nuevo aquí
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateMatchTeam(matchId, field, newTeamName) {
+      const m = (state.partidos || []).find(p => String(p.id_partido) === String(matchId));
+      if (!m) return;
+      m[field] = newTeamName;
+      m.localUpdatedAt = Date.now();
+      saveState();
+      renderAll();
+
+      if (state.apiUrl && m.id_partido) {
+        try {
+          await postToSheet({
+            action: 'updateRow',
+            sheet: 'Partidos',
+            idColumn: 'id_partido',
+            idValue: m.id_partido,
+            data: { [field]: newTeamName }
+          });
+        } catch (e) {}
+      }
+    }
+
+    function handleMatchCardDragStart(e, matchId) {
+      draggedMatchId = matchId;
+      draggedTeamName = null;
+      if (e && e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try {
+          e.dataTransfer.setData('text/plain', String(matchId));
+        } catch (err) {}
+      }
+    }
+
+    function handleMatchBlockDragOver(e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const el = e.currentTarget;
+      if (el) el.classList.add('drag-over');
+    }
+
+    function handleMatchOnCardDragOver(e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const el = e.currentTarget;
+      if (el) el.classList.add('drag-over');
+    }
+
+    async function handleMatchOnCardDrop(e, targetMatchId, blockStartTime) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+
+      let teamName = draggedTeamName;
+      if (!teamName && e && e.dataTransfer) {
+        try {
+          const dt = e.dataTransfer.getData('text/plain');
+          if (dt && !String(dt).startsWith('P-')) teamName = dt;
+        } catch (err) {}
+      }
+      draggedTeamName = null;
+      if (!teamName) return;
+
+      const cleanBlock = sanitizeTimeValue(blockStartTime, '09:00');
+      const cfg = getActiveConfig();
+      const targetMatch = (state.partidos || []).find(p => String(p.id_partido) === String(targetMatchId));
+      if (!targetMatch) return;
+
+      const rivalMissing = !targetMatch.equipo_b || targetMatch.equipo_b === 'Por asignar';
+      if (rivalMissing && targetMatch.equipo_a !== teamName) {
+        targetMatch.equipo_b = teamName;
+        targetMatch.localUpdatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`${teamName} asignado como rival de ${targetMatch.equipo_a}.`);
+        if (state.apiUrl) {
+          postToSheet({
+            action: 'updateRow',
+            sheet: 'Partidos',
+            idColumn: 'id_partido',
+            idValue: targetMatch.id_partido,
+            data: { equipo_b: teamName }
+          }).catch(() => {});
+        }
+        return;
+      }
+
+      const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+      const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
+      const newMatch = {
+        id_partido: newId,
+        id_torneo: cfg.id_torneo,
+        ronda: targetMatch.ronda || 'Bloque Manual',
+        fecha_jornada: targetMatch.fecha_jornada || 'Fecha 1',
+        bloque_horario: cleanBlock,
+        cancha: targetMatch.cancha || 'Cancha 1',
+        equipo_a: teamName,
+        equipo_b: 'Por asignar',
+        goles_a: 0,
+        goles_b: 0,
+        timeouts_a: 0,
+        timeouts_b: 0,
+        estado: 'PENDIENTE',
+        segundos_restantes: defaultSec,
+        sotg_evaluaciones: [],
+        agree_a: false,
+        agree_b: false,
+        final_submitted: false,
+        localCreatedAt: Date.now(),
+        localUpdatedAt: Date.now()
+      };
+
+      const idxTarget = (state.partidos || []).findIndex(p => String(p.id_partido) === String(targetMatchId));
+      if (idxTarget >= 0) state.partidos.splice(idxTarget + 1, 0, newMatch);
+      else state.partidos.push(newMatch);
+
+      if (!state.selectedMatchId) state.selectedMatchId = newId;
+      saveState();
+      renderAll();
+      showToast(`Nuevo partido creado con ${teamName} en ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
+      if (state.apiUrl) {
+        postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
+      }
+    }
+
+    async function handleMatchBlockDrop(e, targetStartTime, position = 'end') {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      const cleanBlock = sanitizeTimeValue(targetStartTime, '09:00');
+      const cfg = getActiveConfig();
+      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
+
+      let teamName = draggedTeamName;
+      if (!teamName && e && e.dataTransfer) {
+        try {
+          const dt = e.dataTransfer.getData('text/plain');
+          if (dt && !String(dt).startsWith('P-')) teamName = dt;
+        } catch (err) {}
+      }
+
+      if (teamName) {
+        draggedTeamName = null;
+        if (!cfg.id_torneo) {
+          showToast('Selecciona o crea un torneo primero.');
+          return;
+        }
+
+        const tMatches = getTournamentMatches();
+        const existingInBlock = tMatches.filter(p => sanitizeTimeValue(p.bloque_horario, cleanBlock) === cleanBlock);
+        const openMatch = existingInBlock.find(p => (!p.equipo_b || p.equipo_b === 'Por asignar') && p.equipo_a !== teamName);
+
+        if (openMatch && position === 'end') {
+          openMatch.equipo_b = teamName;
+          openMatch.localUpdatedAt = Date.now();
+          saveState();
+          renderAll();
+          showToast(`${teamName} asignado como rival de ${openMatch.equipo_a}.`);
+          if (state.apiUrl) {
+            postToSheet({
+              action: 'updateRow',
+              sheet: 'Partidos',
+              idColumn: 'id_partido',
+              idValue: openMatch.id_partido,
+              data: { equipo_b: teamName }
+            }).catch(() => {});
+          }
+          return;
+        }
+
+        const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+        const courtName = `Cancha ${(existingInBlock.length % numCourts) + 1}`;
+        const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
+
+        const newMatch = {
+          id_partido: newId,
+          id_torneo: cfg.id_torneo,
+          ronda: 'Bloque Manual',
+          fecha_jornada: 'Fecha 1',
+          bloque_horario: cleanBlock,
+          cancha: courtName,
+          equipo_a: teamName,
+          equipo_b: 'Por asignar',
+          goles_a: 0,
+          goles_b: 0,
+          timeouts_a: 0,
+          timeouts_b: 0,
+          estado: 'PENDIENTE',
+          segundos_restantes: defaultSec,
+          sotg_evaluaciones: [],
+          agree_a: false,
+          agree_b: false,
+          final_submitted: false,
+          localCreatedAt: Date.now(),
+          localUpdatedAt: Date.now()
+        };
+
+        if (position === 'top') state.partidos.unshift(newMatch);
+        else state.partidos.push(newMatch);
+        if (!state.selectedMatchId) state.selectedMatchId = newId;
+
+        saveState();
+        renderAll();
+        showToast(`${teamName} agregado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)} (${courtName}).`);
+
+        if (state.apiUrl) {
+          postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
+        }
+        return;
+      }
+
+      if (!draggedMatchId) return;
+      const m = (state.partidos || []).find(p => String(p.id_partido) === String(draggedMatchId));
+      draggedMatchId = null;
+      if (!m) return;
+
+      m.bloque_horario = cleanBlock;
+      m.localUpdatedAt = Date.now();
+      saveState();
+      renderAll();
+      showToast(`${m.equipo_a} vs ${m.equipo_b} movido a ${getMatchTimeRangeLabel(m, cfg)}.`);
+
+      if (state.apiUrl && m.id_partido) {
+        postToSheet({
+          action: 'updateRow',
+          sheet: 'Partidos',
+          idColumn: 'id_partido',
+          idValue: m.id_partido,
+          data: { bloque_horario: cleanBlock }
+        }).catch(() => {});
+      }
+    }
+
+    function setMatchScheduleManual(matchId, field, val) {
+      const m = (state.partidos || []).find(p => String(p.id_partido) === String(matchId));
+      if (!m) return;
+      m[field] = val;
+      m.localUpdatedAt = Date.now();
+      saveState();
+      renderAll();
+
+      if (state.apiUrl && m.id_partido) {
+        postToSheet({
+          action: 'updateRow',
+          sheet: 'Partidos',
+          idColumn: 'id_partido',
+          idValue: m.id_partido,
+          data: { [field]: val }
+        }).catch(() => {});
+      }
+    }
+
+    function assignDatesAndCourtsRandomly() {
+      const cfg = getActiveConfig();
+      const numDates = Math.max(1, Math.min(20, Number(document.getElementById('numDatesInput').value) || 2));
+      const numCourts = Math.max(1, Math.min(20, Number(document.getElementById('cfgNumCourts').value) || Number(cfg.num_canchas) || 2));
+      const dateLabels = Array.from({ length: numDates }, (_, i) => `Fecha ${i + 1}`);
+      const courtLabels = Array.from({ length: numCourts }, (_, i) => `Cancha ${i + 1}`);
+      const tMatches = getTournamentMatches();
+      if (!tMatches.length) {
+        showToast('No hay partidos creados para asignar.');
+        return;
+      }
+      const blocks = buildScheduleBlocksForTournament(cfg, tMatches.length);
+
+      tMatches.forEach((m) => {
+        m.fecha_jornada = dateLabels[Math.floor(Math.random() * dateLabels.length)];
+        const blk = blocks[Math.floor(Math.random() * blocks.length)];
+        m.bloque_horario = blk ? blk.start : '09:00';
+        m.cancha = courtLabels[Math.floor(Math.random() * courtLabels.length)];
+        m.localUpdatedAt = Date.now();
+      });
+
+      saveState();
+      renderAll();
+      showToast('Fechas, bloques y canchas reasignados sin duplicar partidos.');
+    }
+
+    async function persistGroupsToSheet() {
+      if (!state.apiUrl) return;
+      for (const eq of getTournamentTeams()) {
+        if (!eq.id_equipo) continue;
+        try {
+          await postToSheet({
+            action: 'updateRow',
+            sheet: 'Equipos',
+            idColumn: 'id_equipo',
+            idValue: eq.id_equipo,
+            data: { grupo: eq.grupo || 'A' }
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function setTeamGroupManualById(teamId, groupLetter) {
+      const target = state.equipos.find(e => String(e.id_equipo) === String(teamId));
+      if (!target) return;
+      target.grupo = groupLetter;
+      saveState();
+      renderStandings();
+      renderGroupStandings();
+      renderTeamHistory();
+      await persistGroupsToSheet();
+    }
+
+    async function assignGroupsRandomly() {
+      const count = Math.max(1, Math.min(8, Number(document.getElementById('numGroupsInput').value) || 2));
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].slice(0, count);
+      const tTeams = getTournamentTeams();
+      if (!tTeams.length) {
+        showToast('No hay equipos en este torneo.');
+        return;
+      }
+
+      const shuffled = [...tTeams].sort(() => Math.random() - 0.5);
+      shuffled.forEach((eq, idx) => {
+        const target = state.equipos.find(e => String(e.id_equipo) === String(eq.id_equipo));
+        if (target) target.grupo = letters[idx % letters.length];
+      });
+
+      saveState();
+      renderAll();
+      await persistGroupsToSheet();
+      showToast(`Grupos asignados (${letters.join(', ')}) sin duplicar equipos.`);
+    }
+
+    function getSelectedPhasesFlags() {
+      return {
+        groups: document.getElementById('phaseOptGroups') ? document.getElementById('phaseOptGroups').checked : true,
+        quarters: document.getElementById('phaseOptQuarters') ? document.getElementById('phaseOptQuarters').checked : false,
+        semis: document.getElementById('phaseOptSemis') ? document.getElementById('phaseOptSemis').checked : true,
+        third: document.getElementById('phaseOptThird') ? document.getElementById('phaseOptThird').checked : true,
+        finalMatch: document.getElementById('phaseOptFinal') ? document.getElementById('phaseOptFinal').checked : true
+      };
+    }
+
+    function resolveSeedTokenToTeam(token, groupRankingsMap, matchOutcomesMap) {
+      const clean = String(token || '').trim();
+      const seedMatch = clean.match(/^(\d+)(?:º|°)?\s*([A-Za-z])$/);
+      if (seedMatch) {
+        const pos = Number(seedMatch[1]) - 1;
+        const grp = seedMatch[2].toUpperCase();
+        const list = groupRankingsMap.get(grp) || [];
+        return (list[pos] && list[pos].name) || clean;
+      }
+      const codeMatch = clean.match(/^(\d+)([A-Za-z])$/);
+      if (codeMatch) {
+        const pos = Number(codeMatch[1]) - 1;
+        const grp = codeMatch[2].toUpperCase();
+        const list = groupRankingsMap.get(grp) || [];
+        return (list[pos] && list[pos].name) || clean;
+      }
+      if (matchOutcomesMap && matchOutcomesMap[clean]) {
+        return matchOutcomesMap[clean];
+      }
+      return clean;
+    }
+
+    async function resolveAndFillKnockoutBrackets() {
+      const allStandings = computeStandings();
+      const groupRankingsMap = new Map();
+      allStandings.forEach(row => {
+        const g = String(row.grupo || 'A').trim().toUpperCase();
+        if (!groupRankingsMap.has(g)) groupRankingsMap.set(g, []);
+        groupRankingsMap.get(g).push(row);
+      });
+
+      const tMatches = getTournamentMatches();
+      const matchOutcomesMap = {};
+      tMatches.forEach((m, idx) => {
+        if (String(m.estado).toUpperCase() !== 'FINALIZADO') return;
+        const ga = Number(m.goles_a) || 0;
+        const gb = Number(m.goles_b) || 0;
+        const winner = ga >= gb ? m.equipo_a : m.equipo_b;
+        const loser = ga >= gb ? m.equipo_b : m.equipo_a;
+        matchOutcomesMap[`Ganador ${m.ronda}`] = winner;
+        matchOutcomesMap[`Perdedor ${m.ronda}`] = loser;
+        matchOutcomesMap[`Ganador Llave ${idx + 1}`] = winner;
+        matchOutcomesMap[`Perdedor Llave ${idx + 1}`] = loser;
+        if (String(m.ronda || '').toLowerCase().includes('cuartos')) {
+          const qNum = (m.ronda.match(/(\d+)/) || ['', ''])[1];
+          if (qNum) {
+            matchOutcomesMap[`Ganador Cuartos ${qNum}`] = winner;
+            matchOutcomesMap[`Perdedor Cuartos ${qNum}`] = loser;
+          }
+        }
+        if (String(m.ronda || '').toLowerCase().includes('semi')) {
+          const sNum = (m.ronda.match(/(\d+)/) || ['', ''])[1];
+          if (sNum) {
+            matchOutcomesMap[`Ganador Semi ${sNum}`] = winner;
+            matchOutcomesMap[`Perdedor Semi ${sNum}`] = loser;
+          }
+        }
+      });
+
+      let updatedCount = 0;
+      tMatches.forEach(m => {
+        const rLower = String(m.ronda || '').toLowerCase();
+        const isKnockout = rLower.includes('cuartos') || rLower.includes('semi') || rLower.includes('3er') || rLower.includes('final');
+        if (!isKnockout) return;
+
+        const nextA = resolveSeedTokenToTeam(m.equipo_a, groupRankingsMap, matchOutcomesMap);
+        const nextB = resolveSeedTokenToTeam(m.equipo_b, groupRankingsMap, matchOutcomesMap);
+        if (nextA !== m.equipo_a || nextB !== m.equipo_b) {
+          m.equipo_a = nextA;
+          m.equipo_b = nextB;
+          m.localUpdatedAt = Date.now();
+          updatedCount++;
+        }
+      });
+
+      saveState();
+      renderAll();
+      showToast(updatedCount ? `Llaves actualizadas (${updatedCount} cruce(s) resueltos).` : 'Sin nuevos clasificados o ganadores para resolver.');
+
+      if (state.apiUrl && updatedCount) {
+        for (const m of tMatches) {
+          if (m.localUpdatedAt && Date.now() - m.localUpdatedAt < 5000) {
+            try {
+              await postToSheet({
+                action: 'updateRow',
+                sheet: 'Partidos',
+                idColumn: 'id_partido',
+                idValue: m.id_partido,
+                data: { equipo_a: m.equipo_a, equipo_b: m.equipo_b }
+              });
+            } catch (e) {}
+          }
+        }
+      }
+    }
+
+    async function createGroupMatchesIntoBlocks() {
+      const cfg = getActiveConfig();
+      const tTeams = getTournamentTeams();
+      const phases = getSelectedPhasesFlags();
+      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
+      const generated = [];
+      let matchNum = 1;
+      const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+      const nowTs = Date.now();
+
+      if (phases.groups) {
+        if (tTeams.length < 2) {
+          showToast('Se necesitan al menos 2 equipos en este torneo para fase de grupos.');
+          return;
+        }
+        const groupsMap = new Map();
+        tTeams.forEach(eq => {
+          const grp = (eq.grupo || 'A').trim().toUpperCase();
+          if (!groupsMap.has(grp)) groupsMap.set(grp, []);
+          if (!groupsMap.get(grp).some(existing => existing.nombre_equipo === eq.nombre_equipo)) {
+            groupsMap.get(grp).push(eq);
+          }
+        });
+
+        const seenPairs = new Set();
+        groupsMap.forEach((teamList, grpName) => {
+          if (teamList.length < 2) return;
+          let roundInGroup = 1;
+          for (let i = 0; i < teamList.length; i++) {
+            for (let j = i + 1; j < teamList.length; j++) {
+              const aName = teamList[i].nombre_equipo;
+              const bName = teamList[j].nombre_equipo;
+              const pairKey = `${grpName}__${[aName, bName].sort().join('__')}`;
+              if (seenPairs.has(pairKey)) continue;
+              seenPairs.add(pairKey);
+
+              generated.push({
+                id_torneo: cfg.id_torneo,
+                ronda: `Grupo ${grpName} • Ronda ${roundInGroup}`,
+                fecha_jornada: 'Fecha 1',
+                bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
+                cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
+                equipo_a: aName,
+                equipo_b: bName,
+                goles_a: 0,
+                goles_b: 0,
+                timeouts_a: 0,
+                timeouts_b: 0,
+                estado: 'PENDIENTE',
+                segundos_restantes: defaultSec,
+                sotg_evaluaciones: [],
+                agree_a: false,
+                agree_b: false,
+                final_submitted: false,
+                localCreatedAt: nowTs,
+                localUpdatedAt: nowTs
+              });
+              roundInGroup++;
+              matchNum++;
+            }
+          }
+        });
+      }
+
+      const cr = cfg.custom_rules || {};
+      const cols = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2);
+
+      const phaseMatchPairs = [];
+      if (phases.quarters) {
+        const qCol = cols.find(c => c.key === 'cuartos');
+        const qItems = (qCol && qCol.items && qCol.items.length) ? qCol.items : ['1A vs 4B', '1B vs 4A', '2A vs 3B', '2B vs 3A'];
+        qItems.forEach((item, idx) => phaseMatchPairs.push({ ronda: `Cuartos ${idx + 1}`, label: item }));
+      }
+      if (phases.semis) {
+        const sCol = cols.find(c => c.key === 'semis');
+        const sItems = (sCol && sCol.items && sCol.items.length) ? sCol.items : ['1A vs 2B', '1B vs 2A'];
+        sItems.forEach((item, idx) => phaseMatchPairs.push({ ronda: `Semi ${idx + 1}`, label: item }));
+      }
+      if (phases.third) {
+        const tCol = cols.find(c => c.key === 'tercero');
+        const tItems = (tCol && tCol.items && tCol.items.length) ? tCol.items : ['Perdedor Semi 1 vs Perdedor Semi 2'];
+        tItems.forEach((item) => phaseMatchPairs.push({ ronda: '3er Lugar', label: item }));
+      }
+      if (phases.finalMatch) {
+        const fCol = cols.find(c => c.key === 'final');
+        const fItems = (fCol && fCol.items && fCol.items.length) ? fCol.items : ['Ganador Semi 1 vs Ganador Semi 2'];
+        fItems.forEach((item) => phaseMatchPairs.push({ ronda: 'Final', label: item }));
+      }
+
+      phaseMatchPairs.forEach((pm) => {
+        const parts = pm.label.split(' vs ');
+        const sideA = (parts[0] || 'Por asignar').trim();
+        const sideB = (parts[1] || 'Por asignar').trim();
+        generated.push({
+          id_torneo: cfg.id_torneo,
+          ronda: pm.ronda,
+          fecha_jornada: 'Fecha Final',
+          bloque_horario: sanitizeTimeValue(cfg.hora_inicio, '09:00'),
+          cancha: `Cancha ${((matchNum - 1) % numCourts) + 1}`,
+          equipo_a: sideA,
+          equipo_b: sideB,
+          goles_a: 0,
+          goles_b: 0,
+          timeouts_a: 0,
+          timeouts_b: 0,
+          estado: 'PENDIENTE',
+          segundos_restantes: defaultSec,
+          sotg_evaluaciones: [],
+          agree_a: false,
+          agree_b: false,
+          final_submitted: false,
+          localCreatedAt: nowTs,
+          localUpdatedAt: nowTs
+        });
+        matchNum++;
+      });
+
+      if (!generated.length) {
+        showToast('Selecciona al menos una fase y asegúrate de tener equipos.');
+        return;
+      }
+
+      const blocks = buildScheduleBlocksForTournament(cfg, generated.length);
+      if (blocks.length > (cfg.custom_block_count || 4)) {
+        cfg.custom_block_count = blocks.length;
+      }
+      generated.forEach((g, idx) => {
+        const blk = blocks[Math.floor(idx / numCourts) % blocks.length];
+        g.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
+      });
+
+      const createdMatches = generated.map((g, k) => ({
+        ...g,
+        id_partido: 'P-' + nowTs.toString(36).toUpperCase() + k
+      }));
+      const otherMatches = state.partidos.filter(p => String(p.id_torneo) !== String(cfg.id_torneo));
+      state.partidos = [...otherMatches, ...createdMatches];
+      state.selectedMatchId = createdMatches[0].id_partido;
+      lastGoalScorer = { A: null, B: null };
+      saveState();
+      await resolveAndFillKnockoutBrackets();
+      renderAll();
+      showToast(`Creados ${createdMatches.length} partidos según las fases seleccionadas.`);
+
+      if (state.apiUrl) {
+        try {
+          await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: createdMatches });
+        } catch (e) {}
+      }
+    }
+
+    async function generateSampleFixture() {
+      await createGroupMatchesIntoBlocks();
+    }
+
+    async function postToSheet(payload) {
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function syncQuietly(showFeedback = false) {
+      if (!state.apiUrl) {
+        renderAll({ forceAdminForm: !isEditingAdminForm });
+        return;
+      }
+      const icon = document.getElementById('syncIcon');
+      if (icon) icon.classList.add('fa-spin');
+      try {
+        const res = await fetch(`${state.apiUrl}?action=all&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.ok && json.data) {
+          if (Array.isArray(json.data.config) && json.data.config.length) {
+            state.tournaments = json.data.config.map(c => {
+              const norm = normalizeConfigFromSheet(c);
+              const existingLocal = (state.tournaments || []).find(t => String(t.id_torneo) === String(norm.id_torneo));
+              const keepManualHours = existingLocal && existingLocal.manual_hours_set;
+              const startVal = keepManualHours
+                ? existingLocal.hora_inicio
+                : sanitizeTimeValue(c.hora_inicio || (existingLocal && existingLocal.hora_inicio), '09:00');
+              const endVal = keepManualHours
+                ? existingLocal.hora_termino
+                : sanitizeTimeValue(c.hora_termino || (existingLocal && existingLocal.hora_termino), '19:00');
+
+              return {
+                ...norm,
+                ...(existingLocal ? {
+                  manual_hours_set: existingLocal.manual_hours_set,
+                  custom_block_count: existingLocal.custom_block_count || norm.custom_block_count,
+                  custom_block_pauses: Object.keys(existingLocal.custom_block_pauses || {}).length
+                    ? existingLocal.custom_block_pauses
+                    : norm.custom_block_pauses
+                } : {}),
+                hora_inicio: startVal,
+                hora_termino: endVal
+              };
+            });
+
+            if (!state.tournaments.some(t => String(t.id_torneo) === String(state.activeTournamentId))) {
+              state.activeTournamentId = state.tournaments[0].id_torneo;
+            }
+          }
+
+          if (Array.isArray(json.data.equipos)) state.equipos = json.data.equipos;
+          if (Array.isArray(json.data.jugadores)) state.jugadores = json.data.jugadores;
+
+          if (Array.isArray(json.data.partidos)) {
+            const activeCfg = getActiveConfig();
+            const existingById = new Map((state.partidos || []).map(p => [String(p.id_partido), p]));
+            const deletedIds = new Set(state.deletedMatchIds || []);
+
+            const mergedRemote = json.data.partidos
+              .filter(p => !deletedIds.has(String(p.id_partido)))
+              .map(p => {
+                const localP = existingById.get(String(p.id_partido));
+                let sotgArr = Array.isArray(p.sotg_evaluaciones) ? p.sotg_evaluaciones : [];
+                if (!sotgArr.length && p.sotg_json) {
+                  try {
+                    const parsed = JSON.parse(p.sotg_json);
+                    if (Array.isArray(parsed)) sotgArr = parsed;
+                  } catch (e) {}
+                }
+                if (!sotgArr.length && localP && Array.isArray(localP.sotg_evaluaciones)) {
+                  sotgArr = localP.sotg_evaluaciones;
+                }
+
+                const remoteGa = Number(p.goles_a) || 0;
+                const remoteGb = Number(p.goles_b) || 0;
+                const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
+                const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
+                const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 3600000);
+
+                return {
+                  ...p,
+                  id_torneo: p.id_torneo || activeCfg.id_torneo,
+                  bloque_horario: recentlyEdited
+                    ? localP.bloque_horario
+                    : sanitizeTimeValue(p.bloque_horario || (localP && localP.bloque_horario), '09:00'),
+                  fecha_jornada: recentlyEdited
+                    ? (localP.fecha_jornada || 'Fecha 1')
+                    : (p.fecha_jornada || (localP && localP.fecha_jornada) || 'Fecha 1'),
+                  cancha: recentlyEdited
+                    ? (localP.cancha || 'Cancha 1')
+                    : (p.cancha || (localP && localP.cancha) || 'Cancha 1'),
+                  equipo_a: recentlyEdited ? localP.equipo_a : p.equipo_a,
+                  equipo_b: recentlyEdited ? localP.equipo_b : p.equipo_b,
+                  goles_a: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGa > remoteGa ? localGa : remoteGa,
+                  goles_b: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGb > remoteGb ? localGb : remoteGb,
+                  timeouts_a: Number(p.timeouts_a) || 0,
+                  timeouts_b: Number(p.timeouts_b) || 0,
+                  segundos_restantes: Number(p.segundos_restantes) || ((Number(activeCfg.duracion_min) || 15) * 60),
+                  sotg_evaluaciones: sotgArr
+                };
+              });
+
+            const remoteIds = new Set(mergedRemote.map(m => String(m.id_partido)));
+            const pendingLocalOnly = (state.partidos || []).filter(m =>
+              !remoteIds.has(String(m.id_partido)) &&
+              !deletedIds.has(String(m.id_partido)) &&
+              m.localCreatedAt
+            );
+            state.partidos = [...mergedRemote, ...pendingLocalOnly];
+          }
+
+          if (Array.isArray(json.data.eventos)) state.eventos = json.data.eventos;
+          saveState();
+          renderAll({ forceAdminForm: !isEditingAdminForm });
+          if (showFeedback) showToast('Datos actualizados desde el Sheet.');
+        }
+      } catch (e) {
+      } finally {
+        if (icon) icon.classList.remove('fa-spin');
+      }
+    }
+
+    (function init() {
+      const adminForm = document.getElementById('adminConfigForm');
+      if (adminForm) {
+        adminForm.addEventListener('input', () => { isEditingAdminForm = true; });
+        adminForm.addEventListener('change', () => { isEditingAdminForm = true; });
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const roleParam = (params.get('rol') || '').toLowerCase();
+      const torneoParam = params.get('torneo');
+      if (torneoParam) {
+        state.activeTournamentId = torneoParam;
+      }
+      isLockedRole = params.get('bloqueado') === '1';
+      const initialRole = ['publico', 'capitan', 'planillero', 'admin'].includes(roleParam) ? roleParam : 'publico';
+      applyRoleView(initialRole);
+      renderAll({ forceAdminForm: true });
+      if (state.apiUrl) {
+        syncQuietly(false);
+        renderAutoSyncButton();
+        startAutoSyncLoop();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -78,12 +78,14 @@
         </button>
       </nav>
 
-      <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5 shrink-0">
-        <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden sm:inline">Actualizar</span>
-      </button>
-      <button type="button" id="btnToggleAutoSync" onclick="toggleAutoSync()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-lg transition shrink-0">
-        Auto-Sync: ON
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnToggleAutoSync" onclick="toggleAutoSync()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-2 rounded-lg transition">
+          Auto-Sync: ON
+        </button>
+        <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden sm:inline">Actualizar</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -91,7 +93,7 @@
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
-    <!-- VISTA 1: TORNEO -->
+    <!-- ==================== VISTA 1: TORNEO ==================== -->
     <section id="view-publico" class="role-view space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex items-start sm:items-center gap-3 sm:gap-4">
@@ -265,6 +267,7 @@
         </div>
       </div>
     </section>
+
     <!-- ==================== VISTA 2: CAPITANES ==================== -->
     <section id="view-capitan" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -721,6 +724,7 @@
         </div>
       </div>
     </section>
+
     <!-- ==================== VISTA 4: ADMINISTRADOR ==================== -->
     <section id="view-admin" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1032,7 +1036,7 @@
   </main>
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_sheet_only_v4';
+    const STORAGE_KEY = 'ultileague_state_sheet_only_v5';
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
       'Todos contra Todos (Round Robin)',
@@ -1273,6 +1277,7 @@
         collapsedCards: { tables: false, schedule: false, history: false },
         expandedMatchIds: {},
         expandedHistoryTeams: {},
+        deletedMatchIds: [],
         tournaments: [],
         equipos: [],
         jugadores: [],
@@ -1287,6 +1292,8 @@
     if (!state.collapsedCards) state.collapsedCards = { tables: false, schedule: false, history: false };
     if (!state.expandedMatchIds) state.expandedMatchIds = {};
     if (!state.expandedHistoryTeams) state.expandedHistoryTeams = {};
+    if (!Array.isArray(state.deletedMatchIds)) state.deletedMatchIds = [];
+
     let activeRole = 'publico';
     let isLockedRole = false;
     let isEditingAdminForm = false;
@@ -1297,6 +1304,46 @@
     let lastGoalScorer = { A: null, B: null };
     let mainClockInterval = null;
     let auxCountdownInterval = null;
+    let autoSyncEnabled = true;
+    let autoSyncTimerId = null;
+
+    function toggleAutoSync() {
+      autoSyncEnabled = !autoSyncEnabled;
+      if (autoSyncEnabled) {
+        startAutoSyncLoop();
+        showToast('Auto-actualización cada 15s activada.');
+      } else {
+        stopAutoSyncLoop();
+        showToast('Auto-actualización pausada mientras editas.');
+      }
+      renderAutoSyncButton();
+    }
+
+    function startAutoSyncLoop() {
+      stopAutoSyncLoop();
+      if (!autoSyncEnabled || !state.apiUrl) return;
+      autoSyncTimerId = setInterval(() => {
+        if (autoSyncEnabled && !isEditingAdminForm) {
+          syncQuietly(false);
+        }
+      }, 15000);
+    }
+
+    function stopAutoSyncLoop() {
+      if (autoSyncTimerId) {
+        clearInterval(autoSyncTimerId);
+        autoSyncTimerId = null;
+      }
+    }
+
+    function renderAutoSyncButton() {
+      const btn = document.getElementById('btnToggleAutoSync');
+      if (!btn) return;
+      btn.textContent = autoSyncEnabled ? 'Auto-Sync: ON' : 'Auto-Sync: PAUSA';
+      btn.className = autoSyncEnabled
+        ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-2 rounded-lg transition shrink-0'
+        : 'bg-amber-500 hover:bg-amber-600 text-navy font-bold text-xs px-2.5 py-2 rounded-lg transition shrink-0';
+    }
 
     function loadState() {
       try {
@@ -1660,6 +1707,7 @@
     function renderAll(opts = {}) {
       const cfg = getActiveConfig();
       renderTournamentSelector();
+      renderAutoSyncButton();
 
       applyLogoImg(document.getElementById('headerTorneoLogo'), cfg.logo_torneo_url);
       applyLogoImg(document.getElementById('pubTorneoLogo'), cfg.logo_torneo_url);
@@ -3094,71 +3142,6 @@
     }
 
     async function deleteMatchById(matchId) {
-      const idx = state.partidos.findIndex(p => String(p.id_partido) === String(matchId));
-      if (idx === -1) return;
-      state.partidos.splice(idx, 1);
-      if (String(state.selectedMatchId) === String(matchId)) {
-        const remaining = getTournamentMatches();
-        state.selectedMatchId = remaining.length ? remaining[0].id_partido : '';
-      }
-      saveState();
-      renderAll();
-      showToast('Partido eliminado.');
-
-      if (state.apiUrl && matchId) {
-        try {
-          await postToSheet({
-            action: 'deleteRow',
-            sheet: 'Partidos',
-            idColumn: 'id_partido',
-            idValue: matchId
-          });
-        } catch (e) {}
-      }
-    }
-
-    let autoSyncEnabled = true;
-    let autoSyncTimerId = null;
-
-    function toggleAutoSync() {
-      autoSyncEnabled = !autoSyncEnabled;
-      if (autoSyncEnabled) {
-        startAutoSyncLoop();
-        showToast('Auto-actualización cada 15s activada.');
-      } else {
-        stopAutoSyncLoop();
-        showToast('Auto-actualización pausada mientras editas.');
-      }
-      renderAutoSyncButton();
-    }
-
-    function startAutoSyncLoop() {
-      stopAutoSyncLoop();
-      if (!autoSyncEnabled || !state.apiUrl) return;
-      autoSyncTimerId = setInterval(() => {
-        if (autoSyncEnabled && !isEditingAdminForm) {
-          syncQuietly(false);
-        }
-      }, 15000);
-    }
-
-    function stopAutoSyncLoop() {
-      if (autoSyncTimerId) {
-        clearInterval(autoSyncTimerId);
-        autoSyncTimerId = null;
-      }
-    }
-
-    function renderAutoSyncButton() {
-      const btn = document.getElementById('btnToggleAutoSync');
-      if (!btn) return;
-      btn.textContent = autoSyncEnabled ? 'Auto-Sync: ON' : 'Auto-Sync: PAUSA';
-      btn.className = autoSyncEnabled
-        ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-lg transition shrink-0'
-        : 'bg-amber-500 hover:bg-amber-600 text-navy font-bold text-xs px-3 py-2 rounded-lg transition shrink-0';
-    }
-
-    async function deleteMatchById(matchId) {
       if (!state.deletedMatchIds) state.deletedMatchIds = [];
       if (!state.deletedMatchIds.includes(String(matchId))) {
         state.deletedMatchIds.push(String(matchId));
@@ -3182,6 +3165,32 @@
           });
         } catch (e) {}
       }
+    }
+
+    function renderAdminPreviousTeams() {
+      const bar = document.getElementById('adminPreviousTeamsBar');
+      if (!bar) return;
+      const currentTeamNames = new Set(getTournamentTeams().map(e => e.nombre_equipo.toLowerCase()));
+      const prevMap = new Map();
+      (state.equipos || []).forEach(eq => {
+        const key = eq.nombre_equipo.toLowerCase();
+        if (!currentTeamNames.has(key) && !prevMap.has(key)) {
+          prevMap.set(key, eq);
+        }
+      });
+
+      const list = Array.from(prevMap.values());
+      if (!list.length) {
+        bar.innerHTML = '<span class="text-xs text-navy/60">No hay equipos previos adicionales en el Sheet.</span>';
+        return;
+      }
+
+      bar.innerHTML = list.map(eq => `
+        <button type="button" onclick="preloadPreviousTeam('${eq.nombre_equipo.replace(/'/g, "\\'")}')"
+          class="text-xs font-bold px-3 py-1.5 rounded-xl bg-cream hover:bg-steel/30 text-navy border border-steel/40 transition">
+          + ${eq.nombre_equipo}
+        </button>
+      `).join('');
     }
 
     async function preloadPreviousTeam(teamName) {
@@ -3280,12 +3289,12 @@
 
     function handleBracketDragStart(e, colIdx, itemIdx) {
       draggedBracketInfo = { colIdx, itemIdx };
-      e.dataTransfer.effectAllowed = 'move';
+      if (e && e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
     }
 
     function handleBracketDragOver(e) {
       e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
       const target = e.currentTarget;
       if (target) target.classList.add('drag-over');
     }
@@ -3462,11 +3471,6 @@
     }
 
     function handleTeamCardDragStart(e, teamName) {
-      if (typeof draggedTeamName === 'undefined') {
-      var draggedTeamName = null;
-    }
-
-    function handleTeamCardDragStart(e, teamName) {
       draggedTeamName = String(teamName || '').trim();
       draggedMatchId = null;
       if (e && e.dataTransfer) {
@@ -3474,217 +3478,6 @@
         try {
           e.dataTransfer.setData('text/plain', draggedTeamName);
         } catch (err) {}
-      }
-    }
-
-    function handleMatchCardDragStart(e, matchId) {
-      draggedMatchId = matchId;
-      draggedTeamName = null;
-      if (e && e.dataTransfer) {
-        e.dataTransfer.effectAllowed = 'move';
-        try {
-          e.dataTransfer.setData('text/plain', String(matchId));
-        } catch (err) {}
-      }
-    }
-
-    function handleMatchBlockDragOver(e) {
-      e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-      const el = e.currentTarget;
-      if (el) el.classList.add('drag-over');
-    }
-
-    function handleMatchOnCardDragOver(e) {
-      e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-      const el = e.currentTarget;
-      if (el) el.classList.add('drag-over');
-    }
-
-    async function handleMatchOnCardDrop(e, targetMatchId, blockStartTime) {
-      e.preventDefault();
-      e.stopPropagation();
-      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-
-      let teamName = draggedTeamName;
-      if (!teamName && e && e.dataTransfer) {
-        try {
-          const dt = e.dataTransfer.getData('text/plain');
-          if (dt && !String(dt).startsWith('P-')) teamName = dt;
-        } catch (err) {}
-      }
-      draggedTeamName = null;
-      if (!teamName) return;
-
-      const cleanBlock = sanitizeTimeValue(blockStartTime, '09:00');
-      const cfg = getActiveConfig();
-      const targetMatch = (state.partidos || []).find(p => String(p.id_partido) === String(targetMatchId));
-      if (!targetMatch) return;
-
-      const rivalMissing = !targetMatch.equipo_b || targetMatch.equipo_b === 'Por asignar';
-      if (rivalMissing && targetMatch.equipo_a !== teamName) {
-        targetMatch.equipo_b = teamName;
-        targetMatch.localUpdatedAt = Date.now();
-        saveState();
-        renderAll();
-        showToast(`${teamName} asignado como rival de ${targetMatch.equipo_a}.`);
-        if (state.apiUrl) {
-          postToSheet({
-            action: 'updateRow',
-            sheet: 'Partidos',
-            idColumn: 'id_partido',
-            idValue: targetMatch.id_partido,
-            data: { equipo_b: teamName }
-          }).catch(() => {});
-        }
-        return;
-      }
-
-      const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
-      const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
-      const newMatch = {
-        id_partido: newId,
-        id_torneo: cfg.id_torneo,
-        ronda: targetMatch.ronda || 'Bloque Manual',
-        fecha_jornada: targetMatch.fecha_jornada || 'Fecha 1',
-        bloque_horario: cleanBlock,
-        cancha: targetMatch.cancha || 'Cancha 1',
-        equipo_a: teamName,
-        equipo_b: 'Por asignar',
-        goles_a: 0,
-        goles_b: 0,
-        timeouts_a: 0,
-        timeouts_b: 0,
-        estado: 'PENDIENTE',
-        segundos_restantes: defaultSec,
-        sotg_evaluaciones: [],
-        agree_a: false,
-        agree_b: false,
-        final_submitted: false,
-        localCreatedAt: Date.now(),
-        localUpdatedAt: Date.now()
-      };
-
-      const idxTarget = (state.partidos || []).findIndex(p => String(p.id_partido) === String(targetMatchId));
-      if (idxTarget >= 0) state.partidos.splice(idxTarget + 1, 0, newMatch);
-      else state.partidos.push(newMatch);
-
-      if (!state.selectedMatchId) state.selectedMatchId = newId;
-      saveState();
-      renderAll();
-      showToast(`Nuevo partido creado con ${teamName} en ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
-      if (state.apiUrl) {
-        postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
-      }
-    }
-
-    async function handleMatchBlockDrop(e, targetStartTime, position = 'end') {
-      e.preventDefault();
-      e.stopPropagation();
-      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-
-      const cleanBlock = sanitizeTimeValue(targetStartTime, '09:00');
-      const cfg = getActiveConfig();
-      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
-
-      let teamName = draggedTeamName;
-      if (!teamName && e && e.dataTransfer) {
-        try {
-          const dt = e.dataTransfer.getData('text/plain');
-          if (dt && !String(dt).startsWith('P-')) teamName = dt;
-        } catch (err) {}
-      }
-
-      if (teamName) {
-        draggedTeamName = null;
-        if (!cfg.id_torneo) {
-          showToast('Selecciona o crea un torneo primero.');
-          return;
-        }
-
-        const tMatches = getTournamentMatches();
-        const existingInBlock = tMatches.filter(p => sanitizeTimeValue(p.bloque_horario, cleanBlock) === cleanBlock);
-        const openMatch = existingInBlock.find(p => (!p.equipo_b || p.equipo_b === 'Por asignar') && p.equipo_a !== teamName);
-
-        if (openMatch && position === 'end') {
-          openMatch.equipo_b = teamName;
-          openMatch.localUpdatedAt = Date.now();
-          saveState();
-          renderAll();
-          showToast(`${teamName} asignado como rival de ${openMatch.equipo_a}.`);
-          if (state.apiUrl) {
-            postToSheet({
-              action: 'updateRow',
-              sheet: 'Partidos',
-              idColumn: 'id_partido',
-              idValue: openMatch.id_partido,
-              data: { equipo_b: teamName }
-            }).catch(() => {});
-          }
-          return;
-        }
-
-        const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
-        const courtName = `Cancha ${(existingInBlock.length % numCourts) + 1}`;
-        const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
-
-        const newMatch = {
-          id_partido: newId,
-          id_torneo: cfg.id_torneo,
-          ronda: 'Bloque Manual',
-          fecha_jornada: 'Fecha 1',
-          bloque_horario: cleanBlock,
-          cancha: courtName,
-          equipo_a: teamName,
-          equipo_b: 'Por asignar',
-          goles_a: 0,
-          goles_b: 0,
-          timeouts_a: 0,
-          timeouts_b: 0,
-          estado: 'PENDIENTE',
-          segundos_restantes: defaultSec,
-          sotg_evaluaciones: [],
-          agree_a: false,
-          agree_b: false,
-          final_submitted: false,
-          localCreatedAt: Date.now(),
-          localUpdatedAt: Date.now()
-        };
-
-        if (position === 'top') state.partidos.unshift(newMatch);
-        else state.partidos.push(newMatch);
-        if (!state.selectedMatchId) state.selectedMatchId = newId;
-
-        saveState();
-        renderAll();
-        showToast(`${teamName} agregado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)} (${courtName}).`);
-
-        if (state.apiUrl) {
-          postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
-        }
-        return;
-      }
-
-      if (!draggedMatchId) return;
-      const m = (state.partidos || []).find(p => String(p.id_partido) === String(draggedMatchId));
-      draggedMatchId = null;
-      if (!m) return;
-
-      m.bloque_horario = cleanBlock;
-      m.localUpdatedAt = Date.now();
-      saveState();
-      renderAll();
-      showToast(`${m.equipo_a} vs ${m.equipo_b} movido a ${getMatchTimeRangeLabel(m, cfg)}.`);
-
-      if (state.apiUrl && m.id_partido) {
-        postToSheet({
-          action: 'updateRow',
-          sheet: 'Partidos',
-          idColumn: 'id_partido',
-          idValue: m.id_partido,
-          data: { bloque_horario: cleanBlock }
-        }).catch(() => {});
       }
     }
 
@@ -3847,14 +3640,12 @@
     }
 
     async function updateMatchTeam(matchId, field, newTeamName) {
-      const m = state.partidos.find(p => String(p.id_partido) === String(matchId));
+      const m = (state.partidos || []).find(p => String(p.id_partido) === String(matchId));
       if (!m) return;
       m[field] = newTeamName;
       m.localUpdatedAt = Date.now();
       saveState();
-      renderAdminMatchDates();
-      renderPublicMatches();
-      renderScorerView();
+      renderAll();
 
       if (state.apiUrl && m.id_partido) {
         try {
@@ -3872,19 +3663,24 @@
     function handleMatchCardDragStart(e, matchId) {
       draggedMatchId = matchId;
       draggedTeamName = null;
-      e.dataTransfer.effectAllowed = 'move';
+      if (e && e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try {
+          e.dataTransfer.setData('text/plain', String(matchId));
+        } catch (err) {}
+      }
     }
 
     function handleMatchBlockDragOver(e) {
       e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
       const el = e.currentTarget;
       if (el) el.classList.add('drag-over');
     }
 
     function handleMatchOnCardDragOver(e) {
       e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
       const el = e.currentTarget;
       if (el) el.classList.add('drag-over');
     }
@@ -3893,73 +3689,76 @@
       e.preventDefault();
       e.stopPropagation();
       document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+
+      let teamName = draggedTeamName;
+      if (!teamName && e && e.dataTransfer) {
+        try {
+          const dt = e.dataTransfer.getData('text/plain');
+          if (dt && !String(dt).startsWith('P-')) teamName = dt;
+        } catch (err) {}
+      }
+      draggedTeamName = null;
+      if (!teamName) return;
+
       const cleanBlock = sanitizeTimeValue(blockStartTime, '09:00');
       const cfg = getActiveConfig();
+      const targetMatch = (state.partidos || []).find(p => String(p.id_partido) === String(targetMatchId));
+      if (!targetMatch) return;
 
-      if (draggedTeamName) {
-        const teamName = draggedTeamName;
-        draggedTeamName = null;
-        const targetMatch = state.partidos.find(p => String(p.id_partido) === String(targetMatchId));
-        if (!targetMatch) return;
-
-        // Si el partido tiene rival pendiente y el equipo es distinto, lo asigna como rival en ese mismo partido
-        const rivalMissing = !targetMatch.equipo_b || targetMatch.equipo_b === 'Por asignar';
-        if (rivalMissing && targetMatch.equipo_a !== teamName) {
-          targetMatch.equipo_b = teamName;
-          targetMatch.localUpdatedAt = Date.now();
-          saveState();
-          renderAdminMatchDates();
-          renderPublicMatches();
-          renderScorerView();
-          showToast(`${teamName} asignado como rival de ${targetMatch.equipo_a}.`);
-          if (state.apiUrl) {
-            postToSheet({
-              action: 'updateRow',
-              sheet: 'Partidos',
-              idColumn: 'id_partido',
-              idValue: targetMatch.id_partido,
-              data: { equipo_b: teamName }
-            }).catch(() => {});
-          }
-          return;
-        }
-
-        // Si ya está completo, crea un partido NUEVO debajo sin borrar el existente
-        const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
-        const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
-        const newMatch = {
-          id_partido: newId,
-          id_torneo: cfg.id_torneo,
-          ronda: targetMatch.ronda || 'Bloque Manual',
-          fecha_jornada: targetMatch.fecha_jornada || 'Fecha 1',
-          bloque_horario: cleanBlock,
-          cancha: targetMatch.cancha || 'Cancha 1',
-          equipo_a: teamName,
-          equipo_b: 'Por asignar',
-          goles_a: 0,
-          goles_b: 0,
-          timeouts_a: 0,
-          timeouts_b: 0,
-          estado: 'PENDIENTE',
-          segundos_restantes: defaultSec,
-          sotg_evaluaciones: [],
-          agree_a: false,
-          agree_b: false,
-          final_submitted: false,
-          localCreatedAt: Date.now(),
-          localUpdatedAt: Date.now()
-        };
-
-        const idxTarget = state.partidos.findIndex(p => String(p.id_partido) === String(targetMatchId));
-        state.partidos.splice(idxTarget + 1, 0, newMatch);
+      const rivalMissing = !targetMatch.equipo_b || targetMatch.equipo_b === 'Por asignar';
+      if (rivalMissing && targetMatch.equipo_a !== teamName) {
+        targetMatch.equipo_b = teamName;
+        targetMatch.localUpdatedAt = Date.now();
         saveState();
-        renderAdminMatchDates();
-        renderPublicMatches();
-        renderScorerView();
-        showToast(`Nuevo partido creado con ${teamName} en ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
+        renderAll();
+        showToast(`${teamName} asignado como rival de ${targetMatch.equipo_a}.`);
         if (state.apiUrl) {
-          postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
+          postToSheet({
+            action: 'updateRow',
+            sheet: 'Partidos',
+            idColumn: 'id_partido',
+            idValue: targetMatch.id_partido,
+            data: { equipo_b: teamName }
+          }).catch(() => {});
         }
+        return;
+      }
+
+      const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+      const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
+      const newMatch = {
+        id_partido: newId,
+        id_torneo: cfg.id_torneo,
+        ronda: targetMatch.ronda || 'Bloque Manual',
+        fecha_jornada: targetMatch.fecha_jornada || 'Fecha 1',
+        bloque_horario: cleanBlock,
+        cancha: targetMatch.cancha || 'Cancha 1',
+        equipo_a: teamName,
+        equipo_b: 'Por asignar',
+        goles_a: 0,
+        goles_b: 0,
+        timeouts_a: 0,
+        timeouts_b: 0,
+        estado: 'PENDIENTE',
+        segundos_restantes: defaultSec,
+        sotg_evaluaciones: [],
+        agree_a: false,
+        agree_b: false,
+        final_submitted: false,
+        localCreatedAt: Date.now(),
+        localUpdatedAt: Date.now()
+      };
+
+      const idxTarget = (state.partidos || []).findIndex(p => String(p.id_partido) === String(targetMatchId));
+      if (idxTarget >= 0) state.partidos.splice(idxTarget + 1, 0, newMatch);
+      else state.partidos.push(newMatch);
+
+      if (!state.selectedMatchId) state.selectedMatchId = newId;
+      saveState();
+      renderAll();
+      showToast(`Nuevo partido creado con ${teamName} en ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
+      if (state.apiUrl) {
+        postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
       }
     }
 
@@ -3971,8 +3770,15 @@
       const cfg = getActiveConfig();
       const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
 
-      if (draggedTeamName) {
-        const teamName = draggedTeamName;
+      let teamName = draggedTeamName;
+      if (!teamName && e && e.dataTransfer) {
+        try {
+          const dt = e.dataTransfer.getData('text/plain');
+          if (dt && !String(dt).startsWith('P-')) teamName = dt;
+        } catch (err) {}
+      }
+
+      if (teamName) {
         draggedTeamName = null;
         if (!cfg.id_torneo) {
           showToast('Selecciona o crea un torneo primero.');
@@ -4031,6 +3837,7 @@
         if (position === 'top') state.partidos.unshift(newMatch);
         else state.partidos.push(newMatch);
         if (!state.selectedMatchId) state.selectedMatchId = newId;
+
         saveState();
         renderAll();
         showToast(`${teamName} agregado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)} (${courtName}).`);
@@ -4042,16 +3849,14 @@
       }
 
       if (!draggedMatchId) return;
-      const m = state.partidos.find(p => String(p.id_partido) === String(draggedMatchId));
+      const m = (state.partidos || []).find(p => String(p.id_partido) === String(draggedMatchId));
       draggedMatchId = null;
       if (!m) return;
 
       m.bloque_horario = cleanBlock;
       m.localUpdatedAt = Date.now();
       saveState();
-      renderAdminMatchDates();
-      renderPublicMatches();
-      renderScorerView();
+      renderAll();
       showToast(`${m.equipo_a} vs ${m.equipo_b} movido a ${getMatchTimeRangeLabel(m, cfg)}.`);
 
       if (state.apiUrl && m.id_partido) {
@@ -4066,14 +3871,12 @@
     }
 
     function setMatchScheduleManual(matchId, field, val) {
-      const m = state.partidos.find(p => String(p.id_partido) === String(matchId));
+      const m = (state.partidos || []).find(p => String(p.id_partido) === String(matchId));
       if (!m) return;
       m[field] = val;
       m.localUpdatedAt = Date.now();
       saveState();
-      renderAdminMatchDates();
-      renderPublicMatches();
-      renderScorerView();
+      renderAll();
 
       if (state.apiUrl && m.id_partido) {
         postToSheet({
@@ -4370,7 +4173,7 @@
                 const remoteGb = Number(p.goles_b) || 0;
                 const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
                 const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
-                const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 1800000);
+                const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 3600000);
 
                 return {
                   ...p,

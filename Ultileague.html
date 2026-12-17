@@ -3462,9 +3462,230 @@
     }
 
     function handleTeamCardDragStart(e, teamName) {
-      draggedTeamName = teamName;
+      if (typeof draggedTeamName === 'undefined') {
+      var draggedTeamName = null;
+    }
+
+    function handleTeamCardDragStart(e, teamName) {
+      draggedTeamName = String(teamName || '').trim();
       draggedMatchId = null;
-      e.dataTransfer.effectAllowed = 'move';
+      if (e && e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try {
+          e.dataTransfer.setData('text/plain', draggedTeamName);
+        } catch (err) {}
+      }
+    }
+
+    function handleMatchCardDragStart(e, matchId) {
+      draggedMatchId = matchId;
+      draggedTeamName = null;
+      if (e && e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try {
+          e.dataTransfer.setData('text/plain', String(matchId));
+        } catch (err) {}
+      }
+    }
+
+    function handleMatchBlockDragOver(e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const el = e.currentTarget;
+      if (el) el.classList.add('drag-over');
+    }
+
+    function handleMatchOnCardDragOver(e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const el = e.currentTarget;
+      if (el) el.classList.add('drag-over');
+    }
+
+    async function handleMatchOnCardDrop(e, targetMatchId, blockStartTime) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+
+      let teamName = draggedTeamName;
+      if (!teamName && e && e.dataTransfer) {
+        try {
+          const dt = e.dataTransfer.getData('text/plain');
+          if (dt && !String(dt).startsWith('P-')) teamName = dt;
+        } catch (err) {}
+      }
+      draggedTeamName = null;
+      if (!teamName) return;
+
+      const cleanBlock = sanitizeTimeValue(blockStartTime, '09:00');
+      const cfg = getActiveConfig();
+      const targetMatch = (state.partidos || []).find(p => String(p.id_partido) === String(targetMatchId));
+      if (!targetMatch) return;
+
+      const rivalMissing = !targetMatch.equipo_b || targetMatch.equipo_b === 'Por asignar';
+      if (rivalMissing && targetMatch.equipo_a !== teamName) {
+        targetMatch.equipo_b = teamName;
+        targetMatch.localUpdatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`${teamName} asignado como rival de ${targetMatch.equipo_a}.`);
+        if (state.apiUrl) {
+          postToSheet({
+            action: 'updateRow',
+            sheet: 'Partidos',
+            idColumn: 'id_partido',
+            idValue: targetMatch.id_partido,
+            data: { equipo_b: teamName }
+          }).catch(() => {});
+        }
+        return;
+      }
+
+      const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+      const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
+      const newMatch = {
+        id_partido: newId,
+        id_torneo: cfg.id_torneo,
+        ronda: targetMatch.ronda || 'Bloque Manual',
+        fecha_jornada: targetMatch.fecha_jornada || 'Fecha 1',
+        bloque_horario: cleanBlock,
+        cancha: targetMatch.cancha || 'Cancha 1',
+        equipo_a: teamName,
+        equipo_b: 'Por asignar',
+        goles_a: 0,
+        goles_b: 0,
+        timeouts_a: 0,
+        timeouts_b: 0,
+        estado: 'PENDIENTE',
+        segundos_restantes: defaultSec,
+        sotg_evaluaciones: [],
+        agree_a: false,
+        agree_b: false,
+        final_submitted: false,
+        localCreatedAt: Date.now(),
+        localUpdatedAt: Date.now()
+      };
+
+      const idxTarget = (state.partidos || []).findIndex(p => String(p.id_partido) === String(targetMatchId));
+      if (idxTarget >= 0) state.partidos.splice(idxTarget + 1, 0, newMatch);
+      else state.partidos.push(newMatch);
+
+      if (!state.selectedMatchId) state.selectedMatchId = newId;
+      saveState();
+      renderAll();
+      showToast(`Nuevo partido creado con ${teamName} en ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
+      if (state.apiUrl) {
+        postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
+      }
+    }
+
+    async function handleMatchBlockDrop(e, targetStartTime, position = 'end') {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+
+      const cleanBlock = sanitizeTimeValue(targetStartTime, '09:00');
+      const cfg = getActiveConfig();
+      const numCourts = Math.max(1, Math.min(20, Number(cfg.num_canchas) || 2));
+
+      let teamName = draggedTeamName;
+      if (!teamName && e && e.dataTransfer) {
+        try {
+          const dt = e.dataTransfer.getData('text/plain');
+          if (dt && !String(dt).startsWith('P-')) teamName = dt;
+        } catch (err) {}
+      }
+
+      if (teamName) {
+        draggedTeamName = null;
+        if (!cfg.id_torneo) {
+          showToast('Selecciona o crea un torneo primero.');
+          return;
+        }
+
+        const tMatches = getTournamentMatches();
+        const existingInBlock = tMatches.filter(p => sanitizeTimeValue(p.bloque_horario, cleanBlock) === cleanBlock);
+        const openMatch = existingInBlock.find(p => (!p.equipo_b || p.equipo_b === 'Por asignar') && p.equipo_a !== teamName);
+
+        if (openMatch && position === 'end') {
+          openMatch.equipo_b = teamName;
+          openMatch.localUpdatedAt = Date.now();
+          saveState();
+          renderAll();
+          showToast(`${teamName} asignado como rival de ${openMatch.equipo_a}.`);
+          if (state.apiUrl) {
+            postToSheet({
+              action: 'updateRow',
+              sheet: 'Partidos',
+              idColumn: 'id_partido',
+              idValue: openMatch.id_partido,
+              data: { equipo_b: teamName }
+            }).catch(() => {});
+          }
+          return;
+        }
+
+        const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
+        const courtName = `Cancha ${(existingInBlock.length % numCourts) + 1}`;
+        const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
+
+        const newMatch = {
+          id_partido: newId,
+          id_torneo: cfg.id_torneo,
+          ronda: 'Bloque Manual',
+          fecha_jornada: 'Fecha 1',
+          bloque_horario: cleanBlock,
+          cancha: courtName,
+          equipo_a: teamName,
+          equipo_b: 'Por asignar',
+          goles_a: 0,
+          goles_b: 0,
+          timeouts_a: 0,
+          timeouts_b: 0,
+          estado: 'PENDIENTE',
+          segundos_restantes: defaultSec,
+          sotg_evaluaciones: [],
+          agree_a: false,
+          agree_b: false,
+          final_submitted: false,
+          localCreatedAt: Date.now(),
+          localUpdatedAt: Date.now()
+        };
+
+        if (position === 'top') state.partidos.unshift(newMatch);
+        else state.partidos.push(newMatch);
+        if (!state.selectedMatchId) state.selectedMatchId = newId;
+
+        saveState();
+        renderAll();
+        showToast(`${teamName} agregado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)} (${courtName}).`);
+
+        if (state.apiUrl) {
+          postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
+        }
+        return;
+      }
+
+      if (!draggedMatchId) return;
+      const m = (state.partidos || []).find(p => String(p.id_partido) === String(draggedMatchId));
+      draggedMatchId = null;
+      if (!m) return;
+
+      m.bloque_horario = cleanBlock;
+      m.localUpdatedAt = Date.now();
+      saveState();
+      renderAll();
+      showToast(`${m.equipo_a} vs ${m.equipo_b} movido a ${getMatchTimeRangeLabel(m, cfg)}.`);
+
+      if (state.apiUrl && m.id_partido) {
+        postToSheet({
+          action: 'updateRow',
+          sheet: 'Partidos',
+          idColumn: 'id_partido',
+          idValue: m.id_partido,
+          data: { bloque_horario: cleanBlock }
+        }).catch(() => {});
+      }
     }
 
     function renderAdminGroups() {

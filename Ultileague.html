@@ -1723,45 +1723,31 @@
     function buildRoleLink(role) {
       const base = window.location.href.split('?')[0];
       const tid = encodeURIComponent(getActiveConfig().id_torneo || '');
-      const lockPart = role === 'publico' ? '' : '&bloqueado=1';
-      return `${base}?torneo=${tid}&rol=${encodeURIComponent(role)}${lockPart}`;
+      return `${base}?torneo=${tid}&rol=${encodeURIComponent(role)}&bloqueado=1`;
     }
 
     function updateRoleLinksInputs() {
       const capInp = document.getElementById('captainExclusiveLink');
       const scInp = document.getElementById('scorerExclusiveLink');
       const pubInp = document.getElementById('publicGeneralLink');
-      if (capInp) capInp.value = buildRoleLink('capitan');
-      if (scInp) scInp.value = buildRoleLink('planillero');
-      if (pubInp) pubInp.value = buildRoleLink('publico');
+      const linkPub = buildRoleLink('publico');
+      const linkCap = buildRoleLink('capitan');
+      const linkSc = buildRoleLink('planillero');
+      if (pubInp) pubInp.value = linkPub;
+      if (capInp) capInp.value = linkCap;
+      if (scInp) scInp.value = linkSc;
     }
 
-    function copyTextToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Enlace copiado.')).catch(() => {});
-      } else {
-        const tmp = document.createElement('input');
-        tmp.value = text;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        document.body.removeChild(tmp);
-        showToast('Enlace copiado.');
-      }
-    }
-
-    function copyRoleLink(role, inputId) {
+    function copyIsolatedRoleLink(role) {
       const link = buildRoleLink(role);
-      const inp = document.getElementById(inputId);
-      if (inp) inp.value = link;
+      updateRoleLinksInputs();
       copyTextToClipboard(link);
-    }
-
-    function copyPublicGeneralLink() {
-      const link = buildRoleLink('publico');
-      const inp = document.getElementById('publicGeneralLink');
-      if (inp) inp.value = link;
-      copyTextToClipboard(link);
+      const names = {
+        publico: 'Enlace exclusivo de Torneo copiado.',
+        capitan: 'Enlace exclusivo de Capitán copiado.',
+        planillero: 'Enlace exclusivo de Planillero copiado.'
+      };
+      showToast(names[role] || 'Enlace copiado.');
     }
 
     function applyRoleView(role) {
@@ -1771,9 +1757,9 @@
       const nav = document.getElementById('topNav');
 
       const labels = {
-        publico: 'Público / Torneo',
-        capitan: 'Capitán',
-        planillero: 'Planillero',
+        publico: 'Solo Torneo',
+        capitan: 'Solo Capitán',
+        planillero: 'Solo Planillero',
         admin: 'Administrador'
       };
       badge.textContent = labels[role] || 'Torneo';
@@ -1782,8 +1768,11 @@
       const targetView = document.getElementById(`view-${role}`) || document.getElementById('view-publico');
       targetView.classList.remove('hidden');
 
-      if (isLockedRole && (role === 'planillero' || role === 'capitan')) {
-        nav.innerHTML = `<span class="px-3 py-1.5 text-xs font-bold text-cream">Vista: ${labels[role]}</span>`;
+      const params = new URLSearchParams(window.location.search);
+      const lockedByUrl = params.get('bloqueado') === '1' || isLockedRole;
+
+      if (lockedByUrl && (role === 'publico' || role === 'capitan' || role === 'planillero')) {
+        nav.innerHTML = `<span class="px-3 py-1.5 text-xs font-bold text-cream whitespace-nowrap"><i class="fa-solid fa-lock mr-1 text-steel"></i>${labels[role]}</span>`;
       } else {
         nav.innerHTML = `
           <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
@@ -1809,6 +1798,12 @@
           activeBtn.classList.add('bg-crimson', 'text-cream');
         }
       }
+
+      if (clubCard) {
+        clubCard.classList.toggle('hidden', role !== 'admin');
+      }
+      updateRoleLinksInputs();
+    }
 
       if (clubCard) {
         clubCard.classList.toggle('hidden', role !== 'admin');

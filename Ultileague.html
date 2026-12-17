@@ -81,6 +81,9 @@
       <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5 shrink-0">
         <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden sm:inline">Actualizar</span>
       </button>
+      <button type="button" id="btnToggleAutoSync" onclick="toggleAutoSync()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-lg transition shrink-0">
+        Auto-Sync: ON
+      </button>
     </div>
   </header>
 
@@ -3114,30 +3117,71 @@
       }
     }
 
-    function renderAdminPreviousTeams() {
-      const bar = document.getElementById('adminPreviousTeamsBar');
-      if (!bar) return;
-      const currentTeamNames = new Set(getTournamentTeams().map(e => e.nombre_equipo.toLowerCase()));
-      const prevMap = new Map();
-      (state.equipos || []).forEach(eq => {
-        const key = eq.nombre_equipo.toLowerCase();
-        if (!currentTeamNames.has(key) && !prevMap.has(key)) {
-          prevMap.set(key, eq);
-        }
-      });
+    let autoSyncEnabled = true;
+    let autoSyncTimerId = null;
 
-      const list = Array.from(prevMap.values());
-      if (!list.length) {
-        bar.innerHTML = '<span class="text-xs text-navy/60">No hay equipos previos adicionales en el Sheet.</span>';
-        return;
+    function toggleAutoSync() {
+      autoSyncEnabled = !autoSyncEnabled;
+      if (autoSyncEnabled) {
+        startAutoSyncLoop();
+        showToast('Auto-actualización cada 15s activada.');
+      } else {
+        stopAutoSyncLoop();
+        showToast('Auto-actualización pausada mientras editas.');
       }
+      renderAutoSyncButton();
+    }
 
-      bar.innerHTML = list.map(eq => `
-        <button type="button" onclick="preloadPreviousTeam('${eq.nombre_equipo.replace(/'/g, "\\'")}')"
-          class="text-xs font-bold px-3 py-1.5 rounded-xl bg-cream hover:bg-steel/30 text-navy border border-steel/40 transition">
-          + ${eq.nombre_equipo}
-        </button>
-      `).join('');
+    function startAutoSyncLoop() {
+      stopAutoSyncLoop();
+      if (!autoSyncEnabled || !state.apiUrl) return;
+      autoSyncTimerId = setInterval(() => {
+        if (autoSyncEnabled && !isEditingAdminForm) {
+          syncQuietly(false);
+        }
+      }, 15000);
+    }
+
+    function stopAutoSyncLoop() {
+      if (autoSyncTimerId) {
+        clearInterval(autoSyncTimerId);
+        autoSyncTimerId = null;
+      }
+    }
+
+    function renderAutoSyncButton() {
+      const btn = document.getElementById('btnToggleAutoSync');
+      if (!btn) return;
+      btn.textContent = autoSyncEnabled ? 'Auto-Sync: ON' : 'Auto-Sync: PAUSA';
+      btn.className = autoSyncEnabled
+        ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-lg transition shrink-0'
+        : 'bg-amber-500 hover:bg-amber-600 text-navy font-bold text-xs px-3 py-2 rounded-lg transition shrink-0';
+    }
+
+    async function deleteMatchById(matchId) {
+      if (!state.deletedMatchIds) state.deletedMatchIds = [];
+      if (!state.deletedMatchIds.includes(String(matchId))) {
+        state.deletedMatchIds.push(String(matchId));
+      }
+      state.partidos = (state.partidos || []).filter(p => String(p.id_partido) !== String(matchId));
+      if (String(state.selectedMatchId) === String(matchId)) {
+        const remaining = getTournamentMatches();
+        state.selectedMatchId = remaining.length ? remaining[0].id_partido : '';
+      }
+      saveState();
+      renderAll();
+      showToast('Partido eliminado.');
+
+      if (state.apiUrl && matchId) {
+        try {
+          await postToSheet({
+            action: 'deleteRow',
+            sheet: 'Partidos',
+            idColumn: 'id_partido',
+            idValue: matchId
+          });
+        } catch (e) {}
+      }
     }
 
     async function preloadPreviousTeam(teamName) {
@@ -4064,7 +4108,9 @@
                 ...(existingLocal ? {
                   manual_hours_set: existingLocal.manual_hours_set,
                   custom_block_count: existingLocal.custom_block_count || norm.custom_block_count,
-                  custom_block_pauses: Object.keys(existingLocal.custom_block_pauses || {}).length ? existingLocal.custom_block_pauses : norm.custom_block_pauses
+                  custom_block_pauses: Object.keys(existingLocal.custom_block_pauses || {}).length
+                    ? existingLocal.custom_block_pauses
+                    : norm.custom_block_pauses
                 } : {}),
                 hora_inicio: startVal,
                 hora_termino: endVal
@@ -4167,7 +4213,8 @@
       renderAll({ forceAdminForm: true });
       if (state.apiUrl) {
         syncQuietly(false);
-        setInterval(() => syncQuietly(false), 15000);
+        renderAutoSyncButton();
+        startAutoSyncLoop();
       }
     })();
   </script>

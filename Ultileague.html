@@ -269,13 +269,13 @@
     </section>
 
     <!-- ==================== VISTA 2: CAPITANES ==================== -->
-    <section id="view-capitan" class="role-view hidden space-y-5 sm:space-y-6">
+    <section id="view-capitan" class="role-view hidden space-y-4 sm:space-y-5">
       <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5">
             <i class="fa-solid fa-link text-crimson"></i> Enlace Exclusivo para Capitán
           </h3>
-          <p class="text-xs text-navy/70">Comparte este enlace para que el capitán vea solo su vista de capitán y el torneo.</p>
+          <p class="text-xs text-navy/70">Comparte este enlace para que el capitán vea su vista y el torneo.</p>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <input type="text" id="captainExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-3 py-1.5 text-xs font-mono flex-1 sm:w-72" />
@@ -285,19 +285,33 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40">
-          <h3 class="text-base font-extrabold text-navy mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-calendar-days text-crimson"></i> Programación y Resultados Generales
-          </h3>
-          <div id="capScheduleList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
+              <i class="fa-solid fa-calendar-days text-crimson"></i> Programación y Resultados Generales
+            </h3>
+            <button type="button" onclick="toggleCaptainCard('capSchedule')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+              <i id="icon-capSchedule" class="fa-solid fa-chevron-down"></i>
+              <span id="label-capSchedule">Expandir</span>
+            </button>
+          </div>
+          <div id="body-capSchedule" class="hidden space-y-2 max-h-72 overflow-y-auto pt-1">
+            <div id="capScheduleList" class="space-y-2"></div>
+          </div>
         </div>
 
-        <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40">
-          <h3 class="text-base font-extrabold text-navy mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-list-ol text-navy"></i> Resultados Generales (Posiciones)
-          </h3>
-          <div class="overflow-x-auto max-h-72 overflow-y-auto">
+        <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
+              <i class="fa-solid fa-list-ol text-navy"></i> Resultados Generales (Posiciones)
+            </h3>
+            <button type="button" onclick="toggleCaptainCard('capStandings')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+              <i id="icon-capStandings" class="fa-solid fa-chevron-down"></i>
+              <span id="label-capStandings">Expandir</span>
+            </button>
+          </div>
+          <div id="body-capStandings" class="hidden overflow-x-auto max-h-72 overflow-y-auto pt-1">
             <table class="w-full text-xs text-left">
               <thead>
                 <tr class="border-b border-steel/30 text-navy/70 uppercase">
@@ -314,216 +328,227 @@
         </div>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-cream">
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-navy">Inscripción de Equipo</h2>
-            <p class="text-xs sm:text-sm text-navy/75 mt-1">
-              Registra Capitán de Juego y Capitán de Espíritu (contacto opcional) y recibe tu código privado de capitán.
-            </p>
+            <h2 class="text-base sm:text-xl font-extrabold text-navy">Inscripción de Equipo</h2>
+            <p class="text-xs text-navy/70">Registra Capitán de Juego y Capitán de Espíritu (acceso libre por ahora).</p>
           </div>
-          <div id="inscriptionStatusBox" class="px-4 py-2.5 rounded-xl bg-cream border border-steel/50 text-xs font-bold text-navy"></div>
-        </div>
-
-        <form id="captainForm" onsubmit="handleCaptainSubmit(event)" class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-navy mb-1">Nombre del Equipo *</label>
-            <input type="text" id="capTeamName" required placeholder="Ej: Chucao"
-              class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-navy mb-1">Capitán de Juego *</label>
-            <input type="text" id="capGameName" required placeholder="Ej: Valentina Rojas"
-              class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-navy mb-1">Capitán de Espíritu *</label>
-            <input type="text" id="capSpiritName" required placeholder="Ej: Diego Morales"
-              class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-navy mb-1">Teléfono o Correo (opcional)</label>
-            <input type="text" id="capContact" placeholder="Opcional"
-              class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-navy mb-1">URL del Logo / Escudo (opcional)</label>
-            <input type="url" id="capLogoUrl" placeholder="https://.../escudo.png"
-              class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-navy mb-1">Color Camiseta</label>
-            <div class="flex items-center gap-3">
-              <input type="color" id="capColor" value="#0C324A" class="h-10 w-14 rounded-lg border border-steel/50 cursor-pointer" />
-              <span class="text-xs text-navy/70">Color en planilla y tablas.</span>
-            </div>
-          </div>
-
-          <div class="md:col-span-3 flex justify-end">
-            <button type="submit" id="btnSubmitTeam"
-              class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow transition w-full sm:w-auto">
-              <i class="fa-solid fa-paper-plane mr-1.5"></i> Inscribir Equipo
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-cream pb-3">
-          <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
-              <i class="fa-solid fa-lock text-crimson"></i> Gestión de Equipo y Jugadores
-            </h3>
-            <p id="captainAuthHint" class="text-xs text-navy/75">Ingresa tu código de capitán para actualizar color, capitanes, logo o jugadores.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <select id="capManageTeamSelect" onchange="lockCaptainEditor()" class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy flex-1 sm:flex-initial"></select>
-            <input type="password" id="capPinInput" placeholder="Código capitán (ej: CAP-1111)"
-              class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono flex-1 sm:flex-initial" />
-            <button type="button" onclick="unlockCaptainEditor()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-4 py-2 rounded-xl">
-              Validar Acceso
+          <div class="flex items-center gap-2 flex-wrap">
+            <div id="inscriptionStatusBox" class="px-3.5 py-1.5 rounded-xl bg-cream border border-steel/50 text-xs font-bold text-navy"></div>
+            <button type="button" onclick="toggleCaptainCard('capInscription')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
+              <i id="icon-capInscription" class="fa-solid fa-chevron-down"></i>
+              <span id="label-capInscription">Expandir</span>
             </button>
           </div>
         </div>
 
-        <div id="captainRosterPanel" class="hidden space-y-5 pt-1">
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 p-3.5 rounded-xl bg-cream/45 border border-steel/30 text-xs">
+        <div id="body-capInscription" class="hidden pt-2 border-t border-cream">
+          <form id="captainForm" onsubmit="handleCaptainSubmit(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="block font-bold text-navy mb-1">Capitán de Juego</label>
-              <input type="text" id="editCapGame" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+              <label class="block text-xs font-bold text-navy mb-1">Nombre del Equipo *</label>
+              <input type="text" id="capTeamName" required placeholder="Ej: Chucao"
+                class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
             </div>
-            <div>
-              <label class="block font-bold text-navy mb-1">Capitán de Espíritu</label>
-              <input type="text" id="editCapSpirit" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block font-bold text-navy mb-1">Color Camiseta</label>
-              <input type="color" id="editTeamColor" class="h-8 w-full rounded-lg border border-steel/40 bg-white px-1 py-0.5 cursor-pointer" />
-            </div>
-            <div>
-              <label class="block font-bold text-navy mb-1">Logo / Escudo (URL)</label>
-              <input type="url" id="editTeamLogoUrl" placeholder="https://..." class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
-            </div>
-            <div class="flex items-end">
-              <button type="button" onclick="saveTeamDetailsAsCaptain()" class="w-full bg-navy text-cream font-bold px-3 py-1.5 rounded-lg">
-                Guardar Equipo
-              </button>
-            </div>
-          </div>
 
-          <div id="previousPlayersSection" class="p-3.5 rounded-xl bg-cream/45 border border-steel/30 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-xs font-extrabold text-navy">Jugadores de Participaciones Previas</span>
-              <button type="button" onclick="importSelectedPreviousPlayers()" class="bg-steel text-navy font-bold text-[11px] px-3 py-1 rounded-lg">
-                Agregar Seleccionados
-              </button>
-            </div>
-            <div id="previousPlayersCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
-            <div class="sm:col-span-2">
-              <label class="block text-[11px] font-bold text-navy mb-1">Nombre del Jugador</label>
-              <input type="text" id="newPlayerName" placeholder="Nombre y apellido" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs" />
-            </div>
             <div>
-              <label class="block text-[11px] font-bold text-navy mb-1">Número (#)</label>
-              <input type="text" id="newPlayerNumber" placeholder="10" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs" />
+              <label class="block text-xs font-bold text-navy mb-1">Capitán de Juego *</label>
+              <input type="text" id="capGameName" required placeholder="Ej: Valentina Rojas"
+                class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
             </div>
-            <button type="button" onclick="addPlayerAsCaptain()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-4 py-2.5 rounded-xl">
-              <i class="fa-solid fa-plus mr-1"></i> Agregar Casilla
-            </button>
-          </div>
 
-          <div class="p-3.5 rounded-xl bg-cream/35 border border-steel/30 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-navy">Carga Masiva de Jugadores (CSV)</span>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="downloadRosterTemplateCsv()" class="bg-navy text-cream font-bold text-[11px] px-3 py-1.5 rounded-lg">
-                  <i class="fa-solid fa-download mr-1"></i> Descargar CSV
-                </button>
-                <label class="bg-steel text-navy font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer">
-                  <i class="fa-solid fa-file-csv mr-1"></i> Subir CSV
-                  <input type="file" id="csvRosterFileInput" accept=".csv,.txt" onchange="handleCsvFileUpload(event)" class="hidden" />
-                </label>
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1">Capitán de Espíritu *</label>
+              <input type="text" id="capSpiritName" required placeholder="Ej: Diego Morales"
+                class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1">Teléfono o Correo (opcional)</label>
+              <input type="text" id="capContact" placeholder="Opcional"
+                class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1">URL del Logo / Escudo (opcional)</label>
+              <input type="url" id="capLogoUrl" placeholder="https://.../escudo.png"
+                class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1">Color Camiseta</label>
+              <div class="flex items-center gap-3">
+                <input type="color" id="capColor" value="#0C324A" class="h-10 w-14 rounded-lg border border-steel/50 cursor-pointer" />
+                <span class="text-xs text-navy/70">Color en planilla y tablas.</span>
               </div>
             </div>
-            <textarea id="bulkPlayersInput" rows="2" placeholder="Ejemplo: Camila Soto, 7&#10;Tomás Pérez, 14"
-              class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs"></textarea>
-            <div class="flex justify-end">
-              <button type="button" onclick="importBulkPlayersText()" class="bg-navy text-cream font-bold text-xs px-4 py-1.5 rounded-lg">
-                Cargar Lista Masiva
+
+            <div class="md:col-span-3 flex justify-end">
+              <button type="submit" id="btnSubmitTeam"
+                class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow transition w-full sm:w-auto">
+                <i class="fa-solid fa-paper-plane mr-1.5"></i> Inscribir Equipo
               </button>
             </div>
-          </div>
-
-          <div id="captainPlayersEditableList" class="space-y-2"></div>
+          </form>
         </div>
       </div>
 
       <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
-        <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
-            <i class="fa-solid fa-award text-crimson"></i> Evaluar Espíritu de Juego (Partido Finalizado)
-          </h3>
-          <p class="text-xs text-navy/75">
-            Evalúa al equipo rival (0 a 4 por ítem; total 0 a 20) en partidos finalizados.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-navy mb-1">Partido Finalizado</label>
-            <select id="sotgMatchSelect" onchange="updateSotgRivalLabel()" class="w-full rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy"></select>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
+              <i class="fa-solid fa-users text-crimson"></i> Gestión de Equipo y Jugadores
+            </h3>
+            <p id="captainAuthHint" class="text-xs text-navy/75">Clave desactivada por ahora: selecciona el equipo y edita directo.</p>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-navy mb-1">Tu Equipo</label>
-            <select id="sotgEvaluatingTeamSelect" onchange="updateSotgRivalLabel()" class="w-full rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy"></select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-navy mb-1">Código de Capitán</label>
-            <input type="password" id="sotgCapPinInput" placeholder="Código de tu equipo" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono" />
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="capManageTeamSelect" onchange="unlockCaptainEditor()" class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy flex-1 sm:flex-initial"></select>
+            <input type="password" id="capPinInput" placeholder="Clave opcional"
+              class="hidden rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono" />
+            <button type="button" onclick="toggleCaptainCard('capRoster')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 px-2 py-1">
+              <i id="icon-capRoster" class="fa-solid fa-chevron-down"></i>
+              <span id="label-capRoster">Expandir</span>
+            </button>
           </div>
         </div>
 
-        <p id="sotgTargetInfo" class="text-xs font-bold text-crimson"></p>
+        <div id="body-capRoster" class="hidden pt-2 border-t border-cream">
+          <div id="captainRosterPanel" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 p-3.5 rounded-xl bg-cream/45 border border-steel/30 text-xs">
+              <div>
+                <label class="block font-bold text-navy mb-1">Capitán de Juego</label>
+                <input type="text" id="editCapGame" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-bold text-navy mb-1">Capitán de Espíritu</label>
+                <input type="text" id="editCapSpirit" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-bold text-navy mb-1">Color Camiseta</label>
+                <input type="color" id="editTeamColor" class="h-8 w-full rounded-lg border border-steel/40 bg-white px-1 py-0.5 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block font-bold text-navy mb-1">Logo / Escudo (URL)</label>
+                <input type="url" id="editTeamLogoUrl" placeholder="https://..." class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+              </div>
+              <div class="flex items-end">
+                <button type="button" onclick="saveTeamDetailsAsCaptain()" class="w-full bg-navy text-cream font-bold px-3 py-1.5 rounded-lg">
+                  Guardar Equipo
+                </button>
+              </div>
+            </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-          <div>
-            <label class="block font-bold text-navy mb-1">Reglas (0-4)</label>
-            <input type="number" id="sotgRules" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
-          </div>
-          <div>
-            <label class="block font-bold text-navy mb-1">Contacto (0-4)</label>
-            <input type="number" id="sotgFouls" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
-          </div>
-          <div>
-            <label class="block font-bold text-navy mb-1">Imparcialidad (0-4)</label>
-            <input type="number" id="sotgFair" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
-          </div>
-          <div>
-            <label class="block font-bold text-navy mb-1">Actitud (0-4)</label>
-            <input type="number" id="sotgAttitude" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
-          </div>
-          <div>
-            <label class="block font-bold text-navy mb-1">Comunicación (0-4)</label>
-            <input type="number" id="sotgComm" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
+            <div id="previousPlayersSection" class="p-3.5 rounded-xl bg-cream/45 border border-steel/30 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-extrabold text-navy">Jugadores de Participaciones Previas</span>
+                <button type="button" onclick="importSelectedPreviousPlayers()" class="bg-steel text-navy font-bold text-[11px] px-3 py-1 rounded-lg">
+                  Agregar Seleccionados
+                </button>
+              </div>
+              <div id="previousPlayersCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-navy mb-1">Nombre del Jugador</label>
+                <input type="text" id="newPlayerName" placeholder="Nombre y apellido" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-navy mb-1">Número (#)</label>
+                <input type="text" id="newPlayerNumber" placeholder="10" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs" />
+              </div>
+              <button type="button" onclick="addPlayerAsCaptain()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-4 py-2.5 rounded-xl">
+                <i class="fa-solid fa-plus mr-1"></i> Agregar Casilla
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-cream/35 border border-steel/30 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-navy">Carga Masiva de Jugadores (CSV)</span>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="downloadRosterTemplateCsv()" class="bg-navy text-cream font-bold text-[11px] px-3 py-1.5 rounded-lg">
+                    <i class="fa-solid fa-download mr-1"></i> Descargar CSV
+                  </button>
+                  <label class="bg-steel text-navy font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer">
+                    <i class="fa-solid fa-file-csv mr-1"></i> Subir CSV
+                    <input type="file" id="csvRosterFileInput" accept=".csv,.txt" onchange="handleCsvFileUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <textarea id="bulkPlayersInput" rows="2" placeholder="Ejemplo: Camila Soto, 7&#10;Tomás Pérez, 14"
+                class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs"></textarea>
+              <div class="flex justify-end">
+                <button type="button" onclick="importBulkPlayersText()" class="bg-navy text-cream font-bold text-xs px-4 py-1.5 rounded-lg">
+                  Cargar Lista Masiva
+                </button>
+              </div>
+            </div>
+
+            <div id="captainPlayersEditableList" class="space-y-2"></div>
           </div>
         </div>
+      </div>
 
-        <div class="flex justify-end">
-          <button type="button" onclick="submitSotgEvaluation()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-5 py-2.5 rounded-xl shadow w-full sm:w-auto">
-            <i class="fa-solid fa-check mr-1"></i> Enviar Evaluación SOTG
+      <div class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
+              <i class="fa-solid fa-award text-crimson"></i> Evaluar Espíritu de Juego (Partido Finalizado)
+            </h3>
+            <p class="text-xs text-navy/75">Evalúa al equipo rival (0 a 4 por ítem; total 0 a 20) sin clave por ahora.</p>
+          </div>
+          <button type="button" onclick="toggleCaptainCard('capSotg')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+            <i id="icon-capSotg" class="fa-solid fa-chevron-down"></i>
+            <span id="label-capSotg">Expandir</span>
           </button>
+        </div>
+
+        <div id="body-capSotg" class="hidden pt-2 border-t border-cream space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-navy mb-1">Partido Finalizado</label>
+              <select id="sotgMatchSelect" onchange="updateSotgRivalLabel()" class="w-full rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-navy mb-1">Tu Equipo</label>
+              <select id="sotgEvaluatingTeamSelect" onchange="updateSotgRivalLabel()" class="w-full rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy"></select>
+            </div>
+            <input type="password" id="sotgCapPinInput" class="hidden" />
+          </div>
+
+          <p id="sotgTargetInfo" class="text-xs font-bold text-crimson"></p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-navy mb-1">Reglas (0-4)</label>
+              <input type="number" id="sotgRules" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-navy mb-1">Contacto (0-4)</label>
+              <input type="number" id="sotgFouls" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-navy mb-1">Imparcialidad (0-4)</label>
+              <input type="number" id="sotgFair" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-navy mb-1">Actitud (0-4)</label>
+              <input type="number" id="sotgAttitude" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-navy mb-1">Comunicación (0-4)</label>
+              <input type="number" id="sotgComm" min="0" max="4" value="2" class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2 font-bold" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="submitSotgEvaluation()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-5 py-2.5 rounded-xl shadow w-full sm:w-auto">
+              <i class="fa-solid fa-check mr-1"></i> Enviar Evaluación SOTG
+            </button>
+          </div>
         </div>
       </div>
     </section>
-
     <!-- ==================== VISTA 3: PLANILLERO ==================== -->
     <section id="view-planillero" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">

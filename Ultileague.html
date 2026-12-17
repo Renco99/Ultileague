@@ -718,7 +718,6 @@
         </div>
       </div>
     </section>
-
     <!-- ==================== VISTA 4: ADMINISTRADOR ==================== -->
     <section id="view-admin" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1030,7 +1029,7 @@
   </main>
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
-    const STORAGE_KEY = 'ultileague_state_sheet_only_v3';
+    const STORAGE_KEY = 'ultileague_state_sheet_only_v4';
     const STANDARD_FORMATS = [
       'Grupos + Eliminación',
       'Todos contra Todos (Round Robin)',
@@ -3638,6 +3637,7 @@
         const targetMatch = state.partidos.find(p => String(p.id_partido) === String(targetMatchId));
         if (!targetMatch) return;
 
+        // Si el partido tiene rival pendiente y el equipo es distinto, lo asigna como rival en ese mismo partido
         const rivalMissing = !targetMatch.equipo_b || targetMatch.equipo_b === 'Por asignar';
         if (rivalMissing && targetMatch.equipo_a !== teamName) {
           targetMatch.equipo_b = teamName;
@@ -3659,8 +3659,9 @@
           return;
         }
 
+        // Si ya está completo, crea un partido NUEVO debajo sin borrar el existente
         const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
-        const newId = 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
         const newMatch = {
           id_partido: newId,
           id_torneo: cfg.id_torneo,
@@ -3690,7 +3691,7 @@
         renderAdminMatchDates();
         renderPublicMatches();
         renderScorerView();
-        showToast(`Nuevo partido creado con ${teamName}.`);
+        showToast(`Nuevo partido creado con ${teamName} en ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
         if (state.apiUrl) {
           postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
         }
@@ -3699,6 +3700,7 @@
 
     async function handleMatchBlockDrop(e, targetStartTime, position = 'end') {
       e.preventDefault();
+      e.stopPropagation();
       document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
       const cleanBlock = sanitizeTimeValue(targetStartTime, '09:00');
       const cfg = getActiveConfig();
@@ -3736,7 +3738,7 @@
 
         const defaultSec = (Number(cfg.duracion_min) || 15) * 60;
         const courtName = `Cancha ${(existingInBlock.length % numCourts) + 1}`;
-        const newId = 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        const newId = 'P-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 4).toUpperCase();
 
         const newMatch = {
           id_partido: newId,
@@ -3766,7 +3768,7 @@
         if (!state.selectedMatchId) state.selectedMatchId = newId;
         saveState();
         renderAll();
-        showToast(`${teamName} agregado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
+        showToast(`${teamName} agregado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)} (${courtName}).`);
 
         if (state.apiUrl) {
           postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
@@ -3946,7 +3948,8 @@
               agree_a: false,
               agree_b: false,
               final_submitted: false,
-              localCreatedAt: nowTs
+              localCreatedAt: nowTs,
+              localUpdatedAt: nowTs
             });
             roundInGroup++;
             matchNum++;
@@ -3980,7 +3983,8 @@
             agree_a: false,
             agree_b: false,
             final_submitted: false,
-            localCreatedAt: nowTs
+            localCreatedAt: nowTs,
+            localUpdatedAt: nowTs
           });
           matchNum++;
         });
@@ -4000,7 +4004,10 @@
         g.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
       });
 
-      const createdMatches = generated.map((g, k) => ({ ...g, id_partido: 'P-' + Math.random().toString(36).substring(2, 6).toUpperCase() + k }));
+      const createdMatches = generated.map((g, k) => ({
+        ...g,
+        id_partido: 'P-' + nowTs.toString(36).toUpperCase() + k
+      }));
       const otherMatches = state.partidos.filter(p => String(p.id_torneo) !== String(cfg.id_torneo));
       state.partidos = [...otherMatches, ...createdMatches];
       state.selectedMatchId = createdMatches[0].id_partido;
@@ -4011,7 +4018,7 @@
 
       if (state.apiUrl) {
         try {
-          await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: generated });
+          await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: createdMatches });
         } catch (e) {}
       }
     }
@@ -4092,7 +4099,7 @@
               const remoteGb = Number(p.goles_b) || 0;
               const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
               const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
-              const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 120000);
+              const recentlyEdited = localP && localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 600000);
 
               return {
                 ...p,
@@ -4106,6 +4113,8 @@
                 cancha: recentlyEdited
                   ? (localP.cancha || 'Cancha 1')
                   : (p.cancha || (localP && localP.cancha) || 'Cancha 1'),
+                equipo_a: recentlyEdited ? localP.equipo_a : p.equipo_a,
+                equipo_b: recentlyEdited ? localP.equipo_b : p.equipo_b,
                 goles_a: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGa > remoteGa ? localGa : remoteGa,
                 goles_b: localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGb > remoteGb ? localGb : remoteGb,
                 timeouts_a: Number(p.timeouts_a) || 0,
@@ -4116,10 +4125,11 @@
             });
 
             const remoteIds = new Set(mergedRemote.map(m => String(m.id_partido)));
+            // Conserva durante 10 minutos los partidos recién creados en local si el Sheet aún no los refleja
             const recentLocalOnly = (state.partidos || []).filter(m =>
               !remoteIds.has(String(m.id_partido)) &&
               m.localCreatedAt &&
-              (Date.now() - Number(m.localCreatedAt) < 180000)
+              (Date.now() - Number(m.localCreatedAt) < 600000)
             );
             state.partidos = [...mergedRemote, ...recentLocalOnly];
           }

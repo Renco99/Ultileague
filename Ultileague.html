@@ -2175,7 +2175,7 @@
     }
 
     function buildRoleLink(role) {
-      const base = window.location.href.split('?')[0];
+      const base = window.location.href.split(/[?#]/)[0];
       const tid = encodeURIComponent(getActiveConfig().id_torneo || '');
       return `${base}?torneo=${tid}&rol=${encodeURIComponent(role)}&bloqueado=1`;
     }
@@ -2183,7 +2183,7 @@
     function buildCaptainTeamLink(teamId) {
       const cleanTeamId = String(teamId || '').trim();
       if (!cleanTeamId) return buildRoleLink('capitan');
-      const base = window.location.href.split('?')[0];
+      const base = window.location.href.split(/[?#]/)[0];
       const tid = encodeURIComponent(getActiveConfig().id_torneo || '');
       return `${base}?torneo=${tid}&rol=capitan&equipo=${encodeURIComponent(cleanTeamId)}&bloqueado=1`;
     }
@@ -2738,7 +2738,8 @@
                 <tr class="border-b border-steel/25 text-navy/65 uppercase text-[10px]">
                   <th class="py-1 px-1.5">#</th>
                   <th class="py-1 px-1.5">Equipo</th>
-                  <th class="py-1 px-1.5 text-center">PF-PC</th>
+                  <th class="py-1 px-1 sm:px-1.5 text-center" title="Partidos jugados">PJ</th>
+                  <th class="py-1 px-1.5 text-center hidden sm:table-cell">PF-PC</th>
                   <th class="py-1 px-1.5 text-center" title="Diferencia de goles">DG</th>
                   <th class="py-1 px-1.5 text-center">Pts</th>
                   <th class="py-1 px-1.5 text-right">Estado</th>
@@ -2753,8 +2754,9 @@
                   return `
                     <tr>
                       <td class="py-1.5 px-1.5 font-extrabold">${idx + 1}</td>
-                      <td class="py-1.5 px-1.5">${renderClickableTeamName(r.name, r.color)}</td>
-                      <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${r.gf}-${r.gc}</td>
+                      <td class="py-1.5 px-1.5 max-w-[130px] sm:max-w-[180px]">${renderClickableTeamName(r.name, r.color)}</td>
+                      <td class="py-1.5 px-1 sm:px-1.5 text-center">${r.pj}</td>
+                      <td class="py-1.5 px-1.5 text-center whitespace-nowrap hidden sm:table-cell">${r.gf}-${r.gc}</td>
                       <td class="py-1.5 px-1.5 text-center font-bold whitespace-nowrap ${diffColorClass(r.gf - r.gc)}">${formatGoalDiff(r.gf - r.gc)}</td>
                       <td class="py-1.5 px-1.5 text-center font-extrabold text-navy">${r.pts}</td>
                       <td class="py-1.5 px-1.5 text-right">${statusBadge}</td>

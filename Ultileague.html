@@ -22,6 +22,9 @@
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    html, body {
+      overflow-x: hidden;
+    }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #FEF1D5;
@@ -31,74 +34,94 @@
       outline: 2px dashed #C11720;
       background-color: #FEF1D5 !important;
     }
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(103, 156, 188, 0.45);
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <header class="bg-navy text-cream shadow-md sticky top-0 z-30 border-b-2 border-crimson">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cream text-navy flex items-center justify-center shadow overflow-hidden shrink-0 border border-steel/40">
-          <img id="headerTorneoLogo" src="" alt="" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('headerBrandSvg').classList.remove('hidden');" />
-          <svg id="headerBrandSvg" viewBox="0 0 100 100" class="w-8 h-8" aria-label="Ultileague">
-            <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
-            <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
-            <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
-            <ellipse cx="68" cy="24.5" rx="14" ry="4" transform="rotate(-18 68 24.5)" fill="none" stroke="#FEF1D5" stroke-width="2" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-cream"><span class="text-crimson">Ulti</span>league</span>
-            <span id="roleBadge" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-steel/25 text-cream border border-steel/40">
-              Torneo
-            </span>
-            <select id="activeTournamentSelect" onchange="switchTournament(this.value)"
-              class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cream text-navy border border-steel/40 cursor-pointer max-w-[155px] sm:max-w-none truncate" title="Evento activo">
-            </select>
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 space-y-2">
+      <div class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1 order-1">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cream text-navy flex items-center justify-center shadow overflow-hidden shrink-0 border border-steel/40">
+            <img id="headerTorneoLogo" alt="Logo Torneo" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain p-0.5 bg-white" onerror="handleImgFallback(this, 'headerBrandSvg')" />
+            <svg id="headerBrandSvg" viewBox="0 0 100 100" class="w-8 h-8" aria-label="Ultileague">
+              <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
+              <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
+              <ellipse cx="68" cy="24.5" rx="14" ry="4" transform="rotate(-18 68 24.5)" fill="none" stroke="#FEF1D5" stroke-width="2" />
+            </svg>
           </div>
-          <p id="headerTorneoInfo" class="text-[11px] sm:text-xs text-steel font-medium truncate">
-            Cargando torneo...
-          </p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <span class="text-lg sm:text-xl font-extrabold tracking-tight text-cream"><span class="text-crimson">Ulti</span>league</span>
+              <span id="roleBadge" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-steel/25 text-cream border border-steel/40">
+                Torneo
+              </span>
+            </div>
+            <p id="headerTorneoInfo" class="text-[11px] sm:text-xs text-steel font-medium truncate">
+              Cargando torneo...
+            </p>
+          </div>
+        </div>
+
+        <nav id="topNav" class="hidden order-3 lg:order-2 w-full lg:w-auto grid-cols-4 items-center gap-1 bg-navy/80 p-1 rounded-xl border border-steel/30">
+          <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap text-center">
+            <i class="fa-solid fa-trophy mr-1"></i> Torneo
+          </button>
+          <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap text-center">
+            <i class="fa-solid fa-shield-halved mr-1"></i> Capitanes
+          </button>
+          <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap text-center">
+            <i class="fa-solid fa-stopwatch mr-1"></i> Planillero
+          </button>
+          <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap text-center">
+            <i class="fa-solid fa-sliders mr-1"></i> Admin
+          </button>
+        </nav>
+
+        <div class="order-2 lg:order-3 flex items-center gap-1.5 shrink-0">
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-400/35 text-[11px] font-bold text-emerald-200 whitespace-nowrap" title="Sincronización automática con Google Sheets">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="syncStatusText">En vivo</span>
+          </span>
+          <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-cream/15 hover:bg-cream/25 text-cream font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 min-h-[32px]">
+            <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden sm:inline">Actualizar</span>
+          </button>
         </div>
       </div>
 
-      <nav id="topNav" class="flex items-center gap-1 bg-navy/80 p-1 rounded-xl border border-steel/30 overflow-x-auto max-w-full">
-        <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-trophy mr-1"></i> Torneo
-        </button>
-        <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-shield-halved mr-1"></i> Capitanes
-        </button>
-        <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-stopwatch mr-1"></i> Planillero
-        </button>
-        <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-sliders mr-1"></i> Admin
-        </button>
-      </nav>
-
-      <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+      <div id="adminHeaderSubbar" class="border-t border-steel/20 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div id="tournamentSelectWrap" class="flex items-center gap-1.5 min-w-0">
+          <span class="text-steel font-bold uppercase tracking-wider text-[10px]">Evento:</span>
+          <select id="activeTournamentSelect" onchange="switchTournament(this.value)"
+            class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cream text-navy border border-steel/40 cursor-pointer max-w-[210px] sm:max-w-xs truncate" title="Evento activo">
+          </select>
+        </div>
         <div id="headerRoleLinks" class="flex items-center gap-1.5 flex-wrap">
           <button type="button" onclick="copyIsolatedRoleLink('publico')" title="Copiar enlace exclusivo de Torneo"
-            class="bg-cream hover:bg-cream/90 text-navy font-bold text-[11px] px-2.5 py-2 rounded-lg transition">
+            class="bg-cream hover:bg-cream/90 text-navy font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition">
             <i class="fa-solid fa-trophy mr-1 text-crimson"></i> Link Torneo
           </button>
           <button type="button" onclick="copyIsolatedRoleLink('capitan')" title="Copiar enlace exclusivo de Capitán"
-            class="bg-steel hover:bg-steel/80 text-navy font-bold text-[11px] px-2.5 py-2 rounded-lg transition">
+            class="bg-steel hover:bg-steel/80 text-navy font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition">
             <i class="fa-solid fa-shield-halved mr-1"></i> Link Capitán
           </button>
           <button type="button" onclick="copyIsolatedRoleLink('planillero')" title="Copiar enlace exclusivo de Planillero"
-            class="bg-steel hover:bg-steel/80 text-navy font-bold text-[11px] px-2.5 py-2 rounded-lg transition">
+            class="bg-steel hover:bg-steel/80 text-navy font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition">
             <i class="fa-solid fa-stopwatch mr-1"></i> Link Planillero
           </button>
         </div>
-        <button type="button" id="btnToggleAutoSync" onclick="toggleAutoSync()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-2 rounded-lg transition">
-          Auto-Sync: ON
-        </button>
-        <button type="button" id="btnRefresh" onclick="syncQuietly(true)" class="bg-cream/15 hover:bg-cream/25 text-cream font-bold text-xs px-2.5 py-2 rounded-lg transition flex items-center gap-1">
-          <i class="fa-solid fa-rotate" id="syncIcon"></i> <span class="hidden md:inline">Actualizar</span>
-        </button>
       </div>
     </div>
   </header>
@@ -107,21 +130,27 @@
 
   <!-- MODAL DETALLE DE EQUIPO AL TOCAR EN TABLA -->
   <div id="teamDetailModal" class="fixed inset-0 z-50 hidden bg-navy/60 flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeTeamDetailModal()">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto border-2 border-navy shadow-2xl p-4 sm:p-5 space-y-4">
-      <div class="flex items-center justify-between gap-2 border-b border-cream pb-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img id="modalTeamLogo" src="" alt="" class="hidden w-9 h-9 rounded-full object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto thin-scroll border-2 border-navy shadow-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-3 border-b border-cream pb-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="modalTeamLogo" alt="Logo equipo" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain bg-white p-0.5" onerror="handleImgFallback(this, 'modalTeamLogoFallback')" />
+            <span id="modalTeamLogoFallback" class="w-full h-full flex items-center justify-center text-sm font-extrabold text-white bg-navy"></span>
+          </div>
           <div class="min-w-0">
-            <h3 id="modalTeamName" class="text-base sm:text-lg font-extrabold text-navy truncate">Equipo</h3>
-            <p id="modalTeamMeta" class="text-[11px] font-semibold text-navy/70 truncate"></p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="modalTeamName" class="text-base sm:text-lg font-extrabold text-navy truncate">Equipo</h3>
+              <span id="modalTeamColorPill" class="w-3 h-3 rounded-full border border-navy/25 shrink-0" title="Color camiseta"></span>
+            </div>
+            <p id="modalTeamMeta" class="text-[11px] font-semibold text-navy/70 break-words"></p>
           </div>
         </div>
-        <button type="button" onclick="closeTeamDetailModal()" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-steel/30 text-navy font-bold text-xs shrink-0">
+        <button type="button" onclick="closeTeamDetailModal()" class="px-2.5 py-1.5 rounded-lg bg-cream hover:bg-steel/30 text-navy font-bold text-xs shrink-0">
           <i class="fa-solid fa-xmark"></i> Cerrar
         </button>
       </div>
 
-      <div id="modalTeamStatsSummary" class="grid grid-cols-4 gap-2 text-center text-xs"></div>
+      <div id="modalTeamStatsSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs"></div>
 
       <div class="space-y-2">
         <h4 class="text-xs font-extrabold uppercase text-navy flex items-center gap-1.5">
@@ -144,10 +173,10 @@
     <!-- ==================== VISTA 1: TORNEO ==================== -->
     <section id="view-publico" class="role-view space-y-4 sm:space-y-5">
       <div class="bg-white/95 rounded-2xl p-3.5 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-        <div class="flex items-start sm:items-center gap-3">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center shrink-0 overflow-hidden">
-            <img id="pubTorneoLogo" src="" alt="" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('pubBrandSvg').classList.remove('hidden');" />
-            <svg id="pubBrandSvg" viewBox="0 0 100 100" class="w-9 h-9" aria-label="Ultileague">
+        <div class="flex items-start sm:items-center gap-3 min-w-0">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+            <img id="pubTorneoLogo" alt="Logo del torneo" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain bg-white p-1" onerror="handleImgFallback(this, 'pubBrandSvg')" />
+            <svg id="pubBrandSvg" viewBox="0 0 100 100" class="w-10 h-10" aria-label="Ultileague">
               <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
               <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
               <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
@@ -167,36 +196,36 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 w-full sm:w-auto">
-          <input type="text" id="publicGeneralLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono flex-1 sm:w-56" />
-          <button type="button" onclick="copyPublicGeneralLink()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3 py-2 rounded-xl whitespace-nowrap">
+        <div class="flex items-center gap-1.5 w-full lg:w-auto min-w-0">
+          <input type="text" id="publicGeneralLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono flex-1 min-w-0 lg:w-56" />
+          <button type="button" onclick="copyPublicGeneralLink()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
             <i class="fa-solid fa-share-nodes mr-1"></i> Link Público
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-6 bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div id="pubRankingCard" class="lg:col-span-6 bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 flex flex-col gap-3 lg:h-[440px]">
+          <div class="flex items-center justify-between gap-2 flex-wrap shrink-0 min-h-[34px]">
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="setPublicRankingTab('general')" id="tabRankGeneral"
-                class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-cream transition">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-cream transition">
                 Ranking General
               </button>
               <button type="button" onclick="setPublicRankingTab('sotg')" id="tabRankSotg"
-                class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-cream text-navy border border-steel/40 transition">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-cream text-navy border border-steel/40 transition">
                 Espíritu (SOTG)
               </button>
             </div>
             <button type="button" id="btnAdminRevealSotg" onclick="toggleAdminRevealSotg()"
-              class="hidden text-[10px] font-bold px-2 py-1 rounded-lg bg-navy text-cream hover:bg-navy/90">
+              class="hidden text-[10px] font-bold px-2.5 py-1 rounded-lg bg-navy text-cream hover:bg-navy/90">
               Revelar SOTG
             </button>
           </div>
 
-          <div id="pubGeneralRankingPanel" class="max-h-60 overflow-y-auto">
+          <div id="pubGeneralRankingPanel" class="flex-1 min-h-0 overflow-y-auto max-h-[340px] lg:max-h-none thin-scroll">
             <table class="w-full text-[11px] sm:text-xs text-left">
-              <thead class="sticky top-0 bg-white">
+              <thead class="sticky top-0 bg-white z-10">
                 <tr class="border-b border-steel/30 text-navy/70 uppercase">
                   <th class="py-1.5 px-1.5">#</th>
                   <th class="py-1.5 px-1.5">Equipo</th>
@@ -210,14 +239,14 @@
             </table>
           </div>
 
-          <div id="pubSotgRankingPanel" class="hidden max-h-60 overflow-y-auto">
+          <div id="pubSotgRankingPanel" class="hidden flex-1 min-h-0 overflow-y-auto max-h-[340px] lg:max-h-none thin-scroll">
             <div id="sotgSecretNotice" class="hidden p-3 rounded-xl bg-cream/75 border border-steel/40 text-xs text-navy space-y-1">
               <p class="font-extrabold text-crimson"><i class="fa-solid fa-eye-slash mr-1"></i> Espíritu de Juego en reserva</p>
               <p id="sotgSecretDetail" class="text-navy/80"></p>
             </div>
             <div id="sotgTableWrapper" class="overflow-x-auto">
               <table class="w-full text-[11px] sm:text-xs text-left">
-                <thead class="sticky top-0 bg-white">
+                <thead class="sticky top-0 bg-white z-10">
                   <tr class="border-b border-steel/30 text-navy/70 uppercase">
                     <th class="py-1.5 px-1.5">#</th>
                     <th class="py-1.5 px-1.5">Equipo</th>
@@ -232,28 +261,28 @@
           </div>
         </div>
 
-        <div class="lg:col-span-6 bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div id="pubScheduleCard" class="lg:col-span-6 bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 flex flex-col gap-3 lg:h-[440px]">
+          <div class="flex items-center justify-between gap-2 flex-wrap shrink-0 min-h-[34px]">
             <h2 class="text-sm font-extrabold text-navy flex items-center gap-1.5">
               <i class="fa-solid fa-calendar-check text-crimson"></i> Programación y Llaves
             </h2>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="setScheduleDisplayMode('list')" id="btnModeList"
-                class="px-2 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream">
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream">
                 Lista
               </button>
               <button type="button" onclick="setScheduleDisplayMode('brackets')" id="btnModeBrackets"
-                class="px-2 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40">
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40">
                 Llaves
               </button>
-              <button type="button" onclick="toggleCardCollapse('schedule')" class="ml-1 text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
-                <i id="icon-schedule" class="fa-solid fa-chevron-down"></i>
-                <span id="label-schedule">Expandir</span>
+              <button type="button" onclick="toggleCardCollapse('schedule')" class="ml-1 text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 min-h-[30px]">
+                <i id="icon-schedule" class="fa-solid fa-chevron-up"></i>
+                <span id="label-schedule">Comprimir</span>
               </button>
             </div>
           </div>
 
-          <div id="body-schedule" class="hidden pt-1 space-y-2 max-h-72 overflow-y-auto">
+          <div id="body-schedule" class="pt-1 space-y-2 flex-1 min-h-0 overflow-y-auto max-h-[340px] lg:max-h-none thin-scroll">
             <div id="publicMatchesList" class="space-y-1.5"></div>
             <div id="publicBracketsView" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
@@ -265,7 +294,7 @@
           <h3 class="text-xs sm:text-sm font-extrabold text-navy flex items-center gap-2">
             <i class="fa-solid fa-layer-group text-steel"></i> Tablas por Grupo (Clasificación / Eliminación)
           </h3>
-          <button type="button" onclick="toggleCardCollapse('groups')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+          <button type="button" onclick="toggleCardCollapse('groups')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0 min-h-[32px]">
             <i id="icon-groups" class="fa-solid fa-chevron-down"></i>
             <span id="label-groups">Expandir</span>
           </button>
@@ -282,7 +311,7 @@
               <i class="fa-solid fa-clock-rotate-left text-steel"></i> Historial de Equipos del Torneo
             </h2>
           </div>
-          <button type="button" onclick="toggleCardCollapse('history')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+          <button type="button" onclick="toggleCardCollapse('history')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0 min-h-[32px]">
             <i id="icon-history" class="fa-solid fa-chevron-down"></i>
             <span id="label-history">Expandir</span>
           </button>
@@ -295,19 +324,37 @@
 
     <!-- ==================== VISTA 2: CAPITANES ==================== -->
     <section id="view-capitan" class="role-view hidden space-y-4 sm:space-y-5">
-      <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="capHeaderBanner" class="bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-steel/40 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <img id="capTorneoLogo" src="" alt="" class="hidden w-10 h-10 rounded-xl object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+          <div class="w-12 h-12 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="capTorneoLogo" alt="Logo del torneo" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain bg-white p-0.5" onerror="handleImgFallback(this, 'capBrandSvg')" />
+            <svg id="capBrandSvg" viewBox="0 0 100 100" class="w-8 h-8" aria-label="Ultileague">
+              <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
+              <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
+              <ellipse cx="68" cy="24.5" rx="14" ry="4" transform="rotate(-18 68 24.5)" fill="none" stroke="#FEF1D5" stroke-width="2" />
+            </svg>
+          </div>
           <div class="min-w-0">
-            <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5 truncate">
-              <i class="fa-solid fa-link text-crimson"></i> Enlace Exclusivo para Capitán
-            </h3>
-            <p class="text-xs text-navy/70">Comparte este enlace para que el capitán vea su vista y el torneo.</p>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cream text-navy border border-steel/40 mb-0.5">
+              Portal de Capitanes
+            </span>
+            <h2 id="capTorneoTitle" class="text-base sm:text-lg font-extrabold text-navy truncate">Ultileague</h2>
+            <p id="capTorneoSub" class="text-xs text-navy/70 truncate">Gestiona tu equipo, nómina y espíritu de juego.</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <input type="text" id="captainExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-3 py-1.5 text-xs font-mono flex-1 sm:w-72" />
-          <button type="button" onclick="copyRoleLink('capitan', 'captainExclusiveLink')" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3.5 py-2 rounded-xl whitespace-nowrap">
+      </div>
+
+      <div id="capAdminLinkCard" class="bg-white/95 rounded-2xl p-4 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5 truncate">
+            <i class="fa-solid fa-link text-crimson"></i> Enlace Exclusivo para Capitán
+          </h3>
+          <p class="text-xs text-navy/70">Comparte este enlace para que el capitán vea únicamente la vista de capitanes.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
+          <input type="text" id="captainExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-3 py-1.5 text-xs font-mono flex-1 min-w-0 sm:w-72" />
+          <button type="button" onclick="copyRoleLink('capitan', 'captainExclusiveLink')" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3.5 py-2 rounded-xl whitespace-nowrap shrink-0">
             <i class="fa-solid fa-copy mr-1"></i> Copiar Link
           </button>
         </div>
@@ -319,12 +366,12 @@
             <h3 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-calendar-days text-crimson"></i> Programación y Resultados Generales
             </h3>
-            <button type="button" onclick="toggleCaptainCard('capSchedule')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+            <button type="button" onclick="toggleCaptainCard('capSchedule')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0 min-h-[32px]">
               <i id="icon-capSchedule" class="fa-solid fa-chevron-down"></i>
               <span id="label-capSchedule">Expandir</span>
             </button>
           </div>
-          <div id="body-capSchedule" class="hidden space-y-2 max-h-72 overflow-y-auto pt-1">
+          <div id="body-capSchedule" class="hidden space-y-2 max-h-72 overflow-y-auto thin-scroll pt-1">
             <div id="capScheduleList" class="space-y-2"></div>
           </div>
         </div>
@@ -334,12 +381,12 @@
             <h3 class="text-sm sm:text-base font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-list-ol text-navy"></i> Resultados Generales (Posiciones)
             </h3>
-            <button type="button" onclick="toggleCaptainCard('capStandings')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+            <button type="button" onclick="toggleCaptainCard('capStandings')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0 min-h-[32px]">
               <i id="icon-capStandings" class="fa-solid fa-chevron-down"></i>
               <span id="label-capStandings">Expandir</span>
             </button>
           </div>
-          <div id="body-capStandings" class="hidden overflow-x-auto max-h-72 overflow-y-auto pt-1">
+          <div id="body-capStandings" class="hidden overflow-x-auto max-h-72 overflow-y-auto thin-scroll pt-1">
             <table class="w-full text-xs text-left">
               <thead>
                 <tr class="border-b border-steel/30 text-navy/70 uppercase">
@@ -364,7 +411,7 @@
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <div id="inscriptionStatusBox" class="px-3.5 py-1.5 rounded-xl bg-cream border border-steel/50 text-xs font-bold text-navy"></div>
-            <button type="button" onclick="toggleCaptainCard('capInscription')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1">
+            <button type="button" onclick="toggleCaptainCard('capInscription')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 min-h-[32px]">
               <i id="icon-capInscription" class="fa-solid fa-chevron-down"></i>
               <span id="label-capInscription">Expandir</span>
             </button>
@@ -399,7 +446,7 @@
 
             <div>
               <label class="block text-xs font-bold text-navy mb-1">URL del Logo / Escudo (opcional)</label>
-              <input type="url" id="capLogoUrl" placeholder="https://.../escudo.png"
+              <input type="url" id="capLogoUrl" placeholder="https://... (o Google Drive)"
                 class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
             </div>
 
@@ -433,44 +480,56 @@
             <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
               <i class="fa-solid fa-users text-crimson"></i> Gestión de Equipo y Jugadores
             </h3>
-            <p id="captainAuthHint" class="text-xs text-navy/75">Selecciona el equipo y edita directo (clave opcional).</p>
+            <p id="captainAuthHint" class="text-xs text-navy/75">Selecciona tu equipo para ver su escudo y editar directo.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="capManageTeamSelect" onchange="onCaptainTeamSelected(this.value)" class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy flex-1 sm:flex-initial"></select>
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-navy cursor-pointer px-2 py-1 rounded-lg bg-cream/60 border border-steel/30">
+            <select id="capManageTeamSelect" onchange="onCaptainTeamSelected(this.value)" class="rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy flex-1 sm:flex-initial min-w-[160px]"></select>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-navy cursor-pointer px-2 py-1.5 rounded-lg bg-cream/60 border border-steel/30">
               <input type="checkbox" id="capRequirePinToggle" onchange="toggleCaptainPinRequirement()" class="rounded border-steel" />
               <span>Usar clave</span>
             </label>
             <input type="password" id="capPinInput" placeholder="Clave capitán"
               class="hidden rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-mono w-32" />
-            <button type="button" onclick="toggleCaptainCard('capRoster')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 px-2 py-1">
-              <i id="icon-capRoster" class="fa-solid fa-chevron-down"></i>
-              <span id="label-capRoster">Expandir</span>
+            <button type="button" onclick="toggleCaptainCard('capRoster')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 px-2 py-1 min-h-[32px]">
+              <i id="icon-capRoster" class="fa-solid fa-chevron-up"></i>
+              <span id="label-capRoster">Comprimir</span>
             </button>
           </div>
         </div>
 
-        <div id="body-capRoster" class="hidden pt-2 border-t border-cream">
+        <div id="body-capRoster" class="pt-2 border-t border-cream">
           <div id="captainRosterPanel" class="space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 p-3.5 rounded-xl bg-cream/45 border border-steel/30 text-xs">
+            <div id="capTeamIdentityCard" class="p-3.5 sm:p-4 rounded-2xl bg-cream/65 border border-steel/40 flex items-center gap-3.5">
+              <div class="w-16 h-16 rounded-2xl bg-white border-2 border-steel/40 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+                <img id="capSelectedTeamLogo" alt="Logo del equipo" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain p-1" onerror="handleImgFallback(this, 'capSelectedTeamLogoFallback')" />
+                <span id="capSelectedTeamLogoFallback" class="w-full h-full flex items-center justify-center text-lg font-extrabold text-white bg-navy"></span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 id="capSelectedTeamName" class="text-base sm:text-lg font-extrabold text-navy truncate">Equipo</h4>
+                <p id="capSelectedTeamMeta" class="text-xs font-semibold text-navy/75 break-words"></p>
+                <span id="capTeamSaveState" class="inline-block text-[11px] font-bold text-emerald-700 mt-0.5">Guardado automático activo</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 p-3.5 rounded-xl bg-cream/45 border border-steel/30 text-xs">
               <div>
                 <label class="block font-bold text-navy mb-1">Capitán de Juego</label>
-                <input type="text" id="editCapGame" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="text" id="editCapGame" oninput="onCaptainTeamFieldChange(false)" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
               <div>
                 <label class="block font-bold text-navy mb-1">Capitán de Espíritu</label>
-                <input type="text" id="editCapSpirit" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="text" id="editCapSpirit" oninput="onCaptainTeamFieldChange(false)" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
               <div>
                 <label class="block font-bold text-navy mb-1">Color Camiseta</label>
-                <input type="color" id="editTeamColor" class="h-8 w-full rounded-lg border border-steel/40 bg-white px-1 py-0.5 cursor-pointer" />
+                <input type="color" id="editTeamColor" oninput="onCaptainTeamFieldChange(false)" onchange="onCaptainTeamFieldChange(false)" class="h-8 w-full rounded-lg border border-steel/40 bg-white px-1 py-0.5 cursor-pointer" />
               </div>
               <div>
                 <label class="block font-bold text-navy mb-1">Logo / Escudo (URL)</label>
-                <input type="url" id="editTeamLogoUrl" placeholder="https://..." class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="url" id="editTeamLogoUrl" oninput="onCaptainTeamFieldChange(true)" placeholder="https://... (o enlace de Google Drive)" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
               <div class="flex items-end">
-                <button type="button" onclick="saveTeamDetailsAsCaptain()" class="w-full bg-navy text-cream font-bold px-3 py-1.5 rounded-lg">
+                <button type="button" onclick="saveTeamDetailsAsCaptain()" class="w-full bg-navy hover:bg-navy/90 text-cream font-bold px-3 py-1.5 rounded-lg">
                   Guardar Equipo
                 </button>
               </div>
@@ -535,7 +594,7 @@
             </h3>
             <p class="text-xs text-navy/75">Evalúa al equipo rival (0 a 4 por ítem; total 0 a 20).</p>
           </div>
-          <button type="button" onclick="toggleCaptainCard('capSotg')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0">
+          <button type="button" onclick="toggleCaptainCard('capSotg')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0 min-h-[32px]">
             <i id="icon-capSotg" class="fa-solid fa-chevron-down"></i>
             <span id="label-capSotg">Expandir</span>
           </button>
@@ -587,29 +646,37 @@
         </div>
       </div>
     </section>
-    
+
     <!-- ==================== VISTA 3: PLANILLERO ==================== -->
     <section id="view-planillero" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
-          <img id="scorerTorneoLogo" src="" alt="" class="hidden w-11 h-11 rounded-xl object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+          <div class="w-12 h-12 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="scorerTorneoLogo" alt="Logo del torneo" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain bg-white p-0.5" onerror="handleImgFallback(this, 'scorerBrandSvg')" />
+            <svg id="scorerBrandSvg" viewBox="0 0 100 100" class="w-8 h-8" aria-label="Ultileague">
+              <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
+              <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
+              <ellipse cx="68" cy="24.5" rx="14" ry="4" transform="rotate(-18 68 24.5)" fill="none" stroke="#FEF1D5" stroke-width="2" />
+            </svg>
+          </div>
           <div class="min-w-0">
             <h2 class="text-lg sm:text-xl font-extrabold text-navy truncate">Planilla de Partido</h2>
-            <p class="text-xs text-navy/75">Tiempos fuera y tiempos extra corren con cuenta regresiva propia sin detener el reloj principal.</p>
+            <p class="text-xs text-navy/75">Cada gol, estadística y cambio se guarda automáticamente en Google Sheets.</p>
           </div>
         </div>
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+          <div class="min-w-0 flex-1">
             <label class="block text-[10px] font-bold text-navy/70 uppercase mb-1">Partido</label>
             <select id="scorerMatchSelect" onchange="selectMatchForScorer(this.value)"
-              class="w-full rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy">
+              class="w-full max-w-full min-w-0 rounded-xl border border-steel/50 bg-cream/50 px-3 py-2 text-xs font-bold text-navy">
             </select>
           </div>
-          <div>
+          <div id="scorerAdminLinkWrap" class="min-w-0">
             <label class="block text-[10px] font-bold text-navy/70 uppercase mb-1">Link Exclusivo Planillero</label>
-            <div class="flex items-center gap-1.5">
-              <input type="text" id="scorerExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono flex-1 sm:w-48" />
-              <button type="button" onclick="copyRoleLink('planillero', 'scorerExclusiveLink')" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3 py-2 rounded-xl">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <input type="text" id="scorerExclusiveLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono flex-1 min-w-0 sm:w-48" />
+              <button type="button" onclick="copyRoleLink('planillero', 'scorerExclusiveLink')" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3 py-2 rounded-xl shrink-0">
                 <i class="fa-solid fa-copy"></i>
               </button>
             </div>
@@ -650,7 +717,7 @@
               <button type="button" onclick="startClock()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs py-2.5 rounded-xl">
                 <i class="fa-solid fa-play mr-1"></i> Iniciar
               </button>
-              <button type="button" onclick="pauseClock()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs py-2.5 rounded-xl">
+              <button type="button" onclick="pauseClock(true)" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs py-2.5 rounded-xl">
                 <i class="fa-solid fa-pause mr-1"></i> Pausar
               </button>
               <button type="button" onclick="resetClock()" class="bg-cream/15 hover:bg-cream/25 text-cream font-bold text-xs py-2.5 rounded-xl">
@@ -696,7 +763,10 @@
             <div class="p-4 rounded-2xl bg-cream/60 border border-steel/40 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <img id="scLogoA" src="" alt="" class="hidden w-7 h-7 rounded-full object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+                  <div class="w-8 h-8 rounded-full bg-white border border-steel/40 flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="scLogoA" alt="" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain p-0.5" onerror="handleImgFallback(this, 'scLogoAFallback')" />
+                    <span id="scLogoAFallback" class="w-full h-full flex items-center justify-center text-[10px] font-extrabold text-white bg-navy"></span>
+                  </div>
                   <p id="scNameA" class="text-base font-extrabold text-navy truncate">Equipo A</p>
                 </div>
                 <span id="scScoreA" class="text-3xl font-extrabold text-navy bg-white px-3 py-0.5 rounded-xl border border-steel/30">0</span>
@@ -706,7 +776,7 @@
 
               <div class="flex items-center justify-between text-[11px] text-navy/70">
                 <span>Ajuste marcador:</span>
-                <button type="button" onclick="adjustGoalManual('A', -1)" class="px-2.5 py-0.5 rounded-lg bg-white border border-steel/40 font-bold hover:bg-cream">-1 Gol</button>
+                <button type="button" onclick="adjustGoalManual('A', -1)" class="px-2.5 py-1 rounded-lg bg-white border border-steel/40 font-bold hover:bg-cream">-1 Gol</button>
               </div>
 
               <div id="rosterPicker-A" class="hidden pt-2 border-t border-steel/30 space-y-1.5"></div>
@@ -715,7 +785,10 @@
             <div class="p-4 rounded-2xl bg-cream/60 border border-steel/40 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <img id="scLogoB" src="" alt="" class="hidden w-7 h-7 rounded-full object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+                  <div class="w-8 h-8 rounded-full bg-white border border-steel/40 flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="scLogoB" alt="" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain p-0.5" onerror="handleImgFallback(this, 'scLogoBFallback')" />
+                    <span id="scLogoBFallback" class="w-full h-full flex items-center justify-center text-[10px] font-extrabold text-white bg-navy"></span>
+                  </div>
                   <p id="scNameB" class="text-base font-extrabold text-navy truncate">Equipo B</p>
                 </div>
                 <span id="scScoreB" class="text-3xl font-extrabold text-navy bg-white px-3 py-0.5 rounded-xl border border-steel/30">0</span>
@@ -725,7 +798,7 @@
 
               <div class="flex items-center justify-between text-[11px] text-navy/70">
                 <span>Ajuste marcador:</span>
-                <button type="button" onclick="adjustGoalManual('B', -1)" class="px-2.5 py-0.5 rounded-lg bg-white border border-steel/40 font-bold hover:bg-cream">-1 Gol</button>
+                <button type="button" onclick="adjustGoalManual('B', -1)" class="px-2.5 py-1 rounded-lg bg-white border border-steel/40 font-bold hover:bg-cream">-1 Gol</button>
               </div>
 
               <div id="rosterPicker-B" class="hidden pt-2 border-t border-steel/30 space-y-1.5"></div>
@@ -733,13 +806,14 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cream">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <label class="text-xs font-bold text-navy">Estado:</label>
               <select id="scMatchStatus" onchange="handleMatchStatusChange(this.value)" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-1.5 text-xs font-bold text-navy">
                 <option value="PENDIENTE">Pendiente</option>
                 <option value="EN_JUEGO">En Juego</option>
                 <option value="FINALIZADO">Finalizado</option>
               </select>
+              <span id="scorerSaveState" class="text-[11px] font-semibold text-emerald-700">Guardado automático activo</span>
             </div>
             <button type="button" onclick="saveMatchProgress()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-5 py-2.5 rounded-xl shadow flex items-center gap-2 w-full sm:w-auto justify-center">
               <i class="fa-solid fa-check-double"></i> Aplicar Cambios
@@ -786,7 +860,7 @@
                 <span id="labelToggleEvents">Comprimir</span>
               </button>
             </div>
-            <div id="scEventsList" class="p-3 text-xs space-y-1.5 max-h-40 overflow-y-auto"></div>
+            <div id="scEventsList" class="p-3 text-xs space-y-1.5 max-h-40 overflow-y-auto thin-scroll"></div>
           </div>
         </div>
       </div>
@@ -796,7 +870,15 @@
     <section id="view-admin" class="role-view hidden space-y-5 sm:space-y-6">
       <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-steel/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <img id="adminTorneoLogo" src="" alt="" class="hidden w-11 h-11 rounded-xl object-cover border border-steel/40 shrink-0" onerror="this.classList.add('hidden');" />
+          <div class="w-12 h-12 rounded-2xl bg-cream border border-steel/40 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="adminTorneoLogo" alt="Logo del torneo" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain bg-white p-0.5" onerror="handleImgFallback(this, 'adminBrandSvg')" />
+            <svg id="adminBrandSvg" viewBox="0 0 100 100" class="w-8 h-8" aria-label="Ultileague">
+              <path d="M24 20 V56 C24 72 36 82 50 82 C64 82 76 72 76 56 V44" fill="none" stroke="#0C324A" stroke-width="11" stroke-linecap="round" />
+              <path d="M36 26 V52 C36 60 42 66 50 66 C56 66 61 62 63 56" fill="none" stroke="#679CBC" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="68" cy="26" rx="19" ry="7.5" transform="rotate(-18 68 26)" fill="#C11720" />
+              <ellipse cx="68" cy="24.5" rx="14" ry="4" transform="rotate(-18 68 24.5)" fill="none" stroke="#FEF1D5" stroke-width="2" />
+            </svg>
+          </div>
           <div class="min-w-0">
             <h3 class="text-sm font-extrabold text-navy flex items-center gap-1.5 truncate">
               <i class="fa-solid fa-layer-group text-crimson"></i> Eventos en Simultáneo y Enlaces
@@ -827,7 +909,7 @@
           <input type="text" id="admCapGame" required placeholder="Capitán de Juego *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
           <input type="text" id="admCapSpirit" required placeholder="Capitán de Espíritu *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
           <input type="color" id="admTeamColor" value="#0C324A" title="Color camiseta" class="h-9 w-full rounded-xl border border-steel/50 bg-white px-1 py-0.5 cursor-pointer" />
-          <input type="url" id="admTeamLogo" placeholder="URL logo (opcional)" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
+          <input type="url" id="admTeamLogo" placeholder="URL logo (opcional o Drive)" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
           <button type="submit" class="bg-crimson hover:bg-crimson/90 text-cream font-bold px-4 py-2 rounded-xl">
             + Agregar Equipo
           </button>
@@ -888,7 +970,14 @@
 
           <div>
             <label class="block text-xs font-bold text-navy mb-1">URL del Logo del Torneo (opcional)</label>
-            <input type="url" id="cfgLogoTorneo" placeholder="https://.../logo-torneo.png" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm" />
+            <div class="flex items-center gap-2">
+              <div class="w-10 h-10 rounded-xl bg-white border border-steel/40 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="cfgLogoPreview" alt="Vista previa" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain p-0.5" onerror="handleImgFallback(this, 'cfgLogoPreviewFallback')" />
+                <span id="cfgLogoPreviewFallback" class="text-[10px] font-bold text-navy/45">Logo</span>
+              </div>
+              <input type="url" id="cfgLogoTorneo" oninput="onTournamentLogoInput(this.value)" placeholder="https://... (o enlace de Google Drive)" class="w-full min-w-0 rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-sm" />
+            </div>
+            <p class="text-[10px] text-navy/65 mt-1">Acepta enlace directo o compartido de Google Drive.</p>
           </div>
 
           <div>
@@ -1067,9 +1156,12 @@
             <button type="button" onclick="createGroupMatchesIntoBlocks()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-4 py-2.5 rounded-xl">
               <i class="fa-solid fa-people-group mr-1"></i> Crear Partidos de Grupos
             </button>
-            <button type="submit" class="bg-navy hover:bg-navy/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow w-full sm:w-auto">
-              <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Ajustes
-            </button>
+            <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
+              <span id="adminAutoSaveHint" class="text-[11px] font-semibold text-navy/65">Los cambios se guardan automáticamente en Google Sheets.</span>
+              <button type="submit" class="bg-navy hover:bg-navy/90 text-cream font-bold text-sm px-6 py-2.5 rounded-xl shadow w-full sm:w-auto">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Ajustes
+              </button>
+            </div>
           </div>
         </form>
       </div>
@@ -1175,12 +1267,89 @@
         .replace(/\r?\n/g, ' ');
     }
 
+    function parseSheetBool(val) {
+      if (typeof val === 'boolean') return val;
+      if (typeof val === 'number') return val !== 0;
+      const s = String(val ?? '').trim().toLowerCase();
+      return s === 'true' || s === '1' || s === 'si' || s === 'sí' || s === 'yes';
+    }
+
     function normalizeDateTimeLocal(val) {
-      if (val && typeof val === 'string') {
-        const clean = val.trim().slice(0, 16);
-        if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(clean)) return clean;
+      if (!val) return '';
+      const str = String(val).trim();
+      const m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T\s](\d{1,2}):(\d{2})/);
+      if (m) {
+        return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}T${m[4].padStart(2, '0')}:${m[5]}`;
       }
       return '';
+    }
+
+    function extractGoogleDriveFileId(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return '';
+      const pathMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      if (pathMatch) return pathMatch[1];
+      const lhMatch = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/i);
+      if (lhMatch) return lhMatch[1];
+      const qMatch = url.match(/(?:drive\.google\.com|docs\.google\.com)\/.*[?&]id=([a-zA-Z0-9_-]+)/i);
+      if (qMatch) return qMatch[1];
+      return '';
+    }
+
+    function resolveImageUrls(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean) return { primary: '', fallback: '' };
+      const driveId = extractGoogleDriveFileId(clean);
+      if (driveId) {
+        return {
+          primary: `https://drive.google.com/thumbnail?id=${driveId}&sz=w800`,
+          fallback: `https://lh3.googleusercontent.com/d/${driveId}=w800`
+        };
+      }
+      if (/dropbox\.com/i.test(clean)) {
+        let dbx = clean.replace(/([?&])dl=0(&|$)/i, '$1raw=1$2');
+        if (!/[?&]raw=1/i.test(dbx)) {
+          dbx += (dbx.includes('?') ? '&' : '?') + 'raw=1';
+        }
+        return { primary: dbx, fallback: '' };
+      }
+      return { primary: clean, fallback: '' };
+    }
+
+    function getTeamInitials(name) {
+      const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return '?';
+      if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
+    function handleImgFallback(imgEl, explicitFallbackId) {
+      if (!imgEl) return;
+      const fbSrc = (imgEl.dataset.fallbackSrc || '').trim();
+      if (fbSrc && imgEl.dataset.triedFallback !== '1') {
+        imgEl.dataset.triedFallback = '1';
+        imgEl.src = fbSrc;
+        return;
+      }
+      imgEl.classList.add('hidden');
+      const fbId = explicitFallbackId || imgEl.dataset.fallbackId;
+      if (fbId) {
+        const fbEl = document.getElementById(fbId);
+        if (fbEl) fbEl.classList.remove('hidden');
+      }
+    }
+
+    function handleInlineBadgeError(imgEl) {
+      if (!imgEl) return;
+      const fbSrc = (imgEl.dataset.fallbackSrc || '').trim();
+      if (fbSrc && imgEl.dataset.triedFallback !== '1') {
+        imgEl.dataset.triedFallback = '1';
+        imgEl.src = fbSrc;
+        return;
+      }
+      imgEl.classList.add('hidden');
+      const next = imgEl.nextElementSibling;
+      if (next) next.classList.remove('hidden');
     }
 
     function sanitizeTimeValue(rawVal, fallback = '09:00') {
@@ -1304,6 +1473,7 @@
       cfg.custom_block_count = Math.max(1, (Number(cfg.custom_block_count) || 1) - 1);
       saveState();
       renderAdminMatchDates();
+      queueConfigAutoSave(true);
       showToast(`Bloque ${cleanStart} eliminado.`);
     }
 
@@ -1348,6 +1518,7 @@
       cfg.custom_block_count = currentBlocks.length + 1;
       saveState();
       renderAdminMatchDates();
+      queueConfigAutoSave(true);
       showToast('Bloque agregado dentro del horario.');
     }
 
@@ -1372,6 +1543,7 @@
       saveState();
       renderAdminMatchDates();
       renderPublicMatches();
+      queueConfigAutoSave(false);
     }
 
     function buildDefaultBracketColumns(groupsCount, qualifiers) {
@@ -1422,10 +1594,35 @@
         }
       }
 
-      const rawGroupsCount = c.custom_rules?.groups_count ?? c.groups_count;
-      const rawQualifiers = c.custom_rules?.qualifiers_per_group ?? c.qualifiers_per_group;
+      let parsedCustomRules = {};
+      if (c.custom_rules && typeof c.custom_rules === 'object') {
+        parsedCustomRules = c.custom_rules;
+      } else if (c.custom_rules_json) {
+        try {
+          const tmp = JSON.parse(String(c.custom_rules_json));
+          if (tmp && typeof tmp === 'object') parsedCustomRules = tmp;
+        } catch (e) {
+          parsedCustomRules = {};
+        }
+      }
+
+      const rawGroupsCount = parsedCustomRules.groups_count ?? c.groups_count;
+      const rawQualifiers = parsedCustomRules.qualifiers_per_group ?? c.qualifiers_per_group;
       const groupsCount = rawGroupsCount !== undefined && rawGroupsCount !== null && rawGroupsCount !== '' ? Number(rawGroupsCount) : 2;
       const qualifiersPerGroup = rawQualifiers !== undefined && rawQualifiers !== null && rawQualifiers !== '' ? Number(rawQualifiers) : 2;
+
+      const customRulesObj = {
+        groups_count: groupsCount,
+        qualifiers_per_group: qualifiersPerGroup,
+        crossings: parsedCustomRules.crossings ?? c.crossings ?? '',
+        post_group_phases: parsedCustomRules.post_group_phases ?? c.post_group_phases ?? 'Semifinales + 3er Lugar + Final',
+        quarter_format: parsedCustomRules.quarter_format ?? c.quarter_format ?? '',
+        semi_format: parsedCustomRules.semi_format ?? c.semi_format ?? '',
+        final_format: parsedCustomRules.final_format ?? c.final_format ?? '',
+        bracket_columns: Array.isArray(parsedCustomRules.bracket_columns)
+          ? parsedCustomRules.bracket_columns
+          : buildDefaultBracketColumns(groupsCount, qualifiersPerGroup)
+      };
 
       return {
         id_torneo: c.id_torneo || '',
@@ -1460,24 +1657,15 @@
         sotg_ocultar_activo: c.sotg_ocultar_activo || 'NO',
         sotg_umbral_partidos: Number(c.sotg_umbral_partidos) || 3,
         sotg_revelado: c.sotg_revelado || 'NO',
-        custom_rules: {
-          groups_count: groupsCount,
-          qualifiers_per_group: qualifiersPerGroup,
-          crossings: c.custom_rules?.crossings ?? c.crossings ?? '',
-          post_group_phases: c.custom_rules?.post_group_phases ?? c.post_group_phases ?? 'Semifinales + 3er Lugar + Final',
-          quarter_format: c.custom_rules?.quarter_format ?? c.quarter_format ?? '',
-          semi_format: c.custom_rules?.semi_format ?? c.semi_format ?? '',
-          final_format: c.custom_rules?.final_format ?? c.final_format ?? '',
-          bracket_columns: (c.custom_rules && Array.isArray(c.custom_rules.bracket_columns))
-            ? c.custom_rules.bracket_columns
-            : buildDefaultBracketColumns(groupsCount, qualifiersPerGroup)
-        }
+        custom_rules: customRulesObj,
+        custom_rules_json: JSON.stringify(customRulesObj)
       };
     }
 
     function getDefaultState() {
       return {
         apiUrl: DEFAULT_API_URL,
+        uiLayoutVersion: 2,
         activeTournamentId: '',
         unlockedTeamId: null,
         selectedCaptainTeamId: '',
@@ -1486,18 +1674,19 @@
         publicRankingTab: 'general',
         eventsCollapsed: false,
         scheduleMode: 'list',
-        collapsedCards: { tables: false, schedule: true, groups: true, history: true },
+        collapsedCards: { tables: false, schedule: false, groups: true, history: true },
         captainCardsCollapsed: {
           capSchedule: true,
           capStandings: true,
           capInscription: true,
-          capRoster: true,
+          capRoster: false,
           capSotg: true
         },
         adminCollapsedBlocks: {},
         expandedMatchIds: {},
         expandedHistoryTeams: {},
         deletedMatchIds: [],
+        deletedEventIds: [],
         tournaments: [],
         equipos: [],
         jugadores: [],
@@ -1509,17 +1698,20 @@
 
     let state = loadState();
     if (!state.apiUrl) state.apiUrl = DEFAULT_API_URL;
-    if (!state.collapsedCards) state.collapsedCards = { tables: false, schedule: true, groups: true, history: true };
+    if (!state.collapsedCards) state.collapsedCards = { tables: false, schedule: false, groups: true, history: true };
     if (!state.captainCardsCollapsed) {
-      state.captainCardsCollapsed = { capSchedule: true, capStandings: true, capInscription: true, capRoster: true, capSotg: true };
+      state.captainCardsCollapsed = { capSchedule: true, capStandings: true, capInscription: true, capRoster: false, capSotg: true };
     }
     if (!state.adminCollapsedBlocks) state.adminCollapsedBlocks = {};
     if (!state.expandedMatchIds) state.expandedMatchIds = {};
     if (!state.expandedHistoryTeams) state.expandedHistoryTeams = {};
     if (!Array.isArray(state.deletedMatchIds)) state.deletedMatchIds = [];
+    if (!Array.isArray(state.deletedEventIds)) state.deletedEventIds = [];
 
     let activeRole = 'publico';
+    let sessionRole = 'admin';
     let isLockedRole = false;
+    let hasTorneoUrlParam = false;
     let isEditingAdminForm = false;
     let draggedBracketInfo = null;
     let draggedMatchId = null;
@@ -1529,28 +1721,81 @@
     let mainClockInterval = null;
     let auxCountdownInterval = null;
     let auxHideTimeout = null;
-    let autoSyncEnabled = true;
     let autoSyncTimerId = null;
+    let activeWriteCount = 0;
+    const matchSaveTimers = new Map();
+    const pendingMatchSaves = new Set();
+    const matchDirtyUntil = new Map();
+    let configSaveTimer = null;
+    let configDirtyUntil = 0;
+    let captainTeamSaveTimer = null;
+    let teamDirtyUntil = 0;
+    let eventsDirtyUntil = 0;
 
-    function toggleAutoSync() {
-      autoSyncEnabled = !autoSyncEnabled;
-      if (autoSyncEnabled) {
-        startAutoSyncLoop();
-        showToast('Auto-actualización cada 15s activada.');
-      } else {
-        stopAutoSyncLoop();
-        showToast('Auto-actualización pausada mientras editas.');
-      }
-      renderAutoSyncButton();
+    function isAdminSession() {
+      return sessionRole === 'admin';
+    }
+
+    function getAllowedRoles() {
+      return isAdminSession() ? ['publico', 'capitan', 'planillero', 'admin'] : [sessionRole];
+    }
+
+    function setSyncStatus(mode = 'synced', customText = '') {
+      const badge = document.getElementById('syncStatusBadge');
+      const dot = document.getElementById('syncStatusDot');
+      const txt = document.getElementById('syncStatusText');
+      if (!badge || !dot || !txt) return;
+
+      const styles = {
+        synced: {
+          badge: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-400/35 text-[11px] font-bold text-emerald-200 whitespace-nowrap',
+          dot: 'w-2 h-2 rounded-full bg-emerald-400 shrink-0',
+          label: 'En vivo'
+        },
+        saving: {
+          badge: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-950/60 border border-amber-400/45 text-[11px] font-bold text-amber-200 whitespace-nowrap',
+          dot: 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0',
+          label: 'Guardando...'
+        },
+        syncing: {
+          badge: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-950/60 border border-sky-400/45 text-[11px] font-bold text-sky-200 whitespace-nowrap',
+          dot: 'w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0',
+          label: 'Actualizando...'
+        },
+        offline: {
+          badge: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-950/70 border border-rose-400/45 text-[11px] font-bold text-rose-200 whitespace-nowrap',
+          dot: 'w-2 h-2 rounded-full bg-rose-400 shrink-0',
+          label: 'Sin conexión'
+        }
+      };
+      const cfg = styles[mode] || styles.synced;
+      badge.className = cfg.badge;
+      dot.className = cfg.dot;
+      txt.textContent = customText || cfg.label;
+    }
+
+    function isUserTypingInEditableField() {
+      const ae = document.activeElement;
+      if (!ae || !['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return false;
+      return Boolean(
+        ae.closest('#adminConfigForm, #captainForm, #captainRosterPanel, #adminAddTeamForm, #adminMatchDatesList, #body-capSotg')
+      );
     }
 
     function startAutoSyncLoop() {
       stopAutoSyncLoop();
-      if (!autoSyncEnabled || !state.apiUrl) return;
+      if (!state.apiUrl) return;
       autoSyncTimerId = setInterval(() => {
-        if (autoSyncEnabled && !isEditingAdminForm) {
-          syncQuietly(false);
+        if (
+          activeWriteCount > 0 ||
+          pendingMatchSaves.size > 0 ||
+          configSaveTimer ||
+          captainTeamSaveTimer ||
+          isUserTypingInEditableField()
+        ) {
+          return;
         }
+        syncQuietly(false);
       }, 15000);
     }
 
@@ -1561,21 +1806,22 @@
       }
     }
 
-    function renderAutoSyncButton() {
-      const btn = document.getElementById('btnToggleAutoSync');
-      if (!btn) return;
-      btn.textContent = autoSyncEnabled ? 'Auto-Sync: ON' : 'Auto-Sync: PAUSA';
-      btn.className = autoSyncEnabled
-        ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-2 rounded-lg transition shrink-0'
-        : 'bg-amber-500 hover:bg-amber-600 text-navy font-bold text-xs px-2.5 py-2 rounded-lg transition shrink-0';
-    }
-
     function loadState() {
+      const defaults = getDefaultState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...getDefaultState(), ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = { ...defaults, ...parsed };
+          if (merged.uiLayoutVersion !== 2) {
+            merged.collapsedCards = { ...defaults.collapsedCards, ...(parsed.collapsedCards || {}), schedule: false };
+            merged.captainCardsCollapsed = { ...defaults.captainCardsCollapsed, ...(parsed.captainCardsCollapsed || {}), capRoster: false };
+            merged.uiLayoutVersion = 2;
+          }
+          return merged;
+        }
       } catch (e) {}
-      return getDefaultState();
+      return defaults;
     }
 
     function saveState() {
@@ -1613,17 +1859,29 @@
       const modal = document.getElementById('teamDetailModal');
       if (!modal) return;
 
-      const eq = getTournamentTeams().find(e => e.nombre_equipo === cleanName);
+      const eq = getTournamentTeams().find(e => String(e.nombre_equipo || '').trim() === cleanName);
       const st = computeStandings().find(s => s.name === cleanName) || { pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0, grupo: '—', sotgAvg: 0 };
       const cfg = getActiveConfig();
-      const matches = getTournamentMatches().filter(m => m.equipo_a === cleanName || m.equipo_b === cleanName);
+      const teamColor = (eq && eq.color_camiseta) || '#0C324A';
+      const matches = getTournamentMatches()
+        .filter(m => String(m.equipo_a || '').trim() === cleanName || String(m.equipo_b || '').trim() === cleanName)
+        .sort(compareMatchesChronologically);
 
       const logoEl = document.getElementById('modalTeamLogo');
-      applyLogoImg(logoEl, eq && eq.logo_equipo_url);
+      const fallbackEl = document.getElementById('modalTeamLogoFallback');
+      if (fallbackEl) {
+        fallbackEl.textContent = getTeamInitials(cleanName);
+        fallbackEl.style.backgroundColor = teamColor;
+      }
+      if (logoEl) logoEl.dataset.rawUrl = '';
+      applyLogoImg(logoEl, eq && eq.logo_equipo_url, 'modalTeamLogoFallback');
+
+      const colorPill = document.getElementById('modalTeamColorPill');
+      if (colorPill) colorPill.style.backgroundColor = teamColor;
 
       document.getElementById('modalTeamName').textContent = cleanName;
       document.getElementById('modalTeamMeta').textContent =
-        `Grupo ${st.grupo || eq?.grupo || '—'} • Cap. Juego: ${eq?.capitan_juego || eq?.capitan || '—'}`;
+        `Grupo ${st.grupo || eq?.grupo || '—'} • Cap. Juego: ${eq?.capitan_juego || eq?.capitan || '—'} • Cap. Espíritu: ${eq?.capitan_espiritu || '—'}`;
 
       document.getElementById('modalTeamStatsSummary').innerHTML = `
         <div class="p-2 rounded-xl bg-cream/60 border border-steel/30">
@@ -1649,9 +1907,21 @@
 
       document.getElementById('modalTeamPlayedList').innerHTML = played.length
         ? played.map(m => `
-          <div class="p-2 rounded-lg bg-cream/40 border border-steel/25 flex items-center justify-between gap-2">
-            <span class="font-bold text-navy truncate">${escapeHtml(m.equipo_a)} vs ${escapeHtml(m.equipo_b)}</span>
-            <span class="font-mono font-extrabold px-2 py-0.5 rounded bg-navy text-cream shrink-0">${Number(m.goles_a) || 0} - ${Number(m.goles_b) || 0}</span>
+          <div class="p-2 rounded-lg bg-cream/40 border border-steel/25 space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-semibold text-navy/65">
+              <span>${escapeHtml(getMatchTimeRangeLabel(m, cfg))} • ${escapeHtml(m.cancha || 'Cancha 1')}</span>
+              <span>${escapeHtml(m.estado)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0 font-bold text-navy">
+                ${renderTeamBadgeHtml(m.equipo_a, null, 'w-4 h-4')}
+                <span class="truncate">${escapeHtml(m.equipo_a)}</span>
+                <span class="text-navy/50">vs</span>
+                ${renderTeamBadgeHtml(m.equipo_b, null, 'w-4 h-4')}
+                <span class="truncate">${escapeHtml(m.equipo_b)}</span>
+              </div>
+              <span class="font-mono font-extrabold px-2 py-0.5 rounded bg-navy text-cream shrink-0">${Number(m.goles_a) || 0} - ${Number(m.goles_b) || 0}</span>
+            </div>
           </div>
         `).join('')
         : '<p class="text-navy/60">Aún no ha jugado partidos en este torneo.</p>';
@@ -1659,7 +1929,11 @@
       document.getElementById('modalTeamUpcomingList').innerHTML = upcoming.length
         ? upcoming.map(m => `
           <div class="p-2 rounded-lg bg-cream/40 border border-steel/25 flex items-center justify-between gap-2">
-            <span class="font-bold text-navy truncate">${escapeHtml(m.equipo_a)} vs ${escapeHtml(m.equipo_b)}</span>
+            <div class="flex items-center gap-1.5 min-w-0 font-bold text-navy">
+              ${renderTeamBadgeHtml(m.equipo_a, null, 'w-4 h-4')}
+              <span class="truncate">${escapeHtml(m.equipo_a)} vs ${escapeHtml(m.equipo_b)}</span>
+              ${renderTeamBadgeHtml(m.equipo_b, null, 'w-4 h-4')}
+            </div>
             <span class="text-[11px] font-bold text-crimson shrink-0">${escapeHtml(getMatchTimeRangeLabel(m, cfg))} • ${escapeHtml(m.cancha || 'Cancha 1')}</span>
           </div>
         `).join('')
@@ -1677,7 +1951,7 @@
       const safeJs = escapeJsSingle(teamName);
       return `
         <button type="button" onclick="openTeamDetailModal('${safeJs}')"
-          class="font-bold text-navy hover:text-crimson underline-offset-2 hover:underline inline-flex items-center gap-1.5 text-left truncate">
+          class="font-bold text-navy hover:text-crimson underline-offset-2 hover:underline inline-flex items-center gap-1.5 text-left truncate max-w-full">
           ${renderTeamBadgeHtml(teamName, color)}
           <span class="truncate">${escapeHtml(teamName)}</span>
         </button>
@@ -1729,6 +2003,17 @@
       cfg.manual_hours_set = true;
       saveState();
       renderAdminMatchDates();
+      queueConfigAutoSave(false);
+    }
+
+    function onTournamentLogoInput(val) {
+      const logoUrl = String(val || '').trim();
+      const previewEl = document.getElementById('cfgLogoPreview');
+      if (previewEl) previewEl.dataset.rawUrl = '';
+      applyLogoImg(previewEl, logoUrl, 'cfgLogoPreviewFallback');
+      ['headerTorneoLogo', 'pubTorneoLogo', 'capTorneoLogo', 'scorerTorneoLogo', 'adminTorneoLogo'].forEach(id => {
+        applyLogoImg(document.getElementById(id), logoUrl);
+      });
     }
 
     function switchTournament(newId) {
@@ -1756,49 +2041,81 @@
       });
 
       if (state.apiUrl) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           const res = await postToSheet({ action: 'addRow', sheet: 'Config', data: nuevo });
           if (res.ok && res.data) {
             Object.assign(nuevo, normalizeConfigFromSheet(res.data));
           }
-        } catch (e) {}
+          setSyncStatus('synced');
+        } catch (e) {
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        }
       }
 
       state.tournaments = [...(state.tournaments || []), nuevo];
       state.activeTournamentId = nuevo.id_torneo;
+      configDirtyUntil = Date.now() + 8000;
       isEditingAdminForm = false;
       saveState();
       renderAll({ forceAdminForm: true });
       showToast(`Evento "${nuevo.nombre}" creado.`);
     }
 
-    function applyLogoImg(imgEl, url) {
+    function applyLogoImg(imgEl, url, explicitFallbackId) {
       if (!imgEl) return;
-      const clean = (url || '').trim();
+      const clean = String(url || '').trim();
       const fallbackMap = {
         headerTorneoLogo: 'headerBrandSvg',
-        pubTorneoLogo: 'pubBrandSvg'
+        pubTorneoLogo: 'pubBrandSvg',
+        capTorneoLogo: 'capBrandSvg',
+        scorerTorneoLogo: 'scorerBrandSvg',
+        adminTorneoLogo: 'adminBrandSvg',
+        modalTeamLogo: 'modalTeamLogoFallback',
+        capSelectedTeamLogo: 'capSelectedTeamLogoFallback',
+        scLogoA: 'scLogoAFallback',
+        scLogoB: 'scLogoBFallback',
+        cfgLogoPreview: 'cfgLogoPreviewFallback'
       };
-      const fallbackId = fallbackMap[imgEl.id];
+      const fallbackId = explicitFallbackId || fallbackMap[imgEl.id] || imgEl.dataset.fallbackId || '';
       const fallbackEl = fallbackId ? document.getElementById(fallbackId) : null;
+      if (fallbackId) imgEl.dataset.fallbackId = fallbackId;
+
       if (clean) {
-        imgEl.src = clean;
+        const prevRaw = imgEl.dataset.rawUrl || '';
+        if (prevRaw === clean && imgEl.getAttribute('src')) {
+          return;
+        }
+        const resolved = resolveImageUrls(clean);
+        imgEl.dataset.rawUrl = clean;
+        imgEl.dataset.triedFallback = '0';
+        imgEl.dataset.fallbackSrc = resolved.fallback || '';
+        imgEl.src = resolved.primary;
         imgEl.classList.remove('hidden');
         if (fallbackEl) fallbackEl.classList.add('hidden');
       } else {
+        imgEl.dataset.rawUrl = '';
+        imgEl.dataset.triedFallback = '0';
+        imgEl.dataset.fallbackSrc = '';
         imgEl.classList.add('hidden');
         imgEl.removeAttribute('src');
         if (fallbackEl) fallbackEl.classList.remove('hidden');
       }
     }
 
-    function renderTeamBadgeHtml(teamName, color) {
-      const eq = getTournamentTeams().find(e => e.nombre_equipo === teamName);
+    function renderTeamBadgeHtml(teamName, color, sizeClass = 'w-5 h-5') {
+      const cleanName = String(teamName || '').trim();
+      const eq = getTournamentTeams().find(e => String(e.nombre_equipo || '').trim() === cleanName);
       const logo = eq && (eq.logo_equipo_url || '').trim();
+      const bg = color || (eq && eq.color_camiseta) || '#0C324A';
       if (logo) {
-        return `<img src="${escapeHtml(logo)}" alt="" class="w-4 h-4 rounded-full object-cover inline-block border border-navy/20 shrink-0" onerror="this.classList.add('hidden');" />`;
+        const resolved = resolveImageUrls(logo);
+        return `<span class="inline-flex items-center justify-center ${sizeClass} rounded-full overflow-hidden bg-white border border-navy/20 shrink-0"><img src="${escapeHtml(resolved.primary)}" data-fallback-src="${escapeHtml(resolved.fallback)}" referrerpolicy="no-referrer" alt="" class="w-full h-full object-contain p-0.5" onerror="handleInlineBadgeError(this)" /><span class="hidden w-full h-full rounded-full" style="background:${escapeHtml(bg)}"></span></span>`;
       }
-      return `<span class="w-3 h-3 rounded-full inline-block border border-navy/20 shrink-0" style="background:${escapeHtml(color || '#0C324A')}"></span>`;
+      return `<span class="w-3.5 h-3.5 rounded-full inline-block border border-navy/20 shrink-0" style="background:${escapeHtml(bg)}"></span>`;
     }
 
     function showToast(msg) {
@@ -1811,8 +2128,7 @@
     }
 
     function isRoleLockedNow() {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('bloqueado') === '1' || isLockedRole;
+      return !isAdminSession() || isLockedRole;
     }
 
     function buildRoleLink(role) {
@@ -1902,46 +2218,59 @@
     }
 
     function applyRoleView(role) {
+      const allowed = getAllowedRoles();
+      if (!allowed.includes(role)) {
+        role = allowed[0] || 'publico';
+      }
       activeRole = role;
+      const adminSes = isAdminSession();
+
       const badge = document.getElementById('roleBadge');
       const clubCard = document.getElementById('adminFutureClubCard');
       const nav = document.getElementById('topNav');
       const headerRoleLinks = document.getElementById('headerRoleLinks');
+      const tournamentSelectWrap = document.getElementById('tournamentSelectWrap');
+      const adminHeaderSubbar = document.getElementById('adminHeaderSubbar');
+      const capAdminLinkCard = document.getElementById('capAdminLinkCard');
+      const scorerAdminLinkWrap = document.getElementById('scorerAdminLinkWrap');
 
-      const isIsolated = isRoleLockedNow() && (role === 'publico' || role === 'capitan' || role === 'planillero');
-      const lockedLabels = {
-        publico: 'Solo Torneo',
-        capitan: 'Solo Capitán',
-        planillero: 'Solo Planillero'
-      };
-      const unlockedLabels = {
-        publico: 'Público / Torneo',
+      const nonAdminLabels = {
+        publico: 'Torneo',
         capitan: 'Capitán',
-        planillero: 'Planillero',
+        planillero: 'Planillero'
+      };
+      const adminViewLabels = {
+        publico: 'Torneo • Admin',
+        capitan: 'Capitanes • Admin',
+        planillero: 'Planillero • Admin',
         admin: 'Administrador'
       };
-      const currentLabel = isIsolated ? lockedLabels[role] : (unlockedLabels[role] || 'Torneo');
-      if (badge) badge.textContent = currentLabel;
+      if (badge) {
+        badge.textContent = adminSes
+          ? (adminViewLabels[role] || 'Administrador')
+          : (nonAdminLabels[role] || 'Torneo');
+      }
 
       document.querySelectorAll('.role-view').forEach(v => v.classList.add('hidden'));
-      const targetView = document.getElementById(`view-${role}`) || document.getElementById('view-publico');
+      const targetView = document.getElementById(`view-${role}`) || document.getElementById(`view-${allowed[0]}`) || document.getElementById('view-publico');
       if (targetView) targetView.classList.remove('hidden');
 
       if (nav) {
-        if (isIsolated) {
-          nav.innerHTML = `<span class="px-3 py-1.5 text-xs font-bold text-cream whitespace-nowrap"><i class="fa-solid fa-lock mr-1 text-steel"></i>${lockedLabels[role]}</span>`;
-        } else {
+        nav.classList.toggle('hidden', !adminSes);
+        nav.classList.toggle('grid', adminSes);
+        nav.classList.toggle('lg:flex', adminSes);
+        if (adminSes) {
           nav.innerHTML = `
-            <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            <button type="button" onclick="setRole('publico')" id="nav-publico" class="nav-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap text-center">
               <i class="fa-solid fa-trophy mr-1"></i> Torneo
             </button>
-            <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            <button type="button" onclick="setRole('capitan')" id="nav-capitan" class="nav-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap text-center">
               <i class="fa-solid fa-shield-halved mr-1"></i> Capitanes
             </button>
-            <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            <button type="button" onclick="setRole('planillero')" id="nav-planillero" class="nav-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap text-center">
               <i class="fa-solid fa-stopwatch mr-1"></i> Planillero
             </button>
-            <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            <button type="button" onclick="setRole('admin')" id="nav-admin" class="nav-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap text-center">
               <i class="fa-solid fa-sliders mr-1"></i> Admin
             </button>
           `;
@@ -1957,17 +2286,18 @@
         }
       }
 
-      if (headerRoleLinks) {
-        headerRoleLinks.classList.toggle('hidden', isIsolated);
-      }
-      if (clubCard) {
-        clubCard.classList.toggle('hidden', role !== 'admin');
-      }
+      const showTournamentSelect = adminSes || (!hasTorneoUrlParam && (state.tournaments || []).length > 1);
+      if (headerRoleLinks) headerRoleLinks.classList.toggle('hidden', !adminSes);
+      if (tournamentSelectWrap) tournamentSelectWrap.classList.toggle('hidden', !showTournamentSelect);
+      if (adminHeaderSubbar) adminHeaderSubbar.classList.toggle('hidden', !adminSes && !showTournamentSelect);
+      if (capAdminLinkCard) capAdminLinkCard.classList.toggle('hidden', !adminSes);
+      if (scorerAdminLinkWrap) scorerAdminLinkWrap.classList.toggle('hidden', !adminSes);
+      if (clubCard) clubCard.classList.toggle('hidden', !(adminSes && role === 'admin'));
       updateRoleLinksInputs();
     }
 
     function setRole(role) {
-      if (isRoleLockedNow() && activeRole !== 'admin' && role !== activeRole) {
+      if (!getAllowedRoles().includes(role)) {
         return;
       }
       applyRoleView(role);
@@ -1989,6 +2319,10 @@
         if (body) body.classList.toggle('hidden', isCol);
         if (icon) icon.className = isCol ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
         if (label) label.textContent = isCol ? 'Expandir' : 'Comprimir';
+        if (key === 'schedule') {
+          const card = document.getElementById('pubScheduleCard');
+          if (card) card.classList.toggle('lg:h-[440px]', !isCol);
+        }
       });
       applyCaptainCardsUI();
       applyPublicRankingTabUI();
@@ -2051,6 +2385,7 @@
       const sotgStats = computeSotgStats();
 
       const map = new Map();
+      const h2h = new Map();
       teams.forEach(eq => {
         const sObj = sotgStats.find(s => s.name === eq.nombre_equipo);
         map.set(eq.nombre_equipo, {
@@ -2062,25 +2397,39 @@
         });
       });
 
+      const addH2h = (t1, t2, pts, diff) => {
+        if (!t1 || !t2) return;
+        if (!h2h.has(t1)) h2h.set(t1, new Map());
+        const cur = h2h.get(t1).get(t2) || { pts: 0, diff: 0, played: 0 };
+        cur.pts += pts;
+        cur.diff += diff;
+        cur.played += 1;
+        h2h.get(t1).set(t2, cur);
+      };
+
       matches.forEach(p => {
         if (String(p.estado).toUpperCase() === 'PENDIENTE') return;
         const a = map.get(p.equipo_a);
         const b = map.get(p.equipo_b);
         const ga = Number(p.goles_a) || 0;
         const gb = Number(p.goles_b) || 0;
+        const ptsA = ga > gb ? ptsWin : (ga === gb ? ptsDraw : ptsLoss);
+        const ptsB = gb > ga ? ptsWin : (gb === ga ? ptsDraw : ptsLoss);
 
         if (a) {
-          a.pj += 1; a.gf += ga; a.gc += gb;
-          if (ga > gb) { a.pg += 1; a.pts += ptsWin; }
-          else if (ga === gb) { a.pe += 1; a.pts += ptsDraw; }
-          else { a.pp += 1; a.pts += ptsLoss; }
+          a.pj += 1; a.gf += ga; a.gc += gb; a.pts += ptsA;
+          if (ga > gb) a.pg += 1;
+          else if (ga === gb) a.pe += 1;
+          else a.pp += 1;
         }
         if (b) {
-          b.pj += 1; b.gf += gb; b.gc += ga;
-          if (gb > ga) { b.pg += 1; b.pts += ptsWin; }
-          else if (gb === ga) { b.pe += 1; b.pts += ptsDraw; }
-          else { b.pp += 1; b.pts += ptsLoss; }
+          b.pj += 1; b.gf += gb; b.gc += ga; b.pts += ptsB;
+          if (gb > ga) b.pg += 1;
+          else if (gb === ga) b.pe += 1;
+          else b.pp += 1;
         }
+        addH2h(p.equipo_a, p.equipo_b, ptsA, ga - gb);
+        addH2h(p.equipo_b, p.equipo_a, ptsB, gb - ga);
       });
 
       const criteriaList = (cfg.ranking_criteria || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
@@ -2089,6 +2438,13 @@
         for (const crit of criteriaList) {
           if (crit.includes('punto')) {
             if (y.pts !== x.pts) return y.pts - x.pts;
+          } else if (crit.includes('ganador') || crit.includes('enfrentamiento') || crit.includes('directo')) {
+            const xy = h2h.get(x.name)?.get(y.name);
+            const yx = h2h.get(y.name)?.get(x.name);
+            if (xy && yx) {
+              if (yx.pts !== xy.pts) return yx.pts - xy.pts;
+              if (yx.diff !== xy.diff) return yx.diff - xy.diff;
+            }
           } else if (crit.includes('diferencia')) {
             if ((y.gf - y.gc) !== (x.gf - x.gc)) return (y.gf - y.gc) - (x.gf - x.gc);
           } else if (crit.includes('gol')) {
@@ -2107,17 +2463,22 @@
       const list = state.tournaments || [];
       if (!list.length) {
         sel.innerHTML = '<option value="">Sin eventos en Sheet</option>';
-        return;
+      } else {
+        sel.innerHTML = list.map(t =>
+          `<option value="${escapeHtml(t.id_torneo)}" ${String(t.id_torneo) === String(cfg.id_torneo) ? 'selected' : ''}>${escapeHtml(t.nombre)}</option>`
+        ).join('');
       }
-      sel.innerHTML = list.map(t =>
-        `<option value="${t.id_torneo}" ${String(t.id_torneo) === String(cfg.id_torneo) ? 'selected' : ''}>${t.nombre}</option>`
-      ).join('');
+      const adminSes = isAdminSession();
+      const showSelect = adminSes || (!hasTorneoUrlParam && list.length > 1);
+      const wrap = document.getElementById('tournamentSelectWrap');
+      const subbar = document.getElementById('adminHeaderSubbar');
+      if (wrap) wrap.classList.toggle('hidden', !showSelect);
+      if (subbar) subbar.classList.toggle('hidden', !adminSes && !showSelect);
     }
 
     function renderAll(opts = {}) {
       const cfg = getActiveConfig();
       renderTournamentSelector();
-      renderAutoSyncButton();
 
       ['headerTorneoLogo', 'pubTorneoLogo', 'capTorneoLogo', 'scorerTorneoLogo', 'adminTorneoLogo'].forEach(id => {
         applyLogoImg(document.getElementById(id), cfg.logo_torneo_url);
@@ -2162,8 +2523,8 @@
       document.getElementById('standingsBody').innerHTML = rows.length ? rows.map((r, i) => `
         <tr class="hover:bg-cream/50">
           <td class="py-1.5 px-1.5 font-extrabold">${i + 1}</td>
-          <td class="py-1.5 px-1.5">${renderClickableTeamName(r.name, r.color)}</td>
-          <td class="py-1.5 px-1 text-center font-bold text-steel">${r.grupo}</td>
+          <td class="py-1.5 px-1.5 max-w-[150px] sm:max-w-[200px]">${renderClickableTeamName(r.name, r.color)}</td>
+          <td class="py-1.5 px-1 text-center font-bold text-steel">${escapeHtml(r.grupo)}</td>
           <td class="py-1.5 px-1 text-center">${r.pj}</td>
           <td class="py-1.5 px-1 text-center whitespace-nowrap">${r.gf}-${r.gc}</td>
           <td class="py-1.5 px-1.5 text-center font-extrabold text-crimson">${r.pts}</td>
@@ -2200,7 +2561,7 @@
       grid.innerHTML = sortedGroups.length ? sortedGroups.map(([grpName, rows]) => `
         <div class="p-3 rounded-xl bg-cream/40 border border-steel/35 space-y-2">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-extrabold uppercase text-navy">Grupo ${grpName}</h4>
+            <h4 class="text-xs font-extrabold uppercase text-navy">Grupo ${escapeHtml(grpName)}</h4>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-navy border border-steel/30">
               Clasifican ${qualifiers}
             </span>
@@ -2251,10 +2612,13 @@
     async function toggleAdminRevealSotg() {
       const cfg = getActiveConfig();
       cfg.sotg_revelado = cfg.sotg_revelado === 'SI' ? 'NO' : 'SI';
+      configDirtyUntil = Date.now() + 8000;
       saveState();
       renderSotgTable();
       renderPublicMatches();
       if (state.apiUrl && cfg.id_torneo) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           await postToSheet({
             action: 'updateRow',
@@ -2263,7 +2627,12 @@
             idValue: cfg.id_torneo,
             data: { sotg_revelado: cfg.sotg_revelado }
           });
-        } catch (e) {}
+          setSyncStatus('synced');
+        } catch (e) {
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        }
       }
     }
 
@@ -2275,7 +2644,7 @@
       const detail = document.getElementById('sotgSecretDetail');
 
       if (revealBtn) {
-        revealBtn.classList.toggle('hidden', isRoleLockedNow() || cfg.sotg_ocultar_activo !== 'SI');
+        revealBtn.classList.toggle('hidden', !isAdminSession() || cfg.sotg_ocultar_activo !== 'SI');
         revealBtn.textContent = cfg.sotg_revelado === 'SI' ? 'Ocultar SOTG' : 'Revelar SOTG';
       }
 
@@ -2302,24 +2671,66 @@
       `).join('') : '<tr><td colspan="5" class="py-3 px-2 text-center text-navy/60">Sin evaluaciones SOTG.</td></tr>';
     }
 
+    function isKnockoutRound(rondaStr) {
+      const r = String(rondaStr || '').toLowerCase();
+      return r.includes('cuarto') || r.includes('semi') || r.includes('3er') || r.includes('tercer') || r.includes('final');
+    }
+
     function getPhaseOrderRank(rondaStr) {
       const r = String(rondaStr || '').toLowerCase();
-      if (r.includes('grupo')) return 1;
       if (r.includes('cuarto')) return 2;
       if (r.includes('semi')) return 3;
       if (r.includes('3er') || r.includes('tercer')) return 4;
       if (r.includes('final')) return 5;
-      return 6;
+      return 1;
+    }
+
+    function parseNumericFecha(fechaStr) {
+      const m = String(fechaStr || '').trim().match(/^fecha\s+(\d+)$/i);
+      return m ? Number(m[1]) : null;
+    }
+
+    function parseCourtNum(canchaStr) {
+      const m = String(canchaStr || '').match(/(\d+)/);
+      return m ? Number(m[1]) : 999;
+    }
+
+    function compareMatchesChronologically(a, b) {
+      const dayA = parseNumericFecha(a && a.fecha_jornada);
+      const dayB = parseNumericFecha(b && b.fecha_jornada);
+      if (dayA !== null && dayB !== null && dayA !== dayB) {
+        return dayA - dayB;
+      }
+      const timeDiff = timeToMinutes(a && a.bloque_horario) - timeToMinutes(b && b.bloque_horario);
+      if (timeDiff !== 0) return timeDiff;
+
+      const courtDiff = parseCourtNum(a && a.cancha) - parseCourtNum(b && b.cancha);
+      if (courtDiff !== 0) return courtDiff;
+
+      const phaseDiff = getPhaseOrderRank(a && a.ronda) - getPhaseOrderRank(b && b.ronda);
+      if (phaseDiff !== 0) return phaseDiff;
+
+      return String((a && a.id_partido) || '').localeCompare(String((b && b.id_partido) || ''));
     }
 
     function renderPublicMatches() {
       const hiddenSotg = isSotgHiddenNow();
       const cfg = getActiveConfig();
-      const matches = [...getTournamentMatches()].sort((a, b) => {
-        const pr = getPhaseOrderRank(a.ronda) - getPhaseOrderRank(b.ronda);
-        if (pr !== 0) return pr;
-        return timeToMinutes(a.bloque_horario) - timeToMinutes(b.bloque_horario);
-      });
+      const teamSet = new Set(getTournamentTeams().map(t => String(t.nombre_equipo || '').trim()));
+      const matches = [...getTournamentMatches()].sort(compareMatchesChronologically);
+
+      const renderMatchTeamSide = (name, alignRight) => {
+        const clean = String(name || '').trim();
+        const isRealTeam = teamSet.has(clean);
+        const safeJs = escapeJsSingle(clean);
+        const badge = renderTeamBadgeHtml(clean, null, 'w-4 h-4');
+        const label = isRealTeam
+          ? `<button type="button" onclick="openTeamDetailModal('${safeJs}')" class="truncate hover:text-crimson hover:underline">${escapeHtml(clean)}</button>`
+          : `<span class="truncate">${escapeHtml(clean)}</span>`;
+        return alignRight
+          ? `<div class="font-bold text-navy flex items-center justify-end gap-1.5 min-w-0 text-right">${label}${badge}</div>`
+          : `<div class="font-bold text-navy flex items-center justify-start gap-1.5 min-w-0 text-left">${badge}${label}</div>`;
+      };
 
       const listHtml = matches.map(p => {
         const isExpanded = Boolean(state.expandedMatchIds && state.expandedMatchIds[p.id_partido]);
@@ -2327,30 +2738,37 @@
         const sotgSummary = hiddenSotg
           ? 'SOTG en reserva'
           : (sotgList.length ? sotgList.map(s => `${s.target_team}: ${s.score}/20`).join(' • ') : 'SOTG pendiente');
+        const upperSt = String(p.estado || 'PENDIENTE').toUpperCase();
+        const statusChip = upperSt === 'EN_JUEGO'
+          ? '<span class="px-1.5 py-0.5 rounded bg-crimson text-cream text-[9px] font-extrabold uppercase shrink-0">EN VIVO</span>'
+          : (upperSt === 'FINALIZADO'
+            ? '<span class="px-1.5 py-0.5 rounded bg-navy/10 text-navy text-[9px] font-extrabold uppercase shrink-0">Finalizado</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-white text-navy/70 border border-steel/30 text-[9px] font-bold uppercase shrink-0">Pendiente</span>');
         const lockLabel = p.final_submitted ? ' • Cerrado' : '';
-        const liveTag = String(p.estado).toUpperCase() === 'EN_JUEGO' ? ' • EN VIVO' : '';
         const rangeTag = getMatchTimeRangeLabel(p, cfg);
 
         return `
-          <div class="p-2 rounded-xl bg-cream/50 border border-steel/30 text-xs space-y-1">
-            <div class="grid grid-cols-[1fr_auto_1fr_auto_auto] items-center gap-1.5 min-w-0">
-              <div class="font-bold text-navy flex items-center justify-end gap-1 truncate text-right">
-                <span class="truncate">${escapeHtml(p.equipo_a)}</span>
-                ${renderTeamBadgeHtml(p.equipo_a)}
+          <div class="p-2.5 rounded-xl bg-cream/50 border border-steel/30 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span class="text-[11px] font-extrabold text-crimson whitespace-nowrap">${escapeHtml(rangeTag)}</span>
+                <span class="text-[10px] font-semibold text-navy/65 truncate">• ${escapeHtml(p.cancha || 'Cancha 1')} • ${escapeHtml(p.ronda || '')}</span>
               </div>
-              <span class="font-extrabold font-mono px-1.5 py-0.5 rounded bg-navy text-cream text-[11px] text-center whitespace-nowrap shrink-0">${Number(p.goles_a) || 0} - ${Number(p.goles_b) || 0}</span>
-              <div class="font-bold text-navy flex items-center justify-start gap-1 truncate text-left">
-                ${renderTeamBadgeHtml(p.equipo_b)}
-                <span class="truncate">${escapeHtml(p.equipo_b)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${statusChip}
+                <button type="button" onclick="toggleMatchDetail('${escapeJsSingle(p.id_partido)}')"
+                  class="px-2 py-0.5 rounded bg-white hover:bg-cream text-navy border border-steel/35 text-[10px] font-bold whitespace-nowrap">
+                  ${isExpanded ? 'Ocultar' : 'Ver'}
+                </button>
               </div>
-              <span class="text-[10px] font-bold text-navy/70 whitespace-nowrap shrink-0">${escapeHtml(rangeTag)}</span>
-              <button type="button" onclick="toggleMatchDetail('${escapeJsSingle(p.id_partido)}')"
-                class="px-1.5 py-0.5 rounded bg-white hover:bg-cream text-navy border border-steel/35 text-[10px] font-bold whitespace-nowrap shrink-0">
-                ${isExpanded ? 'Ocultar' : 'Ver'}
-              </button>
             </div>
-            <div class="${isExpanded ? '' : 'hidden'} pt-1 border-t border-steel/20 text-[11px] text-navy/75 space-y-0.5">
-              <div>${escapeHtml(p.fecha_jornada || 'Fecha')} • ${escapeHtml(p.ronda)} • ${escapeHtml(p.cancha)} • ${escapeHtml(p.estado)}${liveTag}${lockLabel} • Reloj: ${formatClock(p.segundos_restantes)}</div>
+            <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 min-w-0">
+              ${renderMatchTeamSide(p.equipo_a, true)}
+              <span class="font-extrabold font-mono px-2 py-0.5 rounded-lg bg-navy text-cream text-[11px] text-center whitespace-nowrap shrink-0">${Number(p.goles_a) || 0} - ${Number(p.goles_b) || 0}</span>
+              ${renderMatchTeamSide(p.equipo_b, false)}
+            </div>
+            <div class="${isExpanded ? '' : 'hidden'} pt-1.5 border-t border-steel/20 text-[11px] text-navy/75 space-y-0.5">
+              <div>${escapeHtml(p.fecha_jornada || 'Fecha')} • ${escapeHtml(p.ronda)} • ${escapeHtml(p.cancha)} • ${escapeHtml(p.estado)}${lockLabel} • Reloj: ${formatClock(p.segundos_restantes)}</div>
               <div>${escapeHtml(sotgSummary)}</div>
             </div>
           </div>
@@ -2366,15 +2784,15 @@
       const bracketsContainer = document.getElementById('publicBracketsView');
 
       if (state.scheduleMode === 'brackets') {
-        btnBrackets.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream';
-        btnList.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40';
+        btnBrackets.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream';
+        btnList.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40';
         listContainer.classList.add('hidden');
         bracketsContainer.classList.remove('hidden');
         bracketsContainer.classList.add('grid');
         bracketsContainer.innerHTML = renderBracketsColumnsHtml();
       } else {
-        btnList.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream';
-        btnBrackets.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40';
+        btnList.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-cream';
+        btnBrackets.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cream text-navy border border-steel/40';
         listContainer.classList.add('space-y-1.5');
         bracketsContainer.classList.add('hidden');
         bracketsContainer.classList.remove('grid');
@@ -2507,10 +2925,46 @@
     }
 
     function onCaptainTeamSelected(teamId) {
+      if (captainTeamSaveTimer && state.selectedCaptainTeamId) {
+        flushCaptainTeamSave(state.selectedCaptainTeamId);
+      }
       state.selectedCaptainTeamId = teamId;
       state.unlockedTeamId = teamId;
+      const logoEl = document.getElementById('capSelectedTeamLogo');
+      if (logoEl) logoEl.dataset.rawUrl = '';
       saveState();
       populateCaptainEditorFields(teamId);
+    }
+
+    function updateCaptainTeamIdentityUI(eq, overrides = null) {
+      if (!eq) return;
+      const name = eq.nombre_equipo || 'Equipo';
+      const capGame = overrides ? overrides.capGame : (eq.capitan_juego || eq.capitan || '—');
+      const capSpirit = overrides ? overrides.capSpirit : (eq.capitan_espiritu || '—');
+      const color = overrides ? overrides.color : (eq.color_camiseta || '#0C324A');
+      const logoUrl = overrides ? overrides.logoUrl : (eq.logo_equipo_url || '');
+
+      const nameEl = document.getElementById('capSelectedTeamName');
+      const metaEl = document.getElementById('capSelectedTeamMeta');
+      const fbEl = document.getElementById('capSelectedTeamLogoFallback');
+      const logoEl = document.getElementById('capSelectedTeamLogo');
+
+      if (nameEl) nameEl.textContent = name;
+      if (metaEl) {
+        metaEl.textContent = `Grupo ${eq.grupo || '—'} • Cap. Juego: ${capGame || '—'} • Cap. Espíritu: ${capSpirit || '—'}`;
+      }
+      if (fbEl) {
+        fbEl.textContent = getTeamInitials(name);
+        fbEl.style.backgroundColor = color;
+      }
+      applyLogoImg(logoEl, logoUrl, 'capSelectedTeamLogoFallback');
+    }
+
+    function setCaptainSaveStateText(text, toneClass = 'text-emerald-700') {
+      const el = document.getElementById('capTeamSaveState');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `inline-block text-[11px] font-bold mt-0.5 ${toneClass}`;
     }
 
     function populateCaptainEditorFields(teamId) {
@@ -2521,27 +2975,132 @@
         return;
       }
       if (panel) panel.classList.remove('hidden');
-      document.getElementById('editCapGame').value = eq.capitan_juego || eq.capitan || '';
-      document.getElementById('editCapSpirit').value = eq.capitan_espiritu || '';
-      document.getElementById('editTeamColor').value = eq.color_camiseta || '#0C324A';
-      document.getElementById('editTeamLogoUrl').value = eq.logo_equipo_url || '';
+
+      const inpGame = document.getElementById('editCapGame');
+      const inpSpirit = document.getElementById('editCapSpirit');
+      const inpColor = document.getElementById('editTeamColor');
+      const inpLogo = document.getElementById('editTeamLogoUrl');
+
+      if (inpGame && document.activeElement !== inpGame) inpGame.value = eq.capitan_juego || eq.capitan || '';
+      if (inpSpirit && document.activeElement !== inpSpirit) inpSpirit.value = eq.capitan_espiritu || '';
+      if (inpColor && document.activeElement !== inpColor) inpColor.value = eq.color_camiseta || '#0C324A';
+      if (inpLogo && document.activeElement !== inpLogo) inpLogo.value = eq.logo_equipo_url || '';
+
+      updateCaptainTeamIdentityUI(eq);
       renderEditablePlayers();
       renderPreviousPlayersForUnlockedTeam();
     }
 
-    function verifyCaptainPin(eq) {
+    function verifyCaptainPin(eq, silent = false) {
       if (state.captainUsePin && eq && eq.pin_capitan) {
         const enteredPin = (document.getElementById('capPinInput')?.value || '').trim();
         if (enteredPin !== String(eq.pin_capitan)) {
-          showToast('Clave de capitán incorrecta.');
+          if (!silent) showToast('Clave de capitán incorrecta.');
           return false;
         }
       }
       return true;
     }
 
+    function onCaptainTeamFieldChange(isLogoChange = false) {
+      const teamId = state.unlockedTeamId || document.getElementById('capManageTeamSelect')?.value;
+      if (!teamId) return;
+      const eq = (state.equipos || []).find(e => String(e.id_equipo) === String(teamId));
+      if (!eq) return;
+
+      const capGame = (document.getElementById('editCapGame')?.value || '').trim();
+      const capSpirit = (document.getElementById('editCapSpirit')?.value || '').trim();
+      const color = document.getElementById('editTeamColor')?.value || eq.color_camiseta || '#0C324A';
+      const logoUrl = (document.getElementById('editTeamLogoUrl')?.value || '').trim();
+
+      if (isLogoChange) {
+        const logoEl = document.getElementById('capSelectedTeamLogo');
+        if (logoEl) logoEl.dataset.rawUrl = '';
+      }
+      updateCaptainTeamIdentityUI(eq, { capGame, capSpirit, color, logoUrl });
+
+      if (!verifyCaptainPin(eq, true)) {
+        setCaptainSaveStateText('Ingresa la clave y presiona Guardar Equipo', 'text-amber-700');
+        return;
+      }
+
+      eq.capitan_juego = capGame || eq.capitan || '';
+      eq.capitan = eq.capitan_juego;
+      eq.capitan_espiritu = capSpirit;
+      eq.color_camiseta = color;
+      eq.logo_equipo_url = logoUrl;
+      teamDirtyUntil = Date.now() + 20000;
+      saveState();
+
+      renderStandings();
+      renderGroupStandings();
+      renderPublicMatches();
+      renderTeamHistory();
+
+      setSyncStatus('saving');
+      setCaptainSaveStateText('Guardando cambios del equipo...', 'text-amber-700');
+      if (captainTeamSaveTimer) clearTimeout(captainTeamSaveTimer);
+      captainTeamSaveTimer = setTimeout(() => {
+        captainTeamSaveTimer = null;
+        flushCaptainTeamSave(eq.id_equipo);
+      }, 700);
+    }
+
+    async function flushCaptainTeamSave(teamId) {
+      if (captainTeamSaveTimer) {
+        clearTimeout(captainTeamSaveTimer);
+        captainTeamSaveTimer = null;
+      }
+      const eq = (state.equipos || []).find(e => String(e.id_equipo) === String(teamId));
+      if (!eq || !state.apiUrl || !eq.id_equipo) {
+        setCaptainSaveStateText('Guardado automático activo', 'text-emerald-700');
+        if (activeWriteCount === 0 && pendingMatchSaves.size === 0 && !configSaveTimer) setSyncStatus('synced');
+        return true;
+      }
+
+      activeWriteCount += 1;
+      setSyncStatus('saving');
+      try {
+        await postToSheet({
+          action: 'updateRow',
+          sheet: 'Equipos',
+          idColumn: 'id_equipo',
+          idValue: eq.id_equipo,
+          data: {
+            capitan: eq.capitan,
+            capitan_juego: eq.capitan_juego,
+            capitan_espiritu: eq.capitan_espiritu,
+            color_camiseta: eq.color_camiseta,
+            logo_equipo_url: eq.logo_equipo_url
+          }
+        });
+        teamDirtyUntil = Date.now() + 8000;
+        setCaptainSaveStateText('Cambios guardados en Google Sheets', 'text-emerald-700');
+        if (activeWriteCount <= 1 && pendingMatchSaves.size === 0 && !configSaveTimer) {
+          setSyncStatus('synced');
+        }
+        return true;
+      } catch (e) {
+        setCaptainSaveStateText('Guardado local (pendiente de conexión)', 'text-rose-700');
+        setSyncStatus('offline', 'Sin conexión (local)');
+        return false;
+      } finally {
+        activeWriteCount = Math.max(0, activeWriteCount - 1);
+      }
+    }
+
     function renderCaptainView() {
       const cfg = getActiveConfig();
+      const capTitleEl = document.getElementById('capTorneoTitle');
+      const capSubEl = document.getElementById('capTorneoSub');
+      if (capTitleEl) capTitleEl.textContent = cfg.nombre || 'Ultileague';
+      if (capSubEl) {
+        const scheduleWindow = `${sanitizeTimeValue(cfg.hora_inicio, '09:00')}–${sanitizeTimeValue(cfg.hora_termino, '19:00')}`;
+        capSubEl.textContent = cfg.id_torneo
+          ? `${cfg.lugar} • ${scheduleWindow} • Gestiona tu equipo, nómina y espíritu de juego.`
+          : 'Gestiona tu equipo, nómina y espíritu de juego.';
+      }
+
       const cierreNorm = normalizeDateTimeLocal(cfg.cierre_inscripcion);
       const cierreDate = cierreNorm ? new Date(cierreNorm) : null;
       const isClosed = cierreDate && !isNaN(cierreDate.getTime()) && new Date() > cierreDate;
@@ -2594,10 +3153,17 @@
         populateCaptainEditorFields(activeCapId);
       }
 
-      const finishedMatches = getTournamentMatches().filter(p => String(p.estado).toUpperCase() === 'FINALIZADO');
-      document.getElementById('sotgMatchSelect').innerHTML = finishedMatches.length
-        ? finishedMatches.map(m => `<option value="${escapeHtml(m.id_partido)}">${escapeHtml(m.equipo_a)} ${Number(m.goles_a) || 0}-${Number(m.goles_b) || 0} ${escapeHtml(m.equipo_b)} (${escapeHtml(m.ronda)})</option>`).join('')
+      const finishedMatches = getTournamentMatches()
+        .filter(p => String(p.estado).toUpperCase() === 'FINALIZADO')
+        .sort(compareMatchesChronologically);
+      const sotgSel = document.getElementById('sotgMatchSelect');
+      const prevSotgMatch = sotgSel.value;
+      sotgSel.innerHTML = finishedMatches.length
+        ? finishedMatches.map(m => `<option value="${escapeHtml(m.id_partido)}">${sanitizeTimeValue(m.bloque_horario, '09:00')} • ${escapeHtml(m.equipo_a)} ${Number(m.goles_a) || 0}-${Number(m.goles_b) || 0} ${escapeHtml(m.equipo_b)} (${escapeHtml(m.ronda)})</option>`).join('')
         : '<option value="">No hay partidos finalizados aún</option>';
+      if (prevSotgMatch && finishedMatches.some(m => String(m.id_partido) === String(prevSotgMatch))) {
+        sotgSel.value = prevSotgMatch;
+      }
 
       applyCaptainCardsUI();
       updateSotgRivalLabel();
@@ -2639,6 +3205,8 @@
 
       let sheetSynced = true;
       if (state.apiUrl) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           const res = await postToSheet({ action: 'addRow', sheet: 'Equipos', data: nuevoEquipo });
           if (!res.ok) {
@@ -2646,14 +3214,20 @@
             return;
           }
           if (res.data && res.data.id_equipo) nuevoEquipo = { ...nuevoEquipo, ...res.data };
+          setSyncStatus('synced');
         } catch (err) {
           sheetSynced = false;
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
         }
       }
       if (!nuevoEquipo.id_equipo) nuevoEquipo.id_equipo = 'E-' + Math.random().toString(36).substring(2, 6).toUpperCase();
 
+      teamDirtyUntil = Date.now() + 8000;
       state.equipos.push(nuevoEquipo);
       state.selectedCaptainTeamId = nuevoEquipo.id_equipo;
+      state.unlockedTeamId = nuevoEquipo.id_equipo;
       saveState();
       renderAll();
       e.target.reset();
@@ -2676,27 +3250,16 @@
       eq.capitan_espiritu = document.getElementById('editCapSpirit').value.trim();
       eq.color_camiseta = document.getElementById('editTeamColor').value || eq.color_camiseta || '#0C324A';
       eq.logo_equipo_url = document.getElementById('editTeamLogoUrl').value.trim();
+      teamDirtyUntil = Date.now() + 15000;
 
-      if (state.apiUrl && eq.id_equipo) {
-        try {
-          await postToSheet({
-            action: 'updateRow',
-            sheet: 'Equipos',
-            idColumn: 'id_equipo',
-            idValue: eq.id_equipo,
-            data: {
-              capitan: eq.capitan,
-              capitan_juego: eq.capitan_juego,
-              capitan_espiritu: eq.capitan_espiritu,
-              color_camiseta: eq.color_camiseta,
-              logo_equipo_url: eq.logo_equipo_url
-            }
-          });
-        } catch (e) {}
-      }
+      const logoEl = document.getElementById('capSelectedTeamLogo');
+      if (logoEl) logoEl.dataset.rawUrl = '';
+      updateCaptainTeamIdentityUI(eq);
+
+      const ok = await flushCaptainTeamSave(eq.id_equipo);
       saveState();
       renderAll();
-      showToast('Datos del equipo actualizados.');
+      showToast(ok ? 'Datos del equipo guardados.' : 'Datos guardados localmente (sin conexión al Sheet).');
     }
 
     function renderPreviousPlayersForUnlockedTeam() {
@@ -2762,15 +3325,23 @@
     async function insertPlayersList(rows) {
       if (!rows.length) return;
       if (state.apiUrl) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           const res = await postToSheet({ action: 'addBatch', sheet: 'Jugadores', rows });
           if (res.ok && Array.isArray(res.rows)) {
             state.jugadores.push(...res.rows);
             saveState();
             renderAll();
+            setSyncStatus('synced');
             return;
           }
-        } catch (e) {}
+          setSyncStatus('synced');
+        } catch (e) {
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        }
       }
       const created = rows.map(r => ({ ...r, id_jugador: 'J-' + Math.random().toString(36).substring(2, 6).toUpperCase() }));
       state.jugadores.push(...created);
@@ -2911,6 +3482,8 @@
 
       let sheetSynced = true;
       if (state.apiUrl && idJugador) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           await postToSheet({
             action: 'updateRow',
@@ -2919,8 +3492,12 @@
             idValue: idJugador,
             data: { nombre: target.nombre, numero: target.numero }
           });
+          setSyncStatus('synced');
         } catch (err) {
           sheetSynced = false;
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
         }
       }
 
@@ -2999,7 +3576,10 @@
       };
 
       let sheetSynced = true;
+      matchDirtyUntil.set(String(m.id_partido), Date.now() + 15000);
       if (state.apiUrl) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           const res = await postToSheet({ action: 'addSotg', data: payloadData });
           if (!res.ok) {
@@ -3009,9 +3589,13 @@
           m.sotg_evaluaciones = Array.isArray(res.evaluations)
             ? res.evaluations
             : mergeSotgEntry(res.evaluation || { by_team: eq.nombre_equipo, target_team: targetTeam, score: total });
+          setSyncStatus('synced');
         } catch (err) {
           sheetSynced = false;
           m.sotg_evaluaciones = mergeSotgEntry({ by_team: eq.nombre_equipo, target_team: targetTeam, score: total });
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
         }
       } else {
         m.sotg_evaluaciones = mergeSotgEntry({ by_team: eq.nombre_equipo, target_team: targetTeam, score: total });
@@ -3029,17 +3613,188 @@
     }
 
     function getSelectedMatch() {
-      const tMatches = getTournamentMatches();
+      const tMatches = [...getTournamentMatches()].sort(compareMatchesChronologically);
       return tMatches.find(p => String(p.id_partido) === String(state.selectedMatchId)) || tMatches[0];
     }
 
     function selectMatchForScorer(id) {
-      pauseClock();
+      const prevId = state.selectedMatchId;
+      const wasRunning = Boolean(mainClockInterval);
+      pauseClock(false);
+      if (prevId && String(prevId) !== String(id) && (wasRunning || pendingMatchSaves.has(String(prevId)))) {
+        flushMatchSave(prevId);
+      }
       activeSidePicker = { side: null, type: null };
       lastGoalScorer = { A: null, B: null };
       state.selectedMatchId = id;
       saveState();
       renderScorerView();
+    }
+
+    function createEventId() {
+      return 'EV-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 5).toUpperCase();
+    }
+
+    async function persistEventAdd(ev) {
+      if (!state.apiUrl || !ev || !ev.id_evento) return;
+      eventsDirtyUntil = Date.now() + 15000;
+      activeWriteCount += 1;
+      try {
+        await postToSheet({
+          action: 'addRow',
+          sheet: 'Eventos',
+          data: {
+            id_evento: ev.id_evento,
+            id_partido: ev.id_partido,
+            equipo: ev.equipo,
+            texto: ev.texto,
+            id_torneo: ev.id_torneo,
+            kind: ev.kind,
+            player: ev.player || '',
+            assist: ev.assist || ''
+          }
+        });
+        ev.pendingSheetSync = false;
+        eventsDirtyUntil = Date.now() + 6000;
+      } catch (e) {
+      } finally {
+        activeWriteCount = Math.max(0, activeWriteCount - 1);
+      }
+    }
+
+    async function persistEventUpdate(ev) {
+      if (!state.apiUrl || !ev || !ev.id_evento) return;
+      eventsDirtyUntil = Date.now() + 15000;
+      activeWriteCount += 1;
+      try {
+        await postToSheet({
+          action: 'updateRow',
+          sheet: 'Eventos',
+          idColumn: 'id_evento',
+          idValue: ev.id_evento,
+          data: {
+            texto: ev.texto,
+            assist: ev.assist || ''
+          }
+        });
+        eventsDirtyUntil = Date.now() + 6000;
+      } catch (e) {
+      } finally {
+        activeWriteCount = Math.max(0, activeWriteCount - 1);
+      }
+    }
+
+    async function persistEventDelete(idEvento) {
+      if (!state.apiUrl || !idEvento) return;
+      eventsDirtyUntil = Date.now() + 15000;
+      activeWriteCount += 1;
+      try {
+        await postToSheet({
+          action: 'deleteRow',
+          sheet: 'Eventos',
+          idColumn: 'id_evento',
+          idValue: idEvento
+        });
+        eventsDirtyUntil = Date.now() + 6000;
+      } catch (e) {
+      } finally {
+        activeWriteCount = Math.max(0, activeWriteCount - 1);
+      }
+    }
+
+    const matchLastSentAt = new Map();
+
+    function setScorerSaveStateText(text, toneClass = 'text-emerald-700') {
+      const el = document.getElementById('scorerSaveState');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] font-semibold ${toneClass}`;
+    }
+
+    function queueMatchAutoSave(matchId, immediate = false) {
+      const pid = String(matchId || '');
+      if (!pid) return Promise.resolve();
+      matchDirtyUntil.set(pid, Date.now() + 20000);
+      pendingMatchSaves.add(pid);
+      setSyncStatus('saving');
+      setScorerSaveStateText('Guardando en Google Sheets...', 'text-amber-700');
+
+      if (matchSaveTimers.has(pid)) {
+        clearTimeout(matchSaveTimers.get(pid));
+        matchSaveTimers.delete(pid);
+      }
+      if (immediate) {
+        return flushMatchSave(pid);
+      }
+      const timer = setTimeout(() => {
+        matchSaveTimers.delete(pid);
+        flushMatchSave(pid);
+      }, 350);
+      matchSaveTimers.set(pid, timer);
+      return Promise.resolve();
+    }
+
+    async function flushMatchSave(matchId) {
+      const pid = String(matchId || '');
+      if (!pid) return true;
+      if (matchSaveTimers.has(pid)) {
+        clearTimeout(matchSaveTimers.get(pid));
+        matchSaveTimers.delete(pid);
+      }
+      const m = (state.partidos || []).find(p => String(p.id_partido) === pid);
+      if (!m || !state.apiUrl) {
+        pendingMatchSaves.delete(pid);
+        setScorerSaveStateText('Guardado automático activo', 'text-emerald-700');
+        if (activeWriteCount === 0 && pendingMatchSaves.size === 0 && !configSaveTimer && !captainTeamSaveTimer) {
+          setSyncStatus('synced');
+        }
+        return true;
+      }
+
+      const sentAt = Number(m.localUpdatedAt) || Date.now();
+      matchLastSentAt.set(pid, sentAt);
+      activeWriteCount += 1;
+      setSyncStatus('saving');
+
+      try {
+        await postToSheet({
+          action: 'updateRow',
+          sheet: 'Partidos',
+          idColumn: 'id_partido',
+          idValue: m.id_partido,
+          data: {
+            goles_a: Number(m.goles_a) || 0,
+            goles_b: Number(m.goles_b) || 0,
+            timeouts_a: Number(m.timeouts_a) || 0,
+            timeouts_b: Number(m.timeouts_b) || 0,
+            estado: m.estado || 'PENDIENTE',
+            segundos_restantes: Math.max(0, Number(m.segundos_restantes) || 0),
+            agree_a: Boolean(m.agree_a),
+            agree_b: Boolean(m.agree_b),
+            final_submitted: Boolean(m.final_submitted)
+          }
+        });
+
+        const latestTs = Number(m.localUpdatedAt) || 0;
+        if (latestTs > sentAt) {
+          queueMatchAutoSave(pid, true);
+          return true;
+        }
+
+        pendingMatchSaves.delete(pid);
+        matchDirtyUntil.set(pid, Date.now() + 8000);
+        setScorerSaveStateText('Guardado en Google Sheets', 'text-emerald-700');
+        if (activeWriteCount <= 1 && pendingMatchSaves.size === 0 && !configSaveTimer && !captainTeamSaveTimer) {
+          setSyncStatus('synced');
+        }
+        return true;
+      } catch (e) {
+        setScorerSaveStateText('Guardado local (pendiente de conexión)', 'text-rose-700');
+        setSyncStatus('offline', 'Sin conexión (local)');
+        return false;
+      } finally {
+        activeWriteCount = Math.max(0, activeWriteCount - 1);
+      }
     }
 
     function renderSideActionButtons(side) {
@@ -3176,21 +3931,28 @@
       const tid = getActiveConfig().id_torneo;
       const teamName = side === 'A' ? m.equipo_a : m.equipo_b;
       const playerTag = `${playerName}${num ? ` (#${num})` : ''}`;
+      let createdEv = null;
+      let updatedGoalEv = null;
 
       if (statType === 'GOL') {
         if (side === 'A') m.goles_a = (Number(m.goles_a) || 0) + 1;
         else m.goles_b = (Number(m.goles_b) || 0) + 1;
-        if (m.estado === 'PENDIENTE') m.estado = 'EN_JUEGO';
+        if (String(m.estado).toUpperCase() === 'PENDIENTE') m.estado = 'EN_JUEGO';
         lastGoalScorer[side] = playerTag;
 
-        state.eventos.unshift({
+        createdEv = {
+          id_evento: createEventId(),
           id_partido: m.id_partido,
           id_torneo: tid,
           equipo: teamName,
           kind: 'GOL',
           player: playerTag,
-          texto: `Gol de ${playerTag}`
-        });
+          assist: '',
+          texto: `Gol de ${playerTag}`,
+          pendingSheetSync: true,
+          localCreatedAt: Date.now()
+        };
+        state.eventos.unshift(createdEv);
       } else if (statType === 'ASISTENCIA') {
         if (lastGoalScorer[side] === playerTag) {
           showToast('Quien anotó el gol no puede asistir su propio gol.');
@@ -3200,44 +3962,63 @@
         if (lastGoal) {
           lastGoal.assist = playerTag;
           lastGoal.texto = `${lastGoal.texto} • Asist: ${playerTag}`;
+          if (lastGoal.id_evento) updatedGoalEv = lastGoal;
         }
-        state.eventos.unshift({
+        createdEv = {
+          id_evento: createEventId(),
           id_partido: m.id_partido,
           id_torneo: tid,
           equipo: teamName,
           kind: 'ASISTENCIA',
           player: playerTag,
-          texto: `Asistencia de ${playerTag}${lastGoal ? ` (${lastGoal.player})` : ''}`
-        });
+          assist: '',
+          texto: `Asistencia de ${playerTag}${lastGoal ? ` (${lastGoal.player})` : ''}`,
+          pendingSheetSync: true,
+          localCreatedAt: Date.now()
+        };
+        state.eventos.unshift(createdEv);
       } else if (statType === 'DEFENSA') {
-        state.eventos.unshift({
+        createdEv = {
+          id_evento: createEventId(),
           id_partido: m.id_partido,
           id_torneo: tid,
           equipo: teamName,
           kind: 'DEFENSA',
           player: playerTag,
-          texto: `Defensa de ${playerTag}`
-        });
+          assist: '',
+          texto: `Defensa de ${playerTag}`,
+          pendingSheetSync: true,
+          localCreatedAt: Date.now()
+        };
+        state.eventos.unshift(createdEv);
       } else if (statType === 'CALLAHAN') {
         if (side === 'A') m.goles_a = (Number(m.goles_a) || 0) + 1;
         else m.goles_b = (Number(m.goles_b) || 0) + 1;
-        if (m.estado === 'PENDIENTE') m.estado = 'EN_JUEGO';
+        if (String(m.estado).toUpperCase() === 'PENDIENTE') m.estado = 'EN_JUEGO';
         lastGoalScorer[side] = playerTag;
 
-        state.eventos.unshift({
+        createdEv = {
+          id_evento: createEventId(),
           id_partido: m.id_partido,
           id_torneo: tid,
           equipo: teamName,
           kind: 'CALLAHAN',
           player: playerTag,
-          texto: `Callahan de ${playerTag} (Gol + Asistencia + Defensa)`
-        });
+          assist: '',
+          texto: `Callahan de ${playerTag} (Gol + Asistencia + Defensa)`,
+          pendingSheetSync: true,
+          localCreatedAt: Date.now()
+        };
+        state.eventos.unshift(createdEv);
       }
 
       m.localUpdatedAt = Date.now();
       activeSidePicker = { side: null, type: null };
       saveState();
       renderAll();
+      queueMatchAutoSave(m.id_partido, false);
+      if (createdEv) persistEventAdd(createdEv);
+      if (updatedGoalEv) persistEventUpdate(updatedGoalEv);
     }
 
     function adjustGoalManual(side, delta) {
@@ -3246,6 +4027,8 @@
       const tid = getActiveConfig().id_torneo;
       const teamName = side === 'A' ? m.equipo_a : m.equipo_b;
       const currentGoals = side === 'A' ? (Number(m.goles_a) || 0) : (Number(m.goles_b) || 0);
+      let createdEv = null;
+      const removedIds = [];
 
       if (delta < 0) {
         if (currentGoals <= 0) return;
@@ -3260,34 +4043,56 @@
         if (evIndex !== -1) {
           const removedEv = state.eventos[evIndex];
           state.eventos.splice(evIndex, 1);
-          if (removedEv.assist) {
+          if (removedEv && removedEv.id_evento) removedIds.push(removedEv.id_evento);
+          if (removedEv && removedEv.assist) {
             const assistIndex = state.eventos.findIndex(
               ev => String(ev.id_partido) === String(m.id_partido) &&
                     ev.equipo === teamName &&
                     ev.kind === 'ASISTENCIA' &&
                     ev.player === removedEv.assist
             );
-            if (assistIndex !== -1) state.eventos.splice(assistIndex, 1);
+            if (assistIndex !== -1) {
+              const removedAssist = state.eventos[assistIndex];
+              state.eventos.splice(assistIndex, 1);
+              if (removedAssist && removedAssist.id_evento) removedIds.push(removedAssist.id_evento);
+            }
           }
         }
         lastGoalScorer[side] = null;
       } else {
         if (side === 'A') m.goles_a = currentGoals + 1;
         else m.goles_b = currentGoals + 1;
-        if (m.estado === 'PENDIENTE') m.estado = 'EN_JUEGO';
-        state.eventos.unshift({
+        if (String(m.estado).toUpperCase() === 'PENDIENTE') m.estado = 'EN_JUEGO';
+        createdEv = {
+          id_evento: createEventId(),
           id_partido: m.id_partido,
           id_torneo: tid,
           equipo: teamName,
           kind: 'GOL',
           player: teamName,
-          texto: `Gol de ${teamName}`
+          assist: '',
+          texto: `Gol de ${teamName}`,
+          pendingSheetSync: true,
+          localCreatedAt: Date.now()
+        };
+        state.eventos.unshift(createdEv);
+      }
+
+      if (removedIds.length) {
+        if (!Array.isArray(state.deletedEventIds)) state.deletedEventIds = [];
+        removedIds.forEach(eid => {
+          if (!state.deletedEventIds.includes(String(eid))) {
+            state.deletedEventIds.push(String(eid));
+          }
         });
       }
 
       m.localUpdatedAt = Date.now();
       saveState();
       renderAll();
+      queueMatchAutoSave(m.id_partido, false);
+      if (createdEv) persistEventAdd(createdEv);
+      removedIds.forEach(eid => persistEventDelete(eid));
     }
 
     function toggleEventsCollapse() {
@@ -3338,17 +4143,19 @@
         : '<div class="text-navy/60">Sin eventos registrados aún.</div>';
     }
 
-    function handleMatchStatusChange(newStatus) {
+    async function handleMatchStatusChange(newStatus) {
       const m = getSelectedMatch();
       if (!m) return;
       m.estado = newStatus;
       m.localUpdatedAt = Date.now();
       if (String(newStatus).toUpperCase() === 'FINALIZADO') {
-        pauseClock();
+        pauseClock(false);
         stopAuxCountdown();
+        await resolveAndFillKnockoutBrackets(true);
       }
       saveState();
-      renderSignoffBox();
+      renderAll();
+      queueMatchAutoSave(m.id_partido, true);
     }
 
     function renderSignoffBox() {
@@ -3372,15 +4179,19 @@
       document.getElementById('signoffSummaryText').textContent =
         `Resumen: ${m.equipo_a} ${m.goles_a} - ${m.goles_b} ${m.equipo_b} • Estado: ${m.estado}`;
 
-      updateSignoffState();
+      updateSignoffState(false);
     }
 
-    function updateSignoffState() {
+    function updateSignoffState(persist = true) {
       const m = getSelectedMatch();
       if (!m || String(m.estado).toUpperCase() !== 'FINALIZADO') return;
       m.agree_a = document.getElementById('capAgreeA').checked;
       m.agree_b = document.getElementById('capAgreeB').checked;
-      saveState();
+      if (persist) {
+        m.localUpdatedAt = Date.now();
+        saveState();
+        queueMatchAutoSave(m.id_partido, false);
+      }
 
       const bothAgreed = m.agree_a && m.agree_b;
       const btn = document.getElementById('btnFinalSubmitMatch');
@@ -3407,7 +4218,7 @@
     async function submitFinalMatchAgreement() {
       const m = getSelectedMatch();
       if (!m || !(m.agree_a && m.agree_b)) return;
-      pauseClock();
+      pauseClock(false);
       stopAuxCountdown();
       m.estado = 'FINALIZADO';
       m.final_submitted = true;
@@ -3415,38 +4226,24 @@
       saveState();
       await resolveAndFillKnockoutBrackets(true);
       renderAll();
-
-      if (state.apiUrl) {
-        try {
-          await postToSheet({
-            action: 'updateRow',
-            sheet: 'Partidos',
-            idColumn: 'id_partido',
-            idValue: m.id_partido,
-            data: {
-              goles_a: m.goles_a,
-              goles_b: m.goles_b,
-              timeouts_a: m.timeouts_a,
-              timeouts_b: m.timeouts_b,
-              estado: 'FINALIZADO',
-              segundos_restantes: m.segundos_restantes
-            }
-          });
-        } catch (e) {}
-      }
+      await queueMatchAutoSave(m.id_partido, true);
       showToast('Resumen validado por ambos capitanes y cerrado.');
     }
 
     function renderScorerView() {
-      const tMatches = getTournamentMatches();
+      const tMatches = [...getTournamentMatches()].sort(compareMatchesChronologically);
       const select = document.getElementById('scorerMatchSelect');
       const cfg = getActiveConfig();
       const m = getSelectedMatch();
 
       if (!tMatches.length || !m) {
         select.innerHTML = '<option value="">Sin partidos disponibles</option>';
-        applyLogoImg(document.getElementById('scLogoA'), '');
-        applyLogoImg(document.getElementById('scLogoB'), '');
+        const fbA = document.getElementById('scLogoAFallback');
+        const fbB = document.getElementById('scLogoBFallback');
+        if (fbA) { fbA.textContent = 'A'; fbA.style.backgroundColor = '#0C324A'; }
+        if (fbB) { fbB.textContent = 'B'; fbB.style.backgroundColor = '#0C324A'; }
+        applyLogoImg(document.getElementById('scLogoA'), '', 'scLogoAFallback');
+        applyLogoImg(document.getElementById('scLogoB'), '', 'scLogoBFallback');
         document.getElementById('scMeta').textContent = 'Sin partido';
         document.getElementById('scStatusBadge').textContent = 'PENDIENTE';
         document.getElementById('scClockDisplay').textContent = formatClock((Number(cfg.duracion_min) || 15) * 60);
@@ -3477,16 +4274,26 @@
 
       select.innerHTML = tMatches.map(p =>
         `<option value="${escapeHtml(p.id_partido)}" ${String(p.id_partido) === String(m.id_partido) ? 'selected' : ''}>
-          ${escapeHtml(p.ronda)} (${escapeHtml(p.cancha)}): ${escapeHtml(p.equipo_a)} vs ${escapeHtml(p.equipo_b)}
+          ${sanitizeTimeValue(p.bloque_horario, '09:00')} • ${escapeHtml(p.ronda)} (${escapeHtml(p.cancha)}): ${escapeHtml(p.equipo_a)} vs ${escapeHtml(p.equipo_b)}
         </option>`
       ).join('');
 
-      const eqA = getTournamentTeams().find(e => e.nombre_equipo === m.equipo_a);
-      const eqB = getTournamentTeams().find(e => e.nombre_equipo === m.equipo_b);
-      applyLogoImg(document.getElementById('scLogoA'), eqA && eqA.logo_equipo_url);
-      applyLogoImg(document.getElementById('scLogoB'), eqB && eqB.logo_equipo_url);
+      const eqA = getTournamentTeams().find(e => String(e.nombre_equipo || '').trim() === String(m.equipo_a || '').trim());
+      const eqB = getTournamentTeams().find(e => String(e.nombre_equipo || '').trim() === String(m.equipo_b || '').trim());
+      const fbA = document.getElementById('scLogoAFallback');
+      const fbB = document.getElementById('scLogoBFallback');
+      if (fbA) {
+        fbA.textContent = getTeamInitials(m.equipo_a);
+        fbA.style.backgroundColor = (eqA && eqA.color_camiseta) || '#0C324A';
+      }
+      if (fbB) {
+        fbB.textContent = getTeamInitials(m.equipo_b);
+        fbB.style.backgroundColor = (eqB && eqB.color_camiseta) || '#0C324A';
+      }
+      applyLogoImg(document.getElementById('scLogoA'), eqA && eqA.logo_equipo_url, 'scLogoAFallback');
+      applyLogoImg(document.getElementById('scLogoB'), eqB && eqB.logo_equipo_url, 'scLogoBFallback');
 
-      document.getElementById('scMeta').textContent = `${m.cancha} • ${m.ronda}`;
+      document.getElementById('scMeta').textContent = `${sanitizeTimeValue(m.bloque_horario, '09:00')} • ${m.cancha} • ${m.ronda}`;
       document.getElementById('scStatusBadge').textContent = m.estado;
       document.getElementById('scClockDisplay').textContent = formatClock(m.segundos_restantes);
       document.getElementById('scMaxTimeouts').textContent = cfg.tiempos_fuera;
@@ -3529,15 +4336,23 @@
       const teamName = side === 'A' ? m.equipo_a : m.equipo_b;
       const dur = Number(cfg.duracion_timeout) || 60;
 
-      state.eventos.unshift({
+      const ev = {
+        id_evento: createEventId(),
         id_partido: m.id_partido,
         id_torneo: cfg.id_torneo,
         equipo: teamName,
         kind: 'TIMEOUT',
-        texto: `Tiempo fuera (${dur}s)`
-      });
+        player: '',
+        assist: '',
+        texto: `Tiempo fuera (${dur}s)`,
+        pendingSheetSync: true,
+        localCreatedAt: Date.now()
+      };
+      state.eventos.unshift(ev);
       saveState();
       renderAll();
+      queueMatchAutoSave(m.id_partido, false);
+      persistEventAdd(ev);
       startAuxCountdown(`Tiempo Fuera • ${teamName}`, dur);
     }
 
@@ -3546,15 +4361,22 @@
       const cfg = getActiveConfig();
       if (!m) return;
       const dur = Math.max(10, Number(document.getElementById('extraTimeSec').value) || 120);
-      state.eventos.unshift({
+      const ev = {
+        id_evento: createEventId(),
         id_partido: m.id_partido,
         id_torneo: cfg.id_torneo,
         equipo: 'Partido',
         kind: 'EXTRA',
-        texto: `Tiempo extra (${dur}s)`
-      });
+        player: '',
+        assist: '',
+        texto: `Tiempo extra (${dur}s)`,
+        pendingSheetSync: true,
+        localCreatedAt: Date.now()
+      };
+      state.eventos.unshift(ev);
       saveState();
       renderAll();
+      persistEventAdd(ev);
       startAuxCountdown('Tiempo Extra en Curso', dur);
     }
 
@@ -3606,6 +4428,7 @@
       m.estado = 'EN_JUEGO';
       m.localUpdatedAt = Date.now();
       saveState();
+      queueMatchAutoSave(m.id_partido, true);
       mainClockInterval = setInterval(() => {
         const cur = getSelectedMatch();
         if (!cur) return;
@@ -3616,19 +4439,28 @@
           document.getElementById('scClockDisplay').textContent = formatClock(cur.segundos_restantes);
           saveState();
         } else {
-          pauseClock();
+          pauseClock(true);
         }
       }, 1000);
       renderScorerView();
     }
 
-    function pauseClock() {
+    function pauseClock(shouldPersist = false) {
+      const wasRunning = Boolean(mainClockInterval);
       clearInterval(mainClockInterval);
       mainClockInterval = null;
+      if (shouldPersist && wasRunning) {
+        const m = getSelectedMatch();
+        if (m) {
+          m.localUpdatedAt = Date.now();
+          saveState();
+          queueMatchAutoSave(m.id_partido, true);
+        }
+      }
     }
 
     function resetClock() {
-      pauseClock();
+      pauseClock(false);
       const m = getSelectedMatch();
       const cfg = getActiveConfig();
       if (!m) return;
@@ -3636,6 +4468,7 @@
       m.localUpdatedAt = Date.now();
       saveState();
       renderScorerView();
+      queueMatchAutoSave(m.id_partido, true);
     }
 
     async function saveMatchProgress() {
@@ -3644,32 +4477,14 @@
       m.estado = document.getElementById('scMatchStatus').value;
       m.localUpdatedAt = Date.now();
       if (String(m.estado).toUpperCase() === 'FINALIZADO') {
-        pauseClock();
+        pauseClock(false);
         stopAuxCountdown();
       }
       saveState();
       await resolveAndFillKnockoutBrackets(true);
       renderAll();
-
-      if (state.apiUrl) {
-        try {
-          await postToSheet({
-            action: 'updateRow',
-            sheet: 'Partidos',
-            idColumn: 'id_partido',
-            idValue: m.id_partido,
-            data: {
-              goles_a: m.goles_a,
-              goles_b: m.goles_b,
-              timeouts_a: m.timeouts_a,
-              timeouts_b: m.timeouts_b,
-              estado: m.estado,
-              segundos_restantes: m.segundos_restantes
-            }
-          });
-        } catch (e) {}
-      }
-      showToast('Partido actualizado.');
+      const ok = await queueMatchAutoSave(m.id_partido, true);
+      showToast(ok === false ? 'Guardado local (sin conexión al Sheet).' : 'Partido sincronizado con Google Sheets.');
     }
 
     function toggleNoStatsActionsOption() {
@@ -3679,6 +4494,7 @@
       if (box) {
         box.classList.toggle('hidden', trackStats !== 'NO');
       }
+      queueConfigAutoSave(false);
     }
 
     async function addTeamToCurrentTournament(baseData) {
@@ -3702,17 +4518,26 @@
         contacto: baseData.contacto || '',
         color_camiseta: baseData.color_camiseta || '#0C324A',
         torneos_jugados: (Number(baseData.torneos_jugados) || 0) + 1,
-        titulos: Number(baseData.titulos) || 0
+        titulos: Number(baseData.titulos) || 0,
+        localUpdatedAt: Date.now()
       };
 
       if (state.apiUrl) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           const res = await postToSheet({ action: 'addRow', sheet: 'Equipos', data: nuevo });
           if (res.ok && res.data && res.data.id_equipo) nuevo = { ...nuevo, ...res.data };
-        } catch (e) {}
+          setSyncStatus('synced');
+        } catch (e) {
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        }
       }
       if (!nuevo.id_equipo) nuevo.id_equipo = 'E-' + Math.random().toString(36).substring(2, 6).toUpperCase();
 
+      teamDirtyUntil = Date.now() + 8000;
       state.equipos.push(nuevo);
       saveState();
       renderAll();
@@ -3745,6 +4570,7 @@
       const idx = state.equipos.findIndex(e => String(e.id_equipo) === String(teamId));
       if (idx === -1) return;
 
+      teamDirtyUntil = Date.now() + 10000;
       state.equipos.splice(idx, 1);
       if (String(state.selectedCaptainTeamId) === String(teamId)) state.selectedCaptainTeamId = '';
       if (String(state.unlockedTeamId) === String(teamId)) state.unlockedTeamId = null;
@@ -3752,6 +4578,8 @@
       renderAll();
 
       if (state.apiUrl && teamId) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           await postToSheet({
             action: 'deleteRow',
@@ -3759,7 +4587,12 @@
             idColumn: 'id_equipo',
             idValue: teamId
           });
-        } catch (e) {}
+          setSyncStatus('synced');
+        } catch (e) {
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        }
       }
       showToast(`Equipo "${teamName}" eliminado del torneo.`);
     }
@@ -3771,7 +4604,7 @@
       }
       state.partidos = (state.partidos || []).filter(p => String(p.id_partido) !== String(matchId));
       if (String(state.selectedMatchId) === String(matchId)) {
-        const remaining = getTournamentMatches();
+        const remaining = [...getTournamentMatches()].sort(compareMatchesChronologically);
         state.selectedMatchId = remaining.length ? remaining[0].id_partido : '';
       }
       saveState();
@@ -3779,6 +4612,8 @@
       showToast('Partido eliminado.');
 
       if (state.apiUrl && matchId) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           await postToSheet({
             action: 'deleteRow',
@@ -3786,7 +4621,12 @@
             idColumn: 'id_partido',
             idValue: matchId
           });
-        } catch (e) {}
+          setSyncStatus('synced');
+        } catch (e) {
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        }
       }
     }
 
@@ -3834,8 +4674,10 @@
     function getDraftBracketColumnsFromForm() {
       const c = getActiveConfig();
       const existingCr = c.custom_rules || {};
-      const groupsCount = Math.max(0, Number(document.getElementById('cfgCustomGroupsCount').value) || 0);
-      const qual = Math.max(0, Number(document.getElementById('cfgCustomQualifiers').value) || 0);
+      const groupsEl = document.getElementById('cfgCustomGroupsCount');
+      const qualEl = document.getElementById('cfgCustomQualifiers');
+      const groupsCount = Math.max(0, Number(groupsEl ? groupsEl.value : existingCr.groups_count) || 0);
+      const qual = Math.max(0, Number(qualEl ? qualEl.value : existingCr.qualifiers_per_group) || 0);
 
       if (Array.isArray(existingCr.bracket_columns) && existingCr.bracket_columns.length) {
         const hasQuarters = existingCr.bracket_columns.some(col => col.key === 'cuartos');
@@ -3869,8 +4711,10 @@
         final_format: document.getElementById('cfgFinalFormat').value.trim(),
         bracket_columns: cols
       };
+      c.custom_rules_json = JSON.stringify(c.custom_rules);
       saveState();
       refreshBracketPreviewLive();
+      queueConfigAutoSave(false);
     }
 
     function refreshBracketPreviewLive() {
@@ -3956,9 +4800,11 @@
         ...(c.custom_rules || {}),
         bracket_columns: cols
       };
+      c.custom_rules_json = JSON.stringify(c.custom_rules);
       saveState();
       refreshBracketPreviewLive();
       renderPublicMatches();
+      queueConfigAutoSave(false);
     }
 
     function toggleCustomFormatInput() {
@@ -3968,6 +4814,7 @@
       document.getElementById('cfgFormatoCustom').classList.toggle('hidden', sel !== 'PERSONALIZADO');
       document.getElementById('customTournamentRulesBox').classList.toggle('hidden', !isCustom);
       refreshBracketPreviewLive();
+      queueConfigAutoSave(false);
     }
 
     function renderAdminForm() {
@@ -3980,6 +4827,7 @@
       document.getElementById('cfgBreakBlocksActive').value = c.bloques_descanso_activo || 'NO';
       document.getElementById('cfgBreakMinutes').value = c.minutos_descanso ?? 15;
       document.getElementById('cfgLogoTorneo').value = c.logo_torneo_url || '';
+      applyLogoImg(document.getElementById('cfgLogoPreview'), c.logo_torneo_url, 'cfgLogoPreviewFallback');
 
       const sel = document.getElementById('cfgFormatoSelect');
       const customInp = document.getElementById('cfgFormatoCustom');
@@ -4025,55 +4873,35 @@
       document.getElementById('cfgRankingCriteria').value = c.ranking_criteria || 'Puntos, Diferencia de goles, Goles a favor, Espíritu SOTG';
     }
 
-    async function handleSaveConfig(e) {
-      e.preventDefault();
-      const c = getActiveConfig();
-      if (!c.id_torneo) {
-        showToast('No hay torneo activo para guardar.');
-        return;
-      }
-      const selFormat = document.getElementById('cfgFormatoSelect').value;
-      const customFormat = document.getElementById('cfgFormatoCustom').value.trim();
-      const finalFormat = selFormat === 'PERSONALIZADO' ? (customFormat || 'Torneo Especial') : selFormat;
-      const cierreVal = normalizeDateTimeLocal(document.getElementById('cfgCierreInsc').value || c.cierre_inscripcion);
-      const sotgHideActive = document.getElementById('cfgSotgHideActive').value;
-      const groupsCountVal = Math.max(0, Number(document.getElementById('cfgCustomGroupsCount').value) || 0);
-      const qualifiersVal = Math.max(0, Number(document.getElementById('cfgCustomQualifiers').value) || 0);
-      const crossingsVal = document.getElementById('cfgCustomCrossings').value.trim();
-      const postGroupVal = document.getElementById('cfgCustomPostGroup').value.trim();
-      const quarterFmtVal = document.getElementById('cfgQuarterFormat').value.trim();
-      const semiFmtVal = document.getElementById('cfgSemiFormat').value.trim();
-      const finalFmtVal = document.getElementById('cfgFinalFormat').value.trim();
+    function setAdminSaveHintText(text, toneClass = 'text-navy/65') {
+      const el = document.getElementById('adminAutoSaveHint');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] font-semibold ${toneClass}`;
+    }
 
-      const updated = {
-        ...c,
-        nombre: document.getElementById('cfgNombre').value.trim(),
-        lugar: document.getElementById('cfgLugar').value.trim(),
-        num_canchas: Math.max(1, Number(document.getElementById('cfgNumCourts').value) || 2),
-        hora_inicio: sanitizeTimeValue(document.getElementById('cfgStartTime').value, '09:00'),
-        hora_termino: sanitizeTimeValue(document.getElementById('cfgEndTime').value, '19:00'),
-        manual_hours_set: true,
-        bloques_descanso_activo: document.getElementById('cfgBreakBlocksActive').value || 'NO',
-        minutos_descanso: Math.max(0, Number(document.getElementById('cfgBreakMinutes').value) || 0),
-        pausas_por_bloque_json: JSON.stringify(c.custom_block_pauses || {}),
-        logo_torneo_url: document.getElementById('cfgLogoTorneo').value.trim(),
-        formato: finalFormat,
-        definicion: document.getElementById('cfgDefinicion').value,
-        duracion_min: Number(document.getElementById('cfgDuracionMin').value),
-        puntos_objetivo: Number(document.getElementById('cfgPuntosObj').value),
-        tiempos_fuera: Number(document.getElementById('cfgTimeouts').value),
-        duracion_timeout: Number(document.getElementById('cfgDurTimeout').value),
-        cierre_inscripcion: cierreVal,
-        pts_win: Number(document.getElementById('cfgPtsWin').value),
-        pts_draw: Number(document.getElementById('cfgPtsDraw').value),
-        pts_loss: Number(document.getElementById('cfgPtsLoss').value),
-        allow_draws: document.getElementById('cfgAllowDraws').value,
-        track_player_stats: document.getElementById('cfgTrackPlayerStats').value,
-        mostrar_acciones_sin_stats: document.getElementById('cfgShowActionsWithoutStats').value || 'NO',
-        sotg_ocultar_activo: sotgHideActive,
-        sotg_umbral_partidos: Math.max(1, Number(document.getElementById('cfgSotgHideThreshold').value) || 3),
-        sotg_revelado: sotgHideActive === 'SI' ? (c.sotg_revelado || 'NO') : 'NO',
-        ranking_criteria: document.getElementById('cfgRankingCriteria').value.trim(),
+    function collectConfigFromForm() {
+      const c = getActiveConfig();
+      if (!c.id_torneo) return null;
+      const getVal = (id, fb = '') => {
+        const el = document.getElementById(id);
+        return el ? el.value : fb;
+      };
+
+      const selFormat = getVal('cfgFormatoSelect', c.formato || 'Grupos + Eliminación');
+      const customFormat = String(getVal('cfgFormatoCustom', '')).trim();
+      const finalFormat = selFormat === 'PERSONALIZADO' ? (customFormat || c.formato || 'Torneo Especial') : selFormat;
+      const cierreVal = normalizeDateTimeLocal(getVal('cfgCierreInsc', c.cierre_inscripcion) || c.cierre_inscripcion);
+      const sotgHideActive = getVal('cfgSotgHideActive', c.sotg_ocultar_activo || 'NO');
+      const groupsCountVal = Math.max(0, Number(getVal('cfgCustomGroupsCount', c.custom_rules?.groups_count ?? 2)) || 0);
+      const qualifiersVal = Math.max(0, Number(getVal('cfgCustomQualifiers', c.custom_rules?.qualifiers_per_group ?? 2)) || 0);
+      const crossingsVal = String(getVal('cfgCustomCrossings', c.custom_rules?.crossings || '')).trim();
+      const postGroupVal = String(getVal('cfgCustomPostGroup', c.custom_rules?.post_group_phases || 'Semifinales + 3er Lugar + Final')).trim();
+      const quarterFmtVal = String(getVal('cfgQuarterFormat', c.custom_rules?.quarter_format || '')).trim();
+      const semiFmtVal = String(getVal('cfgSemiFormat', c.custom_rules?.semi_format || '')).trim();
+      const finalFmtVal = String(getVal('cfgFinalFormat', c.custom_rules?.final_format || '')).trim();
+
+      const customRulesObj = {
         groups_count: groupsCountVal,
         qualifiers_per_group: qualifiersVal,
         crossings: crossingsVal,
@@ -4081,17 +4909,137 @@
         quarter_format: quarterFmtVal,
         semi_format: semiFmtVal,
         final_format: finalFmtVal,
-        custom_rules: {
-          groups_count: groupsCountVal,
-          qualifiers_per_group: qualifiersVal,
-          crossings: crossingsVal,
-          post_group_phases: postGroupVal,
-          quarter_format: quarterFmtVal,
-          semi_format: semiFmtVal,
-          final_format: finalFmtVal,
-          bracket_columns: getDraftBracketColumnsFromForm()
-        }
+        bracket_columns: getDraftBracketColumnsFromForm()
       };
+
+      const rawNombre = String(getVal('cfgNombre', c.nombre)).trim();
+      const rawLugar = String(getVal('cfgLugar', c.lugar)).trim();
+
+      return {
+        ...c,
+        nombre: rawNombre || c.nombre || 'Ultileague',
+        lugar: rawLugar || c.lugar || 'Sede por definir',
+        num_canchas: Math.max(1, Number(getVal('cfgNumCourts', c.num_canchas)) || 2),
+        hora_inicio: sanitizeTimeValue(getVal('cfgStartTime', c.hora_inicio), c.hora_inicio || '09:00'),
+        hora_termino: sanitizeTimeValue(getVal('cfgEndTime', c.hora_termino), c.hora_termino || '19:00'),
+        bloques_descanso_activo: getVal('cfgBreakBlocksActive', c.bloques_descanso_activo || 'NO') || 'NO',
+        minutos_descanso: Math.max(0, Number(getVal('cfgBreakMinutes', c.minutos_descanso)) || 0),
+        pausas_por_bloque_json: JSON.stringify(c.custom_block_pauses || {}),
+        logo_torneo_url: String(getVal('cfgLogoTorneo', c.logo_torneo_url || '')).trim(),
+        formato: finalFormat,
+        definicion: getVal('cfgDefinicion', c.definicion || 'Tiempo + Punto Objetivo (Cap)'),
+        duracion_min: Math.max(5, Number(getVal('cfgDuracionMin', c.duracion_min)) || 15),
+        puntos_objetivo: Math.max(1, Number(getVal('cfgPuntosObj', c.puntos_objetivo)) || 13),
+        tiempos_fuera: Math.max(0, Number(getVal('cfgTimeouts', c.tiempos_fuera)) || 0),
+        duracion_timeout: Math.max(15, Number(getVal('cfgDurTimeout', c.duracion_timeout)) || 60),
+        cierre_inscripcion: cierreVal,
+        pts_win: Number(getVal('cfgPtsWin', c.pts_win ?? 3)),
+        pts_draw: Number(getVal('cfgPtsDraw', c.pts_draw ?? 1)),
+        pts_loss: Number(getVal('cfgPtsLoss', c.pts_loss ?? 0)),
+        allow_draws: getVal('cfgAllowDraws', c.allow_draws || 'SI'),
+        track_player_stats: getVal('cfgTrackPlayerStats', c.track_player_stats || 'SI'),
+        mostrar_acciones_sin_stats: getVal('cfgShowActionsWithoutStats', c.mostrar_acciones_sin_stats || 'NO') || 'NO',
+        sotg_ocultar_activo: sotgHideActive,
+        sotg_umbral_partidos: Math.max(1, Number(getVal('cfgSotgHideThreshold', c.sotg_umbral_partidos)) || 3),
+        sotg_revelado: sotgHideActive === 'SI' ? (c.sotg_revelado || 'NO') : 'NO',
+        ranking_criteria: String(getVal('cfgRankingCriteria', c.ranking_criteria || '')).trim() || c.ranking_criteria,
+        groups_count: groupsCountVal,
+        qualifiers_per_group: qualifiersVal,
+        crossings: crossingsVal,
+        post_group_phases: postGroupVal,
+        quarter_format: quarterFmtVal,
+        semi_format: semiFmtVal,
+        final_format: finalFmtVal,
+        custom_rules: customRulesObj,
+        custom_rules_json: JSON.stringify(customRulesObj)
+      };
+    }
+
+    function queueConfigAutoSave(immediate = false) {
+      const updated = collectConfigFromForm();
+      if (!updated || !updated.id_torneo) return Promise.resolve(false);
+
+      state.tournaments = (state.tournaments || []).map(t =>
+        String(t.id_torneo) === String(updated.id_torneo) ? updated : t
+      );
+      configDirtyUntil = Date.now() + 20000;
+      saveState();
+      renderAll({ forceAdminForm: false });
+
+      setSyncStatus('saving');
+      setAdminSaveHintText('Guardando cambios en Google Sheets...', 'text-amber-700');
+
+      if (configSaveTimer) {
+        clearTimeout(configSaveTimer);
+        configSaveTimer = null;
+      }
+      if (immediate) {
+        return flushConfigSave();
+      }
+      configSaveTimer = setTimeout(() => {
+        configSaveTimer = null;
+        flushConfigSave();
+      }, 700);
+      return Promise.resolve(true);
+    }
+
+    async function flushConfigSave() {
+      if (configSaveTimer) {
+        clearTimeout(configSaveTimer);
+        configSaveTimer = null;
+      }
+      const updated = collectConfigFromForm() || getActiveConfig();
+      if (!updated || !updated.id_torneo) return false;
+
+      state.tournaments = (state.tournaments || []).map(t =>
+        String(t.id_torneo) === String(updated.id_torneo) ? updated : t
+      );
+      configDirtyUntil = Date.now() + 20000;
+      saveState();
+
+      if (!state.apiUrl) {
+        isEditingAdminForm = false;
+        setAdminSaveHintText('Los cambios se guardan automáticamente.', 'text-navy/65');
+        if (activeWriteCount === 0 && pendingMatchSaves.size === 0 && !captainTeamSaveTimer) setSyncStatus('synced');
+        return true;
+      }
+
+      activeWriteCount += 1;
+      setSyncStatus('saving');
+      try {
+        await postToSheet({
+          action: 'updateRow',
+          sheet: 'Config',
+          idColumn: 'id_torneo',
+          idValue: updated.id_torneo,
+          data: updated
+        });
+        configDirtyUntil = Date.now() + 8000;
+        isEditingAdminForm = false;
+        setAdminSaveHintText('Guardado automáticamente en Google Sheets.', 'text-emerald-700');
+        if (activeWriteCount <= 1 && pendingMatchSaves.size === 0 && !captainTeamSaveTimer) {
+          setSyncStatus('synced');
+        }
+        return true;
+      } catch (err) {
+        setAdminSaveHintText('Guardado local (sin conexión al Sheet).', 'text-rose-700');
+        setSyncStatus('offline', 'Sin conexión (local)');
+        return false;
+      } finally {
+        activeWriteCount = Math.max(0, activeWriteCount - 1);
+      }
+    }
+
+    async function handleSaveConfig(e) {
+      e.preventDefault();
+      const c = getActiveConfig();
+      if (!c.id_torneo) {
+        showToast('No hay torneo activo para guardar.');
+        return;
+      }
+      const updated = collectConfigFromForm();
+      if (!updated) return;
+      updated.manual_hours_set = true;
 
       state.tournaments = (state.tournaments || []).map(t =>
         String(t.id_torneo) === String(c.id_torneo) ? updated : t
@@ -4100,18 +5048,8 @@
       saveState();
       renderAll({ forceAdminForm: true });
 
-      if (state.apiUrl) {
-        try {
-          await postToSheet({
-            action: 'updateRow',
-            sheet: 'Config',
-            idColumn: 'id_torneo',
-            idValue: updated.id_torneo,
-            data: updated
-          });
-        } catch (err) {}
-      }
-      showToast('Ajustes guardados.');
+      const ok = await flushConfigSave();
+      showToast(ok ? 'Ajustes guardados.' : 'Ajustes guardados localmente (sin conexión al Sheet).');
     }
 
     function handleTeamCardDragStart(e, teamName) {
@@ -4168,6 +5106,7 @@
       if (cfgBreakSel) cfgBreakSel.value = mins > 0 ? 'SI' : 'NO';
       saveState();
       renderAdminMatchDates();
+      queueConfigAutoSave(false);
     }
 
     function renderAdminMatchDates() {
@@ -4304,10 +5243,13 @@
       if (!m) return;
       m[field] = newTeamName;
       m.localUpdatedAt = Date.now();
+      matchDirtyUntil.set(String(m.id_partido), Date.now() + 15000);
       saveState();
       renderAll();
 
       if (state.apiUrl && m.id_partido) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           await postToSheet({
             action: 'updateRow',
@@ -4316,7 +5258,12 @@
             idValue: m.id_partido,
             data: { [field]: newTeamName }
           });
-        } catch (e) {}
+          setSyncStatus('synced');
+        } catch (e) {
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        }
       }
     }
 
@@ -4380,17 +5327,22 @@
       if (rivalMissing && targetMatch.equipo_a !== teamName) {
         targetMatch.equipo_b = teamName;
         targetMatch.localUpdatedAt = Date.now();
+        matchDirtyUntil.set(String(targetMatch.id_partido), Date.now() + 15000);
         saveState();
         renderAll();
         showToast(`${teamName} asignado como rival de ${targetMatch.equipo_a}.`);
         if (state.apiUrl) {
+          activeWriteCount += 1;
+          setSyncStatus('saving');
           postToSheet({
             action: 'updateRow',
             sheet: 'Partidos',
             idColumn: 'id_partido',
             idValue: targetMatch.id_partido,
             data: { equipo_b: teamName }
-          }).catch(() => {});
+          }).then(() => setSyncStatus('synced'))
+            .catch(() => setSyncStatus('offline', 'Sin conexión (local)'))
+            .finally(() => { activeWriteCount = Math.max(0, activeWriteCount - 1); });
         }
         return;
       }
@@ -4426,11 +5378,17 @@
       else state.partidos.push(newMatch);
 
       if (!state.selectedMatchId) state.selectedMatchId = newId;
+      matchDirtyUntil.set(newId, Date.now() + 15000);
       saveState();
       renderAll();
       showToast(`Nuevo partido creado con ${teamName} en ${getMatchTimeRangeLabel(newMatch, cfg)}.`);
       if (state.apiUrl) {
-        postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
+        activeWriteCount += 1;
+        setSyncStatus('saving');
+        postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch })
+          .then(() => setSyncStatus('synced'))
+          .catch(() => setSyncStatus('offline', 'Sin conexión (local)'))
+          .finally(() => { activeWriteCount = Math.max(0, activeWriteCount - 1); });
       }
     }
 
@@ -4465,17 +5423,22 @@
           openMatch.equipo_b = teamName;
           openMatch.manualSchedule = true;
           openMatch.localUpdatedAt = Date.now();
+          matchDirtyUntil.set(String(openMatch.id_partido), Date.now() + 15000);
           saveState();
           renderAll();
           showToast(`${teamName} asignado como rival de ${openMatch.equipo_a}.`);
           if (state.apiUrl) {
+            activeWriteCount += 1;
+            setSyncStatus('saving');
             postToSheet({
               action: 'updateRow',
               sheet: 'Partidos',
               idColumn: 'id_partido',
               idValue: openMatch.id_partido,
               data: { equipo_b: teamName }
-            }).catch(() => {});
+            }).then(() => setSyncStatus('synced'))
+              .catch(() => setSyncStatus('offline', 'Sin conexión (local)'))
+              .finally(() => { activeWriteCount = Math.max(0, activeWriteCount - 1); });
           }
           return;
         }
@@ -4511,13 +5474,19 @@
         if (position === 'top') state.partidos.unshift(newMatch);
         else state.partidos.push(newMatch);
         if (!state.selectedMatchId) state.selectedMatchId = newId;
+        matchDirtyUntil.set(newId, Date.now() + 15000);
 
         saveState();
         renderAll();
         showToast(`${teamName} agregado al bloque ${getMatchTimeRangeLabel(newMatch, cfg)} (${courtName}).`);
 
         if (state.apiUrl) {
-          postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch }).catch(() => {});
+          activeWriteCount += 1;
+          setSyncStatus('saving');
+          postToSheet({ action: 'addRow', sheet: 'Partidos', data: newMatch })
+            .then(() => setSyncStatus('synced'))
+            .catch(() => setSyncStatus('offline', 'Sin conexión (local)'))
+            .finally(() => { activeWriteCount = Math.max(0, activeWriteCount - 1); });
         }
         return;
       }
@@ -4536,18 +5505,23 @@
       m.bloque_horario = cleanBlock;
       m.manualSchedule = true;
       m.localUpdatedAt = Date.now();
+      matchDirtyUntil.set(String(m.id_partido), Date.now() + 15000);
       saveState();
       renderAll();
       showToast(`${m.equipo_a} vs ${m.equipo_b} movido a ${getMatchTimeRangeLabel(m, cfg)}.`);
 
       if (state.apiUrl && m.id_partido) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         postToSheet({
           action: 'updateRow',
           sheet: 'Partidos',
           idColumn: 'id_partido',
           idValue: m.id_partido,
           data: { bloque_horario: cleanBlock }
-        }).catch(() => {});
+        }).then(() => setSyncStatus('synced'))
+          .catch(() => setSyncStatus('offline', 'Sin conexión (local)'))
+          .finally(() => { activeWriteCount = Math.max(0, activeWriteCount - 1); });
       }
     }
 
@@ -4557,17 +5531,22 @@
       m[field] = val;
       m.manualSchedule = true;
       m.localUpdatedAt = Date.now();
+      matchDirtyUntil.set(String(m.id_partido), Date.now() + 15000);
       saveState();
       renderAll();
 
       if (state.apiUrl && m.id_partido) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         postToSheet({
           action: 'updateRow',
           sheet: 'Partidos',
           idColumn: 'id_partido',
           idValue: m.id_partido,
           data: { [field]: val }
-        }).catch(() => {});
+        }).then(() => setSyncStatus('synced'))
+          .catch(() => setSyncStatus('offline', 'Sin conexión (local)'))
+          .finally(() => { activeWriteCount = Math.max(0, activeWriteCount - 1); });
       }
     }
 
@@ -4596,6 +5575,7 @@
         m.bloque_horario = blk ? blk.start : sanitizeTimeValue(cfg.hora_inicio, '09:00');
         m.cancha = courtLabels[Math.floor(Math.random() * courtLabels.length)];
         m.localUpdatedAt = Date.now();
+        matchDirtyUntil.set(String(m.id_partido), Date.now() + 15000);
         updatedMatches.push(m);
       });
 
@@ -4604,6 +5584,8 @@
       if (state.apiUrl && updatedMatches.length) {
         updatedMatches.forEach(m => {
           if (!m.id_partido) return;
+          activeWriteCount += 1;
+          setSyncStatus('saving');
           postToSheet({
             action: 'updateRow',
             sheet: 'Partidos',
@@ -4614,7 +5596,10 @@
               bloque_horario: m.bloque_horario,
               cancha: m.cancha
             }
-          }).catch(() => {});
+          }).then(() => {
+            if (activeWriteCount <= 1) setSyncStatus('synced');
+          }).catch(() => setSyncStatus('offline', 'Sin conexión (local)'))
+            .finally(() => { activeWriteCount = Math.max(0, activeWriteCount - 1); });
         });
       }
       showToast('Fechas, bloques y canchas reasignados respetando ajustes manuales.');
@@ -4622,17 +5607,26 @@
 
     async function persistGroupsToSheet() {
       if (!state.apiUrl) return;
-      for (const eq of getTournamentTeams()) {
-        if (!eq.id_equipo) continue;
-        try {
-          await postToSheet({
-            action: 'updateRow',
-            sheet: 'Equipos',
-            idColumn: 'id_equipo',
-            idValue: eq.id_equipo,
-            data: { grupo: eq.grupo || 'A' }
-          });
-        } catch (e) {}
+      teamDirtyUntil = Date.now() + 15000;
+      activeWriteCount += 1;
+      setSyncStatus('saving');
+      try {
+        for (const eq of getTournamentTeams()) {
+          if (!eq.id_equipo) continue;
+          eq.localUpdatedAt = Date.now();
+          try {
+            await postToSheet({
+              action: 'updateRow',
+              sheet: 'Equipos',
+              idColumn: 'id_equipo',
+              idValue: eq.id_equipo,
+              data: { grupo: eq.grupo || 'A' }
+            });
+          } catch (e) {}
+        }
+        setSyncStatus('synced');
+      } finally {
+        activeWriteCount = Math.max(0, activeWriteCount - 1);
       }
     }
 
@@ -4640,6 +5634,8 @@
       const target = state.equipos.find(e => String(e.id_equipo) === String(teamId));
       if (!target) return;
       target.grupo = groupLetter;
+      target.localUpdatedAt = Date.now();
+      teamDirtyUntil = Date.now() + 15000;
       saveState();
       renderStandings();
       renderGroupStandings();
@@ -4659,7 +5655,10 @@
       const shuffled = [...tTeams].sort(() => Math.random() - 0.5);
       shuffled.forEach((eq, idx) => {
         const target = state.equipos.find(e => String(e.id_equipo) === String(eq.id_equipo));
-        if (target) target.grupo = letters[idx % letters.length];
+        if (target) {
+          target.grupo = letters[idx % letters.length];
+          target.localUpdatedAt = Date.now();
+        }
       });
 
       saveState();
@@ -4669,11 +5668,15 @@
     }
 
     function areAllGroupMatchesFinished() {
-      const groupMatches = getTournamentMatches().filter(m =>
+      const allMatches = getTournamentMatches();
+      const explicitGroupMatches = allMatches.filter(m =>
         String(m.ronda || '').toLowerCase().includes('grupo')
       );
-      if (!groupMatches.length) return false;
-      return groupMatches.every(m => String(m.estado || '').toUpperCase() === 'FINALIZADO');
+      const pool = explicitGroupMatches.length
+        ? explicitGroupMatches
+        : allMatches.filter(m => !isKnockoutRound(m.ronda));
+      if (!pool.length) return false;
+      return pool.every(m => String(m.estado || '').toUpperCase() === 'FINALIZADO');
     }
 
     function resolveSeedTokenToTeam(token, groupRankingsMap, matchOutcomesMap) {
@@ -4754,6 +5757,7 @@
           m.equipo_a = nextA;
           m.equipo_b = nextB;
           m.localUpdatedAt = Date.now();
+          matchDirtyUntil.set(String(m.id_partido), Date.now() + 15000);
           updatedMatches.push(m);
         }
       });
@@ -4762,17 +5766,24 @@
       renderAll();
 
       if (state.apiUrl && updatedMatches.length) {
-        for (const m of updatedMatches) {
-          if (!m.id_partido) continue;
-          try {
-            await postToSheet({
-              action: 'updateRow',
-              sheet: 'Partidos',
-              idColumn: 'id_partido',
-              idValue: m.id_partido,
-              data: { equipo_a: m.equipo_a, equipo_b: m.equipo_b }
-            });
-          } catch (e) {}
+        activeWriteCount += 1;
+        setSyncStatus('saving');
+        try {
+          for (const m of updatedMatches) {
+            if (!m.id_partido) continue;
+            try {
+              await postToSheet({
+                action: 'updateRow',
+                sheet: 'Partidos',
+                idColumn: 'id_partido',
+                idValue: m.id_partido,
+                data: { equipo_a: m.equipo_a, equipo_b: m.equipo_b }
+              });
+            } catch (e) {}
+          }
+          setSyncStatus('synced');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
         }
       }
 
@@ -4854,8 +5865,10 @@
         occupiedSlots.add(`${chosenBlock.start}__${chosenCourt}`);
         cursor++;
 
+        const pid = 'P-' + nowTs.toString(36).toUpperCase() + 'F' + k;
+        matchDirtyUntil.set(pid, nowTs + 15000);
         return {
-          id_partido: 'P-' + nowTs.toString(36).toUpperCase() + 'F' + k,
+          id_partido: pid,
           id_torneo: cfg.id_torneo,
           ronda: pm.ronda,
           fecha_jornada: phaseKey === 'quarters' ? 'Fecha Cuartos' : 'Fecha Final',
@@ -4886,9 +5899,16 @@
       showToast(`Sumados ${newMatches.length} partido(s) de ${phaseKey} en los bloques.`);
 
       if (state.apiUrl && newMatches.length) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
         try {
           await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: newMatches });
-        } catch (e) {}
+          setSyncStatus('synced');
+        } catch (e) {
+          setSyncStatus('offline', 'Sin conexión (local)');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        }
       }
     }
 
@@ -4993,35 +6013,43 @@
         }
       });
 
-      const createdMatches = generated.map((g, k) => ({
-        ...g,
-        id_partido: 'P-' + nowTs.toString(36).toUpperCase() + k
-      }));
+      const createdMatches = generated.map((g, k) => {
+        const pid = 'P-' + nowTs.toString(36).toUpperCase() + k;
+        matchDirtyUntil.set(pid, nowTs + 15000);
+        return { ...g, id_partido: pid };
+      });
       const otherMatches = state.partidos.filter(p => String(p.id_torneo) !== String(cfg.id_torneo));
       const finalTournamentMatches = [...manualMatches, ...createdMatches, ...nonGroupMatches];
       state.partidos = [...otherMatches, ...finalTournamentMatches];
-      if (finalTournamentMatches.length) state.selectedMatchId = finalTournamentMatches[0].id_partido;
+      if (finalTournamentMatches.length) state.selectedMatchId = [...finalTournamentMatches].sort(compareMatchesChronologically)[0].id_partido;
       lastGoalScorer = { A: null, B: null };
       saveState();
       renderAll();
       showToast(`Creados ${createdMatches.length} partidos de grupos en bloques.`);
 
       if (state.apiUrl) {
-        for (const om of oldGroupMatches) {
-          if (!om.id_partido) continue;
-          try {
-            await postToSheet({
-              action: 'deleteRow',
-              sheet: 'Partidos',
-              idColumn: 'id_partido',
-              idValue: om.id_partido
-            });
-          } catch (e) {}
-        }
-        if (createdMatches.length) {
-          try {
-            await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: createdMatches });
-          } catch (e) {}
+        activeWriteCount += 1;
+        setSyncStatus('saving');
+        try {
+          for (const om of oldGroupMatches) {
+            if (!om.id_partido) continue;
+            try {
+              await postToSheet({
+                action: 'deleteRow',
+                sheet: 'Partidos',
+                idColumn: 'id_partido',
+                idValue: om.id_partido
+              });
+            } catch (e) {}
+          }
+          if (createdMatches.length) {
+            try {
+              await postToSheet({ action: 'addBatch', sheet: 'Partidos', rows: createdMatches });
+            } catch (e) {}
+          }
+          setSyncStatus('synced');
+        } finally {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
         }
       }
     }
@@ -5043,19 +6071,47 @@
     async function syncQuietly(showFeedback = false) {
       if (!state.apiUrl) {
         renderAll({ forceAdminForm: !isEditingAdminForm });
+        setSyncStatus('synced', 'Modo local');
         return;
       }
+
+      if (!showFeedback && (
+        activeWriteCount > 0 ||
+        pendingMatchSaves.size > 0 ||
+        configSaveTimer ||
+        captainTeamSaveTimer ||
+        isUserTypingInEditableField()
+      )) {
+        return;
+      }
+
+      if (showFeedback) {
+        if (configSaveTimer) await flushConfigSave();
+        if (captainTeamSaveTimer && state.selectedCaptainTeamId) await flushCaptainTeamSave(state.selectedCaptainTeamId);
+        if (pendingMatchSaves.size > 0) {
+          await Promise.all(Array.from(pendingMatchSaves).map(pid => flushMatchSave(pid)));
+        }
+      }
+
       const icon = document.getElementById('syncIcon');
       if (icon) icon.classList.add('fa-spin');
+      if (showFeedback) setSyncStatus('syncing');
+
       try {
         const res = await fetch(`${state.apiUrl}?action=all&_t=${Date.now()}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (json.ok && json.data) {
+          const nowTs = Date.now();
+          const currentActiveTid = String(state.activeTournamentId || (state.tournaments && state.tournaments[0]?.id_torneo) || '');
+
           if (Array.isArray(json.data.config) && json.data.config.length) {
             state.tournaments = json.data.config.map(c => {
               const norm = normalizeConfigFromSheet(c);
               const existingLocal = (state.tournaments || []).find(t => String(t.id_torneo) === String(norm.id_torneo));
+              if (existingLocal && String(norm.id_torneo) === currentActiveTid && (nowTs < configDirtyUntil || isEditingAdminForm)) {
+                return existingLocal;
+              }
               const keepManualHours = existingLocal && existingLocal.manual_hours_set;
               const startVal = keepManualHours
                 ? existingLocal.hora_inicio
@@ -5064,7 +6120,10 @@
                 ? existingLocal.hora_termino
                 : sanitizeTimeValue(c.hora_termino || (existingLocal && existingLocal.hora_termino), '19:00');
 
-              const remoteHasBracketCols = Boolean(c.custom_rules && Array.isArray(c.custom_rules.bracket_columns));
+              const remoteHasBracketCols = Boolean(
+                (c.custom_rules && Array.isArray(c.custom_rules.bracket_columns)) ||
+                (c.custom_rules_json && String(c.custom_rules_json).includes('bracket_columns'))
+              );
               const localCols = existingLocal && existingLocal.custom_rules && Array.isArray(existingLocal.custom_rules.bracket_columns)
                 ? existingLocal.custom_rules.bracket_columns
                 : null;
@@ -5094,6 +6153,7 @@
                   sotg_revelado: c.sotg_revelado ? norm.sotg_revelado : (existingLocal.sotg_revelado || norm.sotg_revelado)
                 } : {}),
                 custom_rules: mergedCustomRules,
+                custom_rules_json: JSON.stringify(mergedCustomRules),
                 hora_inicio: startVal,
                 hora_termino: endVal
               };
@@ -5104,7 +6164,30 @@
             }
           }
 
-          if (Array.isArray(json.data.equipos)) state.equipos = json.data.equipos;
+          if (Array.isArray(json.data.equipos)) {
+            const localEqMap = new Map((state.equipos || []).map(e => [String(e.id_equipo), e]));
+            state.equipos = json.data.equipos.map(remoteEq => {
+              const localEq = localEqMap.get(String(remoteEq.id_equipo));
+              const isRecentlyUpdatedEq = Boolean(localEq && (
+                (nowTs < teamDirtyUntil && String(localEq.id_equipo) === String(state.selectedCaptainTeamId)) ||
+                (localEq.localUpdatedAt && (nowTs - Number(localEq.localUpdatedAt) < 15000))
+              ));
+              if (isRecentlyUpdatedEq) {
+                return {
+                  ...remoteEq,
+                  capitan: localEq.capitan,
+                  capitan_juego: localEq.capitan_juego,
+                  capitan_espiritu: localEq.capitan_espiritu,
+                  color_camiseta: localEq.color_camiseta,
+                  logo_equipo_url: localEq.logo_equipo_url,
+                  grupo: localEq.grupo,
+                  localUpdatedAt: localEq.localUpdatedAt
+                };
+              }
+              return remoteEq;
+            });
+          }
+
           if (Array.isArray(json.data.jugadores)) state.jugadores = json.data.jugadores;
 
           if (Array.isArray(json.data.partidos)) {
@@ -5115,8 +6198,12 @@
             const mergedRemote = json.data.partidos
               .filter(p => !deletedIds.has(String(p.id_partido)))
               .map(p => {
-                const localP = existingById.get(String(p.id_partido));
-                const isClockRunning = Boolean(mainClockInterval && String(state.selectedMatchId) === String(p.id_partido));
+                const pid = String(p.id_partido);
+                const localP = existingById.get(pid);
+                const isClockRunning = Boolean(mainClockInterval && String(state.selectedMatchId) === pid);
+                const dirtyUntil = Number(matchDirtyUntil.get(pid) || 0);
+                const isProtected = Boolean(localP && (isClockRunning || pendingMatchSaves.has(pid) || nowTs < dirtyUntil));
+
                 let sotgArr = Array.isArray(p.sotg_evaluaciones) ? p.sotg_evaluaciones : [];
                 if (!sotgArr.length && p.sotg_json) {
                   try {
@@ -5124,15 +6211,14 @@
                     if (Array.isArray(parsed)) sotgArr = parsed;
                   } catch (e) {}
                 }
-                if (!sotgArr.length && localP && Array.isArray(localP.sotg_evaluaciones)) {
+                if ((!sotgArr.length || isProtected) && localP && Array.isArray(localP.sotg_evaluaciones) && localP.sotg_evaluaciones.length > sotgArr.length) {
                   sotgArr = localP.sotg_evaluaciones;
                 }
 
-                const remoteGa = Number(p.goles_a) || 0;
-                const remoteGb = Number(p.goles_b) || 0;
-                const localGa = localP ? (Number(localP.goles_a) || 0) : 0;
-                const localGb = localP ? (Number(localP.goles_b) || 0) : 0;
-                const recentlyEdited = localP && (localP.manualSchedule || (localP.localUpdatedAt && (Date.now() - Number(localP.localUpdatedAt) < 3600000)));
+                const recentlyEditedSchedule = Boolean(localP && (
+                  isProtected ||
+                  (localP.manualSchedule && localP.localUpdatedAt && (nowTs - Number(localP.localUpdatedAt) < 60000))
+                ));
                 const hasRemoteSec = p.segundos_restantes !== undefined && p.segundos_restantes !== null && p.segundos_restantes !== '' && !isNaN(Number(p.segundos_restantes));
                 const resolvedSec = hasRemoteSec
                   ? Math.max(0, Number(p.segundos_restantes))
@@ -5144,30 +6230,30 @@
                   ...p,
                   id_torneo: p.id_torneo || activeCfg.id_torneo,
                   manualSchedule: Boolean(localP && localP.manualSchedule),
-                  bloque_horario: recentlyEdited
+                  bloque_horario: recentlyEditedSchedule
                     ? localP.bloque_horario
                     : sanitizeTimeValue(p.bloque_horario || (localP && localP.bloque_horario), '09:00'),
-                  fecha_jornada: recentlyEdited
+                  fecha_jornada: recentlyEditedSchedule
                     ? (localP.fecha_jornada || 'Fecha 1')
                     : (p.fecha_jornada || (localP && localP.fecha_jornada) || 'Fecha 1'),
-                  cancha: recentlyEdited
+                  cancha: recentlyEditedSchedule
                     ? (localP.cancha || 'Cancha 1')
                     : (p.cancha || (localP && localP.cancha) || 'Cancha 1'),
-                  equipo_a: recentlyEdited ? localP.equipo_a : p.equipo_a,
-                  equipo_b: recentlyEdited ? localP.equipo_b : p.equipo_b,
-                  estado: isClockRunning && localP ? localP.estado : (p.estado || (localP && localP.estado) || 'PENDIENTE'),
-                  goles_a: isClockRunning && localP ? localGa : (localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGa > remoteGa ? localGa : remoteGa),
-                  goles_b: isClockRunning && localP ? localGb : (localP && String(localP.estado).toUpperCase() === 'EN_JUEGO' && localGb > remoteGb ? localGb : remoteGb),
-                  timeouts_a: isClockRunning && localP
+                  equipo_a: recentlyEditedSchedule ? localP.equipo_a : p.equipo_a,
+                  equipo_b: recentlyEditedSchedule ? localP.equipo_b : p.equipo_b,
+                  estado: isProtected ? localP.estado : (p.estado || (localP && localP.estado) || 'PENDIENTE'),
+                  goles_a: isProtected ? (Number(localP.goles_a) || 0) : (Number(p.goles_a) || 0),
+                  goles_b: isProtected ? (Number(localP.goles_b) || 0) : (Number(p.goles_b) || 0),
+                  timeouts_a: isProtected
                     ? (Number(localP.timeouts_a) || 0)
                     : (p.timeouts_a !== undefined ? (Number(p.timeouts_a) || 0) : (localP ? (Number(localP.timeouts_a) || 0) : 0)),
-                  timeouts_b: isClockRunning && localP
+                  timeouts_b: isProtected
                     ? (Number(localP.timeouts_b) || 0)
                     : (p.timeouts_b !== undefined ? (Number(p.timeouts_b) || 0) : (localP ? (Number(localP.timeouts_b) || 0) : 0)),
-                  segundos_restantes: isClockRunning && localP ? Math.max(0, Number(localP.segundos_restantes) || 0) : resolvedSec,
-                  agree_a: p.agree_a !== undefined ? Boolean(p.agree_a) : Boolean(localP && localP.agree_a),
-                  agree_b: p.agree_b !== undefined ? Boolean(p.agree_b) : Boolean(localP && localP.agree_b),
-                  final_submitted: p.final_submitted !== undefined ? Boolean(p.final_submitted) : Boolean(localP && localP.final_submitted),
+                  segundos_restantes: isProtected ? Math.max(0, Number(localP.segundos_restantes) || 0) : resolvedSec,
+                  agree_a: isProtected ? parseSheetBool(localP.agree_a) : parseSheetBool(p.agree_a !== undefined ? p.agree_a : (localP && localP.agree_a)),
+                  agree_b: isProtected ? parseSheetBool(localP.agree_b) : parseSheetBool(p.agree_b !== undefined ? p.agree_b : (localP && localP.agree_b)),
+                  final_submitted: isProtected ? parseSheetBool(localP.final_submitted) : parseSheetBool(p.final_submitted !== undefined ? p.final_submitted : (localP && localP.final_submitted)),
                   localUpdatedAt: localP && localP.localUpdatedAt ? localP.localUpdatedAt : p.localUpdatedAt,
                   sotg_evaluaciones: sotgArr
                 };
@@ -5182,12 +6268,27 @@
             state.partidos = [...mergedRemote, ...pendingLocalOnly];
           }
 
-          if (Array.isArray(json.data.eventos) && json.data.eventos.length > 0) state.eventos = json.data.eventos;
+          if (Array.isArray(json.data.eventos)) {
+            const deletedEvSet = new Set((state.deletedEventIds || []).map(String));
+            const remoteEvents = json.data.eventos.filter(ev => !ev.id_evento || !deletedEvSet.has(String(ev.id_evento)));
+            const remoteEvIds = new Set(remoteEvents.map(ev => String(ev.id_evento || '')).filter(Boolean));
+            const pendingLocalEvents = (state.eventos || []).filter(ev => {
+              const eid = String(ev.id_evento || '');
+              if (eid && (remoteEvIds.has(eid) || deletedEvSet.has(eid))) return false;
+              return Boolean(ev.pendingSheetSync || (ev.localCreatedAt && (nowTs - Number(ev.localCreatedAt) < 30000)));
+            });
+            state.eventos = [...pendingLocalEvents, ...remoteEvents];
+          }
+
           saveState();
           renderAll({ forceAdminForm: !isEditingAdminForm });
+          if (pendingMatchSaves.size === 0 && !configSaveTimer && !captainTeamSaveTimer && activeWriteCount === 0) {
+            setSyncStatus('synced');
+          }
           if (showFeedback) showToast('Datos actualizados desde el Sheet.');
         }
       } catch (e) {
+        setSyncStatus('offline', 'Sin conexión');
         if (showFeedback) showToast('No se pudo sincronizar con Google Sheets.');
       } finally {
         if (icon) icon.classList.remove('fa-spin');
@@ -5197,8 +6298,13 @@
     (function init() {
       const adminForm = document.getElementById('adminConfigForm');
       if (adminForm) {
-        adminForm.addEventListener('input', () => { isEditingAdminForm = true; });
-        adminForm.addEventListener('change', () => { isEditingAdminForm = true; });
+        const onAdminFieldActivity = (ev) => {
+          if (ev && ev.target && ev.target.id === 'phaseToAddSelect') return;
+          isEditingAdminForm = true;
+          queueConfigAutoSave(false);
+        };
+        adminForm.addEventListener('input', onAdminFieldActivity);
+        adminForm.addEventListener('change', onAdminFieldActivity);
       }
       document.addEventListener('dragend', () => {
         document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
@@ -5207,17 +6313,30 @@
       const params = new URLSearchParams(window.location.search);
       const roleParam = (params.get('rol') || '').toLowerCase();
       const torneoParam = params.get('torneo');
+      hasTorneoUrlParam = Boolean(torneoParam);
       if (torneoParam) {
         state.activeTournamentId = torneoParam;
       }
       isLockedRole = params.get('bloqueado') === '1';
-      const initialRole = ['publico', 'capitan', 'planillero', 'admin'].includes(roleParam) ? roleParam : 'publico';
+
+      if (roleParam === 'publico' || roleParam === 'capitan' || roleParam === 'planillero') {
+        sessionRole = roleParam;
+        isLockedRole = true;
+      } else {
+        sessionRole = 'admin';
+      }
+      const initialRole = roleParam === 'admin'
+        ? 'admin'
+        : (['publico', 'capitan', 'planillero'].includes(roleParam) ? roleParam : 'publico');
+
       applyRoleView(initialRole);
       renderAll({ forceAdminForm: true });
       if (state.apiUrl) {
+        setSyncStatus('syncing');
         syncQuietly(false);
-        renderAutoSyncButton();
         startAutoSyncLoop();
+      } else {
+        setSyncStatus('synced', 'Modo local');
       }
     })();
   </script>
